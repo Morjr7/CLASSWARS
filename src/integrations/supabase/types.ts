@@ -1,0 +1,1469 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.2"
+  }
+  public: {
+    Tables: {
+      avatars: {
+        Row: {
+          active: boolean | null
+          file_path: string
+          id: string
+          unlock_rule: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean | null
+          file_path: string
+          id: string
+          unlock_rule?: string | null
+        }
+        Update: {
+          active?: boolean | null
+          file_path?: string
+          id?: string
+          unlock_rule?: string | null
+        }
+        Relationships: []
+      }
+      blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string | null
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cities: {
+        Row: {
+          country_code: string | null
+          created_at: string | null
+          ibge_code: string | null
+          id: string
+          name: string
+          state_code: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          country_code?: string | null
+          created_at?: string | null
+          ibge_code?: string | null
+          id?: string
+          name: string
+          state_code?: string | null
+        }
+        Update: {
+          country_code?: string | null
+          created_at?: string | null
+          ibge_code?: string | null
+          id?: string
+          name?: string
+          state_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cities_state_code_fkey"
+            columns: ["state_code"]
+            isOneToOne: false
+            referencedRelation: "states"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      countries: {
+        Row: {
+          code: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          name: string
+        }
+        Update: {
+          code?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      friend_request_events: {
+        Row: {
+          created_at: string | null
+          id: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friend_request_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friend_request_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      friendships: {
+        Row: {
+          addressee_id: string | null
+          created_at: string | null
+          id: string
+          requester_id: string | null
+          responded_at: string | null
+          status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          addressee_id?: string | null
+          created_at?: string | null
+          id?: string
+          requester_id?: string | null
+          responded_at?: string | null
+          status?: string | null
+        }
+        Update: {
+          addressee_id?: string | null
+          created_at?: string | null
+          id?: string
+          requester_id?: string | null
+          responded_at?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_addressee_id_fkey"
+            columns: ["addressee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_addressee_id_fkey"
+            columns: ["addressee_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      games: {
+        Row: {
+          active: boolean | null
+          id: string
+          luck_factor: number
+          name_key: string
+          players: number | null
+          sort_order: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean | null
+          id: string
+          luck_factor: number
+          name_key: string
+          players?: number | null
+          sort_order?: number | null
+        }
+        Update: {
+          active?: boolean | null
+          id?: string
+          luck_factor?: number
+          name_key?: string
+          players?: number | null
+          sort_order?: number | null
+        }
+        Relationships: []
+      }
+      matches: {
+        Row: {
+          created_at: string | null
+          ended_at: string | null
+          game_id: string | null
+          id: string
+          mode: string | null
+          p1_class_key: string | null
+          p1_rating_after: number | null
+          p1_rating_before: number | null
+          p1_school_id: string | null
+          p2_class_key: string | null
+          p2_rating_after: number | null
+          p2_rating_before: number | null
+          p2_school_id: string | null
+          player1_id: string | null
+          player2_id: string | null
+          points_p1: number | null
+          points_p2: number | null
+          result: string | null
+          started_at: string | null
+          winner_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          ended_at?: string | null
+          game_id?: string | null
+          id?: string
+          mode?: string | null
+          p1_class_key?: string | null
+          p1_rating_after?: number | null
+          p1_rating_before?: number | null
+          p1_school_id?: string | null
+          p2_class_key?: string | null
+          p2_rating_after?: number | null
+          p2_rating_before?: number | null
+          p2_school_id?: string | null
+          player1_id?: string | null
+          player2_id?: string | null
+          points_p1?: number | null
+          points_p2?: number | null
+          result?: string | null
+          started_at?: string | null
+          winner_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          ended_at?: string | null
+          game_id?: string | null
+          id?: string
+          mode?: string | null
+          p1_class_key?: string | null
+          p1_rating_after?: number | null
+          p1_rating_before?: number | null
+          p1_school_id?: string | null
+          p2_class_key?: string | null
+          p2_rating_after?: number | null
+          p2_rating_before?: number | null
+          p2_school_id?: string | null
+          player1_id?: string | null
+          player2_id?: string | null
+          points_p1?: number | null
+          points_p2?: number | null
+          result?: string | null
+          started_at?: string | null
+          winner_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matches_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_p1_school_id_fkey"
+            columns: ["p1_school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_p2_school_id_fkey"
+            columns: ["p2_school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_player1_id_fkey"
+            columns: ["player1_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_player1_id_fkey"
+            columns: ["player1_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_player2_id_fkey"
+            columns: ["player2_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_player2_id_fkey"
+            columns: ["player2_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_winner_id_fkey"
+            columns: ["winner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_winner_id_fkey"
+            columns: ["winner_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      medals: {
+        Row: {
+          criteria: Json | null
+          description_key: string | null
+          icon: string | null
+          id: string
+          name_key: string | null
+          rarity: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          criteria?: Json | null
+          description_key?: string | null
+          icon?: string | null
+          id: string
+          name_key?: string | null
+          rarity?: string | null
+        }
+        Update: {
+          criteria?: Json | null
+          description_key?: string | null
+          icon?: string | null
+          id?: string
+          name_key?: string | null
+          rarity?: string | null
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          created_at: string | null
+          id: string
+          payload: Json | null
+          read_at: string | null
+          type: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          id?: string
+          payload?: Json | null
+          read_at?: string | null
+          type?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          payload?: Json | null
+          read_at?: string | null
+          type?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_id: string | null
+          birth_date: string | null
+          blocked_underage: boolean | null
+          city_id: string | null
+          class_changed_at: string | null
+          class_letter: string | null
+          country_code: string | null
+          created_at: string | null
+          friend_requests_policy: string | null
+          full_name: string | null
+          grade: string | null
+          hide_surname: boolean | null
+          id: string
+          is_adult: boolean | null
+          last_seen_at: string | null
+          level: number | null
+          locale: string | null
+          notification_preferences: Json | null
+          onboarding_completed: boolean | null
+          onboarding_step: number | null
+          phone: string | null
+          public_name: string | null
+          school_id: string | null
+          school_locked_until: string | null
+          shift: string | null
+          state_code: string | null
+          status: string | null
+          suspended_until: string | null
+          theme: string | null
+          updated_at: string | null
+          user_code: string | null
+          user_code_slug: string | null
+          xp: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_id?: string | null
+          birth_date?: string | null
+          blocked_underage?: boolean | null
+          city_id?: string | null
+          class_changed_at?: string | null
+          class_letter?: string | null
+          country_code?: string | null
+          created_at?: string | null
+          friend_requests_policy?: string | null
+          full_name?: string | null
+          grade?: string | null
+          hide_surname?: boolean | null
+          id: string
+          is_adult?: boolean | null
+          last_seen_at?: string | null
+          level?: number | null
+          locale?: string | null
+          notification_preferences?: Json | null
+          onboarding_completed?: boolean | null
+          onboarding_step?: number | null
+          phone?: string | null
+          public_name?: string | null
+          school_id?: string | null
+          school_locked_until?: string | null
+          shift?: string | null
+          state_code?: string | null
+          status?: string | null
+          suspended_until?: string | null
+          theme?: string | null
+          updated_at?: string | null
+          user_code?: string | null
+          user_code_slug?: string | null
+          xp?: number | null
+        }
+        Update: {
+          avatar_id?: string | null
+          birth_date?: string | null
+          blocked_underage?: boolean | null
+          city_id?: string | null
+          class_changed_at?: string | null
+          class_letter?: string | null
+          country_code?: string | null
+          created_at?: string | null
+          friend_requests_policy?: string | null
+          full_name?: string | null
+          grade?: string | null
+          hide_surname?: boolean | null
+          id?: string
+          is_adult?: boolean | null
+          last_seen_at?: string | null
+          level?: number | null
+          locale?: string | null
+          notification_preferences?: Json | null
+          onboarding_completed?: boolean | null
+          onboarding_step?: number | null
+          phone?: string | null
+          public_name?: string | null
+          school_id?: string | null
+          school_locked_until?: string | null
+          shift?: string | null
+          state_code?: string | null
+          status?: string | null
+          suspended_until?: string | null
+          theme?: string | null
+          updated_at?: string | null
+          user_code?: string | null
+          user_code_slug?: string | null
+          xp?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_avatar_id_fkey"
+            columns: ["avatar_id"]
+            isOneToOne: false
+            referencedRelation: "avatars"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ratings: {
+        Row: {
+          draws: number | null
+          game_id: string
+          games_played: number | null
+          losses: number | null
+          peak_rating: number | null
+          placement_games_left: number | null
+          rating: number | null
+          user_id: string
+          wins: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          draws?: number | null
+          game_id: string
+          games_played?: number | null
+          losses?: number | null
+          peak_rating?: number | null
+          placement_games_left?: number | null
+          rating?: number | null
+          user_id: string
+          wins?: number | null
+        }
+        Update: {
+          draws?: number | null
+          game_id?: string
+          games_played?: number | null
+          losses?: number | null
+          peak_rating?: number | null
+          placement_games_left?: number | null
+          rating?: number | null
+          user_id?: string
+          wins?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ratings_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ratings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ratings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reports: {
+        Row: {
+          context: Json | null
+          counts_for_automatic_action: boolean | null
+          created_at: string | null
+          details: string | null
+          id: string
+          reason: string | null
+          reported_user_id: string | null
+          reporter_id: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          context?: Json | null
+          counts_for_automatic_action?: boolean | null
+          created_at?: string | null
+          details?: string | null
+          id?: string
+          reason?: string | null
+          reported_user_id?: string | null
+          reporter_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string | null
+        }
+        Update: {
+          context?: Json | null
+          counts_for_automatic_action?: boolean | null
+          created_at?: string | null
+          details?: string | null
+          id?: string
+          reason?: string | null
+          reported_user_id?: string | null
+          reporter_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_reported_user_id_fkey"
+            columns: ["reported_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_reported_user_id_fkey"
+            columns: ["reported_user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_change_requests: {
+        Row: {
+          created_at: string | null
+          from_school_id: string | null
+          id: string
+          reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string | null
+          to_school_id: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          from_school_id?: string | null
+          id?: string
+          reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string | null
+          to_school_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          from_school_id?: string | null
+          id?: string
+          reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string | null
+          to_school_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_change_requests_from_school_id_fkey"
+            columns: ["from_school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_change_requests_to_school_id_fkey"
+            columns: ["to_school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_change_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_change_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_suggestions: {
+        Row: {
+          city_id: string | null
+          created_at: string | null
+          created_school_id: string | null
+          id: string
+          name: string
+          neighborhood: string | null
+          network: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          city_id?: string | null
+          created_at?: string | null
+          created_school_id?: string | null
+          id?: string
+          name: string
+          neighborhood?: string | null
+          network?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          city_id?: string | null
+          created_at?: string | null
+          created_school_id?: string | null
+          id?: string
+          name?: string
+          neighborhood?: string | null
+          network?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_suggestions_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_suggestions_created_school_id_fkey"
+            columns: ["created_school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_suggestions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_suggestions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      schools: {
+        Row: {
+          approved: boolean | null
+          city_id: string | null
+          country_code: string | null
+          created_at: string | null
+          created_by: string | null
+          crest_seed: string | null
+          id: string
+          inep_code: string | null
+          name: string
+          network: string | null
+          short_name: string | null
+          state_code: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approved?: boolean | null
+          city_id?: string | null
+          country_code?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          crest_seed?: string | null
+          id?: string
+          inep_code?: string | null
+          name: string
+          network?: string | null
+          short_name?: string | null
+          state_code?: string | null
+        }
+        Update: {
+          approved?: boolean | null
+          city_id?: string | null
+          country_code?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          crest_seed?: string | null
+          id?: string
+          inep_code?: string | null
+          name?: string
+          network?: string | null
+          short_name?: string | null
+          state_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schools_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      states: {
+        Row: {
+          code: string
+          country_code: string | null
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          country_code?: string | null
+          name: string
+        }
+        Update: {
+          code?: string
+          country_code?: string | null
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "states_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          admin_notes: string | null
+          created_at: string | null
+          id: string
+          message: string | null
+          status: string | null
+          subject: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string | null
+          id?: string
+          message?: string | null
+          status?: string | null
+          subject?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string | null
+          id?: string
+          message?: string | null
+          status?: string | null
+          subject?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      titles: {
+        Row: {
+          class_key: string | null
+          created_at: string | null
+          game_id: string | null
+          id: string
+          position: number | null
+          school_id: string | null
+          scope: string | null
+          season_key: string | null
+          season_type: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          class_key?: string | null
+          created_at?: string | null
+          game_id?: string | null
+          id?: string
+          position?: number | null
+          school_id?: string | null
+          scope?: string | null
+          season_key?: string | null
+          season_type?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          class_key?: string | null
+          created_at?: string | null
+          game_id?: string | null
+          id?: string
+          position?: number | null
+          school_id?: string | null
+          scope?: string | null
+          season_key?: string | null
+          season_type?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "titles_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "titles_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "titles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "titles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_medals: {
+        Row: {
+          awarded_at: string | null
+          context: NonNullable<Json>
+          medal_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          awarded_at?: string | null
+          context?: NonNullable<Json>
+          medal_id: string
+          user_id: string
+        }
+        Update: {
+          awarded_at?: string | null
+          context?: NonNullable<Json>
+          medal_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_medals_medal_id_fkey"
+            columns: ["medal_id"]
+            isOneToOne: false
+            referencedRelation: "medals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_medals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_medals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"] | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"] | null
+          user_id?: string | null
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"] | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      xp_events: {
+        Row: {
+          amount: number | null
+          created_at: string | null
+          id: string
+          reason: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          created_at?: string | null
+          id?: string
+          reason?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string | null
+          id?: string
+          reason?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "xp_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "xp_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      public_profiles: {
+        Row: {
+          avatar_id: string | null
+          class_letter: string | null
+          grade: string | null
+          id: string | null
+          last_seen_at: string | null
+          level: number | null
+          public_name: string | null
+          school_id: string | null
+          shift: string | null
+          user_code: string | null
+          user_code_slug: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_id?: string | null
+          class_letter?: string | null
+          grade?: string | null
+          id?: string | null
+          last_seen_at?: string | null
+          level?: number | null
+          public_name?: string | null
+          school_id?: string | null
+          shift?: string | null
+          user_code?: string | null
+          user_code_slug?: string | null
+        }
+        Update: {
+          avatar_id?: string | null
+          class_letter?: string | null
+          grade?: string | null
+          id?: string | null
+          last_seen_at?: string | null
+          level?: number | null
+          public_name?: string | null
+          school_id?: string | null
+          shift?: string | null
+          user_code?: string | null
+          user_code_slug?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_avatar_id_fkey"
+            columns: ["avatar_id"]
+            isOneToOne: false
+            referencedRelation: "avatars"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Functions: {
+      block_player: { Args: { target: string }; Returns: undefined }
+      delete_my_account: { Args: { confirmation: string }; Returns: undefined }
+      friend_action: {
+        Args: { action: string; friendship: string }
+        Returns: undefined
+      }
+      get_ranking: {
+        Args: {
+          category: string
+          game_id?: string
+          scope?: string
+          season_type?: string
+        }
+        Returns: {
+          avatar_id: string
+          entity_id: string
+          name: string
+          points: number
+          position: number
+          school_id: string
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      make_public_name: { Args: { hide?: boolean; n: string }; Returns: string }
+      read_notification: { Args: { notification: string }; Returns: undefined }
+      report_player: {
+        Args: { details: string; reason: string; target: string }
+        Returns: undefined
+      }
+      require_player: {
+        Args: { complete?: boolean }
+        Returns: {
+          avatar_id: string | null
+          birth_date: string | null
+          blocked_underage: boolean | null
+          city_id: string | null
+          class_changed_at: string | null
+          class_letter: string | null
+          country_code: string | null
+          created_at: string | null
+          friend_requests_policy: string | null
+          full_name: string | null
+          grade: string | null
+          hide_surname: boolean | null
+          id: string
+          is_adult: boolean | null
+          last_seen_at: string | null
+          level: number | null
+          locale: string | null
+          notification_preferences: Json | null
+          onboarding_completed: boolean | null
+          onboarding_step: number | null
+          phone: string | null
+          public_name: string | null
+          school_id: string | null
+          school_locked_until: string | null
+          shift: string | null
+          state_code: string | null
+          status: string | null
+          suspended_until: string | null
+          theme: string | null
+          updated_at: string | null
+          user_code: string | null
+          user_code_slug: string | null
+          xp: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      save_onboarding: { Args: { fields: Json; step: number }; Returns: Json }
+      search_schools: {
+        Args: { city?: string; query: string; state?: string }
+        Returns: {
+          approved: boolean | null
+          city_id: string | null
+          country_code: string | null
+          created_at: string | null
+          created_by: string | null
+          crest_seed: string | null
+          id: string
+          inep_code: string | null
+          name: string
+          network: string | null
+          short_name: string | null
+          state_code: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "schools"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      send_friend_request: { Args: { code: string }; Returns: Json }
+      submit_support: {
+        Args: { message: string; new_school?: string; subject: string }
+        Returns: string
+      }
+      update_settings: { Args: { fields: Json }; Returns: undefined }
+    }
+    Enums: {
+      app_role: "user" | "moderator" | "admin"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["user", "moderator", "admin"],
+    },
+  },
+} as const

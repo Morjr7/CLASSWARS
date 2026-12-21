@@ -10,33 +10,232 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as TermosRouteImport } from './routes/termos'
+import { Route as AuthenticatedAmigosRouteImport } from './routes/_authenticated.amigos'
+import { Route as AuthenticatedCadastroRouteImport } from './routes/_authenticated.cadastro'
+import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated.configuracoes'
+import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated.inicio'
+import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authenticated.notificacoes'
+import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated.perfil'
+import { Route as AuthenticatedRankingRouteImport } from './routes/_authenticated.ranking'
+import { Route as AuthenticatedSuporteRouteImport } from './routes/_authenticated.suporte'
+import { Route as UCodigoRouteImport } from './routes/u.$codigo'
+import { Route as AuthenticatedDevComponentesRouteImport } from './routes/_authenticated.dev.componentes'
+import { Route as AuthenticatedJogarIndexRouteImport } from './routes/_authenticated.jogar.index'
+import { Route as AuthenticatedJogarJogoRouteImport } from './routes/_authenticated.jogar.$jogo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntrarRoute = EntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAmigosRoute = AuthenticatedAmigosRouteImport.update({
+  id: '/amigos',
+  path: '/amigos',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedCadastroRoute = AuthenticatedCadastroRouteImport.update({
+  id: '/cadastro',
+  path: '/cadastro',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedConfiguracoesRoute =
+  AuthenticatedConfiguracoesRouteImport.update({
+    id: '/configuracoes',
+    path: '/configuracoes',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedInicioRoute = AuthenticatedInicioRouteImport.update({
+  id: '/inicio',
+  path: '/inicio',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedNotificacoesRoute =
+  AuthenticatedNotificacoesRouteImport.update({
+    id: '/notificacoes',
+    path: '/notificacoes',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedRankingRoute = AuthenticatedRankingRouteImport.update({
+  id: '/ranking',
+  path: '/ranking',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedSuporteRoute = AuthenticatedSuporteRouteImport.update({
+  id: '/suporte',
+  path: '/suporte',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const UCodigoRoute = UCodigoRouteImport.update({
+  id: '/u/$codigo',
+  path: '/u/$codigo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedDevComponentesRoute =
+  AuthenticatedDevComponentesRouteImport.update({
+    id: '/dev/componentes',
+    path: '/dev/componentes',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedJogarIndexRoute = AuthenticatedJogarIndexRouteImport.update({
+  id: '/jogar/',
+  path: '/jogar/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedJogarJogoRoute = AuthenticatedJogarJogoRouteImport.update({
+  id: '/jogar/$jogo',
+  path: '/jogar/$jogo',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/entrar': typeof EntrarRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
+  '/amigos': typeof AuthenticatedAmigosRoute
+  '/cadastro': typeof AuthenticatedCadastroRoute
+  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/inicio': typeof AuthenticatedInicioRoute
+  '/notificacoes': typeof AuthenticatedNotificacoesRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
+  '/ranking': typeof AuthenticatedRankingRoute
+  '/suporte': typeof AuthenticatedSuporteRoute
+  '/u/$codigo': typeof UCodigoRoute
+  '/dev/componentes': typeof AuthenticatedDevComponentesRoute
+  '/jogar/$jogo': typeof AuthenticatedJogarJogoRoute
+  '/jogar/': typeof AuthenticatedJogarIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/entrar': typeof EntrarRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
+  '/amigos': typeof AuthenticatedAmigosRoute
+  '/cadastro': typeof AuthenticatedCadastroRoute
+  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/inicio': typeof AuthenticatedInicioRoute
+  '/notificacoes': typeof AuthenticatedNotificacoesRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
+  '/ranking': typeof AuthenticatedRankingRoute
+  '/suporte': typeof AuthenticatedSuporteRoute
+  '/u/$codigo': typeof UCodigoRoute
+  '/dev/componentes': typeof AuthenticatedDevComponentesRoute
+  '/jogar/$jogo': typeof AuthenticatedJogarJogoRoute
+  '/jogar': typeof AuthenticatedJogarIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/entrar': typeof EntrarRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/termos': typeof TermosRoute
+  '/_authenticated/amigos': typeof AuthenticatedAmigosRoute
+  '/_authenticated/cadastro': typeof AuthenticatedCadastroRoute
+  '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/_authenticated/inicio': typeof AuthenticatedInicioRoute
+  '/_authenticated/notificacoes': typeof AuthenticatedNotificacoesRoute
+  '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
+  '/_authenticated/ranking': typeof AuthenticatedRankingRoute
+  '/_authenticated/suporte': typeof AuthenticatedSuporteRoute
+  '/u/$codigo': typeof UCodigoRoute
+  '/_authenticated/dev/componentes': typeof AuthenticatedDevComponentesRoute
+  '/_authenticated/jogar/$jogo': typeof AuthenticatedJogarJogoRoute
+  '/_authenticated/jogar/': typeof AuthenticatedJogarIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/entrar'
+    | '/privacidade'
+    | '/termos'
+    | '/amigos'
+    | '/cadastro'
+    | '/configuracoes'
+    | '/inicio'
+    | '/notificacoes'
+    | '/perfil'
+    | '/ranking'
+    | '/suporte'
+    | '/u/$codigo'
+    | '/dev/componentes'
+    | '/jogar/$jogo'
+    | '/jogar/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/entrar'
+    | '/privacidade'
+    | '/termos'
+    | '/amigos'
+    | '/cadastro'
+    | '/configuracoes'
+    | '/inicio'
+    | '/notificacoes'
+    | '/perfil'
+    | '/ranking'
+    | '/suporte'
+    | '/u/$codigo'
+    | '/dev/componentes'
+    | '/jogar/$jogo'
+    | '/jogar'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/entrar'
+    | '/privacidade'
+    | '/termos'
+    | '/_authenticated/amigos'
+    | '/_authenticated/cadastro'
+    | '/_authenticated/configuracoes'
+    | '/_authenticated/inicio'
+    | '/_authenticated/notificacoes'
+    | '/_authenticated/perfil'
+    | '/_authenticated/ranking'
+    | '/_authenticated/suporte'
+    | '/u/$codigo'
+    | '/_authenticated/dev/componentes'
+    | '/_authenticated/jogar/$jogo'
+    | '/_authenticated/jogar/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  EntrarRoute: typeof EntrarRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
+  TermosRoute: typeof TermosRoute
+  UCodigoRoute: typeof UCodigoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +247,160 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entrar': {
+      id: '/entrar'
+      path: '/entrar'
+      fullPath: '/entrar'
+      preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/amigos': {
+      id: '/_authenticated/amigos'
+      path: '/amigos'
+      fullPath: '/amigos'
+      preLoaderRoute: typeof AuthenticatedAmigosRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/cadastro': {
+      id: '/_authenticated/cadastro'
+      path: '/cadastro'
+      fullPath: '/cadastro'
+      preLoaderRoute: typeof AuthenticatedCadastroRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/configuracoes': {
+      id: '/_authenticated/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof AuthenticatedConfiguracoesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/inicio': {
+      id: '/_authenticated/inicio'
+      path: '/inicio'
+      fullPath: '/inicio'
+      preLoaderRoute: typeof AuthenticatedInicioRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/notificacoes': {
+      id: '/_authenticated/notificacoes'
+      path: '/notificacoes'
+      fullPath: '/notificacoes'
+      preLoaderRoute: typeof AuthenticatedNotificacoesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/perfil': {
+      id: '/_authenticated/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof AuthenticatedPerfilRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/ranking': {
+      id: '/_authenticated/ranking'
+      path: '/ranking'
+      fullPath: '/ranking'
+      preLoaderRoute: typeof AuthenticatedRankingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/suporte': {
+      id: '/_authenticated/suporte'
+      path: '/suporte'
+      fullPath: '/suporte'
+      preLoaderRoute: typeof AuthenticatedSuporteRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/u/$codigo': {
+      id: '/u/$codigo'
+      path: '/u/$codigo'
+      fullPath: '/u/$codigo'
+      preLoaderRoute: typeof UCodigoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/dev/componentes': {
+      id: '/_authenticated/dev/componentes'
+      path: '/dev/componentes'
+      fullPath: '/dev/componentes'
+      preLoaderRoute: typeof AuthenticatedDevComponentesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/jogar/': {
+      id: '/_authenticated/jogar/'
+      path: '/jogar'
+      fullPath: '/jogar/'
+      preLoaderRoute: typeof AuthenticatedJogarIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/jogar/$jogo': {
+      id: '/_authenticated/jogar/$jogo'
+      path: '/jogar/$jogo'
+      fullPath: '/jogar/$jogo'
+      preLoaderRoute: typeof AuthenticatedJogarJogoRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
+interface AuthenticatedRouteChildren {
+  AuthenticatedAmigosRoute: typeof AuthenticatedAmigosRoute
+  AuthenticatedCadastroRoute: typeof AuthenticatedCadastroRoute
+  AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
+  AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
+  AuthenticatedNotificacoesRoute: typeof AuthenticatedNotificacoesRoute
+  AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
+  AuthenticatedRankingRoute: typeof AuthenticatedRankingRoute
+  AuthenticatedSuporteRoute: typeof AuthenticatedSuporteRoute
+  AuthenticatedDevComponentesRoute: typeof AuthenticatedDevComponentesRoute
+  AuthenticatedJogarJogoRoute: typeof AuthenticatedJogarJogoRoute
+  AuthenticatedJogarIndexRoute: typeof AuthenticatedJogarIndexRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedAmigosRoute: AuthenticatedAmigosRoute,
+  AuthenticatedCadastroRoute: AuthenticatedCadastroRoute,
+  AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
+  AuthenticatedInicioRoute: AuthenticatedInicioRoute,
+  AuthenticatedNotificacoesRoute: AuthenticatedNotificacoesRoute,
+  AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
+  AuthenticatedRankingRoute: AuthenticatedRankingRoute,
+  AuthenticatedSuporteRoute: AuthenticatedSuporteRoute,
+  AuthenticatedDevComponentesRoute: AuthenticatedDevComponentesRoute,
+  AuthenticatedJogarJogoRoute: AuthenticatedJogarJogoRoute,
+  AuthenticatedJogarIndexRoute: AuthenticatedJogarIndexRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  EntrarRoute: EntrarRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
+  TermosRoute: TermosRoute,
+  UCodigoRoute: UCodigoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

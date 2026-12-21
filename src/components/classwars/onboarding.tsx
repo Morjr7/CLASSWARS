@@ -1,0 +1,487 @@
+import { useState } from "react";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
+import { QRCodeSVG } from "qrcode.react";
+import { CheckCircle, ArrowRight, ShieldCheck } from "@phosphor-icons/react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
+import { usePlayer } from "@/hooks/use-player";
+import { useAuth } from "@/hooks/use-auth";
+import { schoolOptions, type School } from "@/lib/classwars-data";
+import { validName, publicName, ageAt } from "@/lib/classwars-rules";
+import { PublicHeader } from "@/components/layout/layout";
+import { Avatar, SchoolCrest } from "@/components/brand/brand";
+import { Button, Field, ProgressBar, Sheet, copyCode } from "./ui";
+import { SchoolSearch, ChoiceGroup } from "./school-search";
+export function Onboarding() {
+  const { t } = useTranslation();
+  const p = usePlayer();
+  const { refresh } = useAuth();
+  const query = useQueryClient();
+  const navigate = useNavigate();
+  const [step, setStep] = useState(p.onboarding_step ?? 1);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [blocked, setBlocked] = useState(false);
+  const [name, setName] = useState(p.full_name ?? "");
+  const birth = p.birth_date?.split("-") ?? [];
+  const [day, setDay] = useState(birth[2] ?? "");
+  const [month, setMonth] = useState(birth[1] ?? "");
+  const [year, setYear] = useState(birth[0] ?? "");
+  const [phone, setPhone] = useState((p.phone ?? "").replace(/^\+55/, ""));
+  const [countryDial, setCountryDial] = useState("+55");
+  const [state, setState] = useState(p.state_code ?? "");
+  const [city, setCity] = useState(p.city_id ?? "");
+  const [cityQuery, setCityQuery] = useState("");
+  const [school, setSchool] = useState<School | null>(null);
+  const [grade, setGrade] = useState(p.grade ?? "");
+  const [letter, setLetter] = useState(p.class_letter ?? "");
+  const [shift, setShift] = useState(p.shift ?? "");
+  const [avatar, setAvatar] = useState(p.avatar_id ?? "avatar-01");
+  const [suggest, setSuggest] = useState(false);
+  const [suggestion, setSuggestion] = useState("");
+  const [network, setNetwork] = useState("publica");
+  const [neighborhood, setNeighborhood] = useState("");
+  const reference = useSuspenseQuery({
+    queryKey: ["reference"],
+    queryFn: async () => {
+      const [states, cities] = await Promise.all([
+        supabase.from("states").select("*").order("name"),
+        supabase.from("cities").select("*").order("name"),
+      ]);
+      if (states.error) throw states.error;
+      if (cities.error) throw cities.error;
+      return { states: states.data, cities: cities.data };
+    },
+  }).data;
+  const currentSchool = useSuspenseQuery(schoolOptions(p.school_id)).data;
+  const selectedSchool = school ?? currentSchool;
+  async function save(fields: Json, next = true) {
+    setBusy(true);
+    setError("");
+    try {
+      const { data, error } = await supabase.rpc("save_onboarding", { step, fields });
+      if (error) throw error;
+      if (data && typeof data === "object" && !Array.isArray(data) && data["blocked"]) {
+        setBlocked(true);
+        await supabase.auth.signOut();
+        return;
+      }
+      await query.invalidateQueries({ queryKey: ["profile"] });
+      await refresh();
+      if (step === 8) {
+        await navigate({ to: "/inicio" });
+      } else if (next) setStep(step + 1);
+    } catch {
+      setError(t("common.error"));
+    } finally {
+      setBusy(false);
+    }
+  }
+  function submit() {
+    setError("");
+    let fields: Json = {};
+    switch (step) {
+      case 1:
+        if (!validName(name)) {
+          setError(t("onboarding.nameError"));
+          return;
+        }
+        fields = { full_name: name };
+        break;
+      case 2: {
+        const birthDate = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+        const d = new Date(`${birthDate}T12:00:00`);
+        const age = ageAt(birthDate);
+        if (
+          !/^\d{4}$/.test(year) ||
+          Number.isNaN(d.getTime()) ||
+          d.getDate() !== Number(day) ||
+          d.getMonth() + 1 !== Number(month) ||
+          age < 0 ||
+          age > 100
+        ) {
+          setError(t("onboarding.birthError"));
+          return;
+        }
+        fields = { birth_date: birthDate };
+        break;
+      }
+      case 3: {
+        const num = countryDial + phone.replace(/\D/g, "");
+        if (
+          !/^\+[1-9]\d{7,14}$/.test(num) ||
+          (countryDial === "+55" && phone.replace(/\D/g, "").length !== 11)
+        ) {
+          setError(t("onboarding.phoneError"));
+          return;
+        }
+        fields = { phone: num };
+        break;
+      }
+      case 4:
+        if (!city || !state) {
+          setError(t("onboarding.selectError"));
+          return;
+        }
+        fields = { state_code: state, city_id: city };
+        break;
+      case 5:
+        if (!selectedSchool) {
+          setError(t("onboarding.selectError"));
+          return;
+        }
+        fields = { school_id: selectedSchool.id };
+        break;
+      case 6:
+        if (!grade || !letter || !shift) {
+          setError(t("onboarding.selectError"));
+          return;
+        }
+        fields = { grade, class_letter: letter, shift };
+        break;
+      case 7:
+        fields = { avatar_id: avatar };
+        break;
+      case 8:
+        break;
+    }
+    void save(fields);
+  }
+  return (
+    <>
+      <PublicHeader />
+      <main className="onboarding">
+        {blocked ? (
+          <div className="stack">
+            <ShieldCheck size={60} />
+            <h1>{t("auth.blocked")}</h1>
+            <Button onClick={() => void navigate({ to: "/" })}>{t("nav.home")}</Button>
+          </div>
+        ) : (
+          <>
+            <div className="between">
+              <span className="label">{t("onboarding.step", { step })}</span>
+              <span className="mono help">{String(step).padStart(2, "0")} / 08</span>
+            </div>
+            <div style={{ marginTop: 12 }}>
+              <ProgressBar variant="segmented" value={step} max={8} segments={8} />
+            </div>
+            <h1>{t(`onboarding.titles.${step - 1}`)}</h1>
+            <div className="stack">
+              {step === 1 && (
+                <>
+                  <Field label={t("onboarding.name")} help={t("onboarding.nameHelp")}>
+                    <input
+                      autoComplete="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      maxLength={80}
+                    />
+                  </Field>
+                  <div className="notice">
+                    {t("onboarding.preview", { name: publicName(name) })}
+                  </div>
+                </>
+              )}
+              {step === 2 && (
+                <>
+                  <div className="birth-grid">
+                    <Field label={t("onboarding.day")}>
+                      <input
+                        inputMode="numeric"
+                        value={day}
+                        maxLength={2}
+                        onChange={(e) => setDay(e.target.value.replace(/\D/g, ""))}
+                      />
+                    </Field>
+                    <Field label={t("onboarding.month")}>
+                      <input
+                        inputMode="numeric"
+                        value={month}
+                        maxLength={2}
+                        onChange={(e) => setMonth(e.target.value.replace(/\D/g, ""))}
+                      />
+                    </Field>
+                    <Field label={t("onboarding.year")}>
+                      <input
+                        inputMode="numeric"
+                        value={year}
+                        maxLength={4}
+                        onChange={(e) => setYear(e.target.value.replace(/\D/g, ""))}
+                      />
+                    </Field>
+                  </div>
+                  <p className="help">{t("onboarding.birthHelp")}</p>
+                </>
+              )}
+              {step === 3 && (
+                <>
+                  <ChoiceGroup
+                    label={t("common.country")}
+                    values={[
+                      { value: "+55", label: "BR +55" },
+                      { value: "+1", label: "US +1" },
+                      { value: "+351", label: "PT +351" },
+                    ]}
+                    value={countryDial}
+                    onChange={setCountryDial}
+                  />
+                  <Field label={t("onboarding.phone")} help={t("onboarding.phoneHelp")}>
+                    <input
+                      type="tel"
+                      autoComplete="tel-national"
+                      value={phone}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, "").slice(0, 14);
+                        setPhone(
+                          countryDial === "+55"
+                            ? digits.replace(/^(\d{2})(\d{5})(\d{0,4})$/, "($1) $2-$3")
+                            : digits,
+                        );
+                      }}
+                    />
+                  </Field>
+                </>
+              )}
+              {step === 4 && (
+                <>
+                  <p className="help">
+                    {t("common.country")}: {t("common.brazil")}
+                  </p>
+                  <ChoiceGroup
+                    label={t("common.state")}
+                    values={reference.states.map((s) => ({ value: s.code, label: s.code }))}
+                    value={state}
+                    onChange={(v) => {
+                      setState(v);
+                      setCity("");
+                    }}
+                  />
+                  {state && (
+                    <>
+                      <Field label={t("onboarding.citySearch")}>
+                        <input value={cityQuery} onChange={(e) => setCityQuery(e.target.value)} />
+                      </Field>
+                      <ChoiceGroup
+                        label={t("common.city")}
+                        values={reference.cities
+                          .filter(
+                            (c) =>
+                              c.state_code === state &&
+                              c.name.toLocaleLowerCase().includes(cityQuery.toLocaleLowerCase()),
+                          )
+                          .map((c) => ({ value: c.id, label: c.name }))}
+                        value={city}
+                        onChange={setCity}
+                      />
+                    </>
+                  )}
+                  <p className="help">{t("onboarding.referenceNote")}</p>
+                </>
+              )}
+              {step === 5 && (
+                <>
+                  <SchoolSearch
+                    cityId={city || p.city_id}
+                    stateCode={state || p.state_code}
+                    selectedId={selectedSchool?.id ?? null}
+                    onSelect={setSchool}
+                  />
+                  {selectedSchool && (
+                    <div className="card flex">
+                      <SchoolCrest id={selectedSchool.id} name={selectedSchool.name} size={75} />
+                      <div>
+                        <h3>{selectedSchool.name}</h3>
+                        {!selectedSchool.approved && <p className="help">{t("common.pending")}</p>}
+                      </div>
+                    </div>
+                  )}
+                  <div className="notice">{t("onboarding.schoolLock")}</div>
+                  <button className="ghost" onClick={() => setSuggest(true)}>
+                    {t("onboarding.missingSchool")}
+                  </button>
+                </>
+              )}
+              {step === 6 && (
+                <>
+                  <ChoiceGroup
+                    label={t("onboarding.grade")}
+                    values={["6EF", "7EF", "8EF", "9EF", "1EM", "2EM", "3EM"].map((v) => ({
+                      value: v,
+                      label: t(`onboarding.grades.${v}`),
+                    }))}
+                    value={grade}
+                    onChange={setGrade}
+                  />
+                  <ChoiceGroup
+                    label={t("onboarding.class")}
+                    values={[
+                      ...Array.from({ length: 26 }, (_, i) => ({
+                        value: String.fromCharCode(65 + i),
+                        label: String.fromCharCode(65 + i),
+                      })),
+                      { value: "U", label: t("onboarding.unique") },
+                    ]}
+                    value={letter}
+                    onChange={setLetter}
+                  />
+                  <ChoiceGroup
+                    label={t("onboarding.shift")}
+                    values={["manha", "tarde", "noite", "integral"].map((v) => ({
+                      value: v,
+                      label: t(`onboarding.shifts.${v}`),
+                    }))}
+                    value={shift}
+                    onChange={setShift}
+                  />
+                  <div className="flex">
+                    <SchoolCrest
+                      id={selectedSchool?.id ?? p.id}
+                      name={selectedSchool?.name ?? ""}
+                      size={70}
+                      variant="class"
+                      classLabel={`${grade.charAt(0)}${letter}`}
+                    />
+                    <p className="help">{selectedSchool?.name}</p>
+                  </div>
+                </>
+              )}
+              {step === 7 && (
+                <>
+                  <div className="avatar-grid">
+                    {Array.from({ length: 12 }, (_, i) => {
+                      const id = `avatar-${String(i + 1).padStart(2, "0")}`;
+                      return (
+                        <button
+                          key={id}
+                          aria-label={t("common.avatar", { n: i + 1 })}
+                          className="avatar-choice"
+                          aria-pressed={avatar === id}
+                          onClick={() => setAvatar(id)}
+                        >
+                          <img src={`/avatars/${id}.svg`} alt={t("common.avatar", { n: i + 1 })} />
+                          {avatar === id && (
+                            <CheckCircle className="check" weight="fill" size={22} />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="card player-top">
+                    <Avatar id={avatar} name={p.public_name ?? ""} size={64} />
+                    <div>
+                      <h3>{p.public_name}</h3>
+                      <p className="help">
+                        {selectedSchool?.short_name} · {p.grade?.charAt(0)}
+                        {p.class_letter}
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
+              {step === 8 && (
+                <>
+                  <div className="card player-card">
+                    <Avatar
+                      id={p.avatar_id}
+                      name={p.public_name ?? ""}
+                      size={96}
+                      schoolId={p.school_id}
+                      schoolName={selectedSchool?.name ?? null}
+                    />
+                    <h2>{p.public_name}</h2>
+                    <div className="flex" style={{ justifyContent: "center", margin: "16px 0" }}>
+                      <SchoolCrest
+                        id={p.school_id ?? p.id}
+                        name={selectedSchool?.name ?? ""}
+                        size={36}
+                      />
+                      <span>
+                        {selectedSchool?.name}
+                        <br />
+                        {p.grade?.charAt(0)}
+                        {p.class_letter} · {t(`onboarding.shifts.${p.shift}`)}
+                      </span>
+                    </div>
+                    <p className="player-code">{p.user_code}</p>
+                    <div>
+                      <button className="ghost" onClick={() => void copyCode(p.user_code ?? "", t)}>
+                        {t("common.copy")}
+                      </button>
+                    </div>
+                    <div className="qr">
+                      <QRCodeSVG
+                        value={`https://classwarsapp.com/u/${p.user_code_slug}`}
+                        size={190}
+                      />
+                    </div>
+                  </div>
+                  <p className="muted">{t("onboarding.codeHelp")}</p>
+                </>
+              )}
+              {error && (
+                <p className="error-text" role="alert">
+                  {error}
+                </p>
+              )}
+            </div>
+            <footer>
+              <button
+                className="ghost"
+                disabled={step === 1 || busy}
+                onClick={() => {
+                  setStep(step - 1);
+                  setError("");
+                }}
+              >
+                {t("common.back")}
+              </button>
+              <Button variant="primary" loading={busy} onClick={submit}>
+                {t(step === 8 ? "onboarding.finish" : "common.continue")}
+                <ArrowRight size={18} />
+              </Button>
+            </footer>
+          </>
+        )}
+      </main>
+      <Sheet open={suggest} onClose={() => setSuggest(false)} title={t("onboarding.suggestTitle")}>
+        <div className="stack">
+          <Field label={t("onboarding.schoolName")}>
+            <input
+              value={suggestion}
+              onChange={(e) => setSuggestion(e.target.value)}
+              maxLength={160}
+            />
+          </Field>
+          <ChoiceGroup
+            label={t("onboarding.network")}
+            values={[
+              { value: "publica", label: t("onboarding.public") },
+              { value: "particular", label: t("onboarding.private") },
+            ]}
+            value={network}
+            onChange={setNetwork}
+          />
+          <Field label={t("onboarding.neighborhood")}>
+            <input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} />
+          </Field>
+          <p className="help">{t("onboarding.pendingNote")}</p>
+          <Button
+            variant="primary"
+            loading={busy}
+            disabled={suggestion.trim().length < 3}
+            onClick={async () => {
+              await save({ suggestion_name: suggestion, network, neighborhood });
+              setSuggest(false);
+            }}
+          >
+            {t("onboarding.suggest")}
+          </Button>
+        </div>
+      </Sheet>
+    </>
+  );
+}
