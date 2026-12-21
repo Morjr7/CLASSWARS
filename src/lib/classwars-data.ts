@@ -107,6 +107,7 @@ export const historyOptions = (id: string, own = true) =>
         .from("matches")
         .select("*")
         .or(`player1_id.eq.${id},player2_id.eq.${id}`)
+        .not("ended_at", "is", null)
         .order("ended_at", { ascending: false })
         .limit(50);
       if (error) throw error;

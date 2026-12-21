@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
@@ -47,15 +47,30 @@ export function Onboarding() {
   const reference = useSuspenseQuery({
     queryKey: ["reference"],
     queryFn: async () => {
-      const [states, cities] = await Promise.all([
-        supabase.from("states").select("*").order("name"),
-        supabase.from("cities").select("*").order("name"),
-      ]);
+      const states = await supabase.from("states").select("*").order("name");
       if (states.error) throw states.error;
-      if (cities.error) throw cities.error;
-      return { states: states.data, cities: cities.data };
+      return { states: states.data };
     },
   }).data;
+  // Cidades só do estado escolhido: com os 5.570 municípios o Supabase cortaria em 1.000 linhas.
+  // O maior estado (MG) tem 853, então cabe numa consulta.
+  const citiesQuery = useQuery({
+    queryKey: ["cities", state],
+    enabled: !!state,
+    staleTime: 3_600_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("cities")
+        .select("id,name,state_code")
+        .eq("state_code", state)
+        .order("name")
+        .range(0, 1999);
+      if (error) throw error;
+      return data;
+    },
+  });
+  const fold = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+  const cityMatches = (citiesQuery.data ?? []).filter((c) => fold(c.name).includes(fold(cityQuery)));
   const currentSchool = useSuspenseQuery(schoolOptions(p.school_id)).data;
   const selectedSchool = school ?? currentSchool;
   async function save(fields: Json, next = true) {
@@ -267,19 +282,20 @@ export function Onboarding() {
                       </Field>
                       <ChoiceGroup
                         label={t("common.city")}
-                        values={reference.cities
-                          .filter(
-                            (c) =>
-                              c.state_code === state &&
-                              c.name.toLocaleLowerCase().includes(cityQuery.toLocaleLowerCase()),
-                          )
-                          .map((c) => ({ value: c.id, label: c.name }))}
+                        values={[
+                          // mostra no máximo 40 opções; a cidade já escolhida sempre aparece
+                          ...cityMatches.filter((c) => c.id === city),
+                          ...cityMatches.filter((c) => c.id !== city).slice(0, 40),
+                        ].map((c) => ({ value: c.id, label: c.name }))}
                         value={city}
                         onChange={setCity}
                       />
                     </>
                   )}
-                  <p className="help">{t("onboarding.referenceNote")}</p>
+                  {state && citiesQuery.isLoading && <p className="help">{t("common.loading")}</p>}
+                  {state && cityMatches.length > 41 && (
+                    <p className="help">{t("onboarding.cityTypeMore")}</p>
+                  )}
                 </>
               )}
               {step === 5 && (
@@ -289,6 +305,7 @@ export function Onboarding() {
                     stateCode={state || p.state_code}
                     selectedId={selectedSchool?.id ?? null}
                     onSelect={setSchool}
+                    onMissing={() => setSuggest(true)}
                   />
                   {selectedSchool && (
                     <div className="card flex">
