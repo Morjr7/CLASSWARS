@@ -29,6 +29,7 @@ describe("formatação", () => {
   it("turma e telefone", () => {
     expect(classLabel("9EF", "A")).toBe("9º A");
     expect(classLabel("1EM", "B")).toBe("1º EM B");
+    expect(classLabel("8EF", "U")).toBe("8º");
     expect(formatPhone("+5511999999999")).toBe("+55 (11) 99999-9999");
     expect(formatPhone("+351912345678")).toBe("+351912345678");
   });

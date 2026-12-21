@@ -283,10 +283,13 @@ export function Settings() {
               />
               <ChoiceGroup
                 label={t("onboarding.class")}
-                values={Array.from({ length: 26 }, (_, i) => ({
-                  value: String.fromCharCode(65 + i),
-                  label: String.fromCharCode(65 + i),
-                }))}
+                values={[
+                  ...Array.from({ length: 20 }, (_, i) => ({
+                    value: String.fromCharCode(65 + i),
+                    label: String.fromCharCode(65 + i),
+                  })),
+                  { value: "U", label: t("onboarding.unique") },
+                ]}
                 value={letter}
                 onChange={setLetter}
               />

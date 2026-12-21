@@ -80,7 +80,8 @@ export function levelProgress(xp: number) {
 export function classLabel(grade: string | null | undefined, letter: string | null | undefined) {
   const m = /^(\d)(EF|EM)$/.exec(grade ?? "");
   const base = m ? (m[2] === "EM" ? `${m[1]}º EM` : `${m[1]}º`) : (grade ?? "");
-  return [base, letter ?? ""].filter(Boolean).join(" ");
+  // "U" = turma única: mostra só a série
+  return [base, letter === "U" ? "" : (letter ?? "")].filter(Boolean).join(" ");
 }
 /** "+5511999999999" → "+55 (11) 99999-9999"; outros países ficam como estão */
 export function formatPhone(phone: string | null | undefined) {

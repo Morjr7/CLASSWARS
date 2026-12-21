@@ -319,7 +319,8 @@ export function Onboarding() {
                   <ChoiceGroup
                     label={t("onboarding.class")}
                     values={[
-                      ...Array.from({ length: 26 }, (_, i) => ({
+                      // A–T (20 turmas); "U" fica reservado para "turma única" (o banco aceita só uma letra)
+                      ...Array.from({ length: 20 }, (_, i) => ({
                         value: String.fromCharCode(65 + i),
                         label: String.fromCharCode(65 + i),
                       })),

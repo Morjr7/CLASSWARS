@@ -21,7 +21,7 @@ const profile = {
   id: UID, full_name: "Lucas Martins Oliveira", birth_date: "2010-05-10", phone: "+5511999999999", public_name: "Lucas M. Oliveira",
   user_code: "LUCAS#1234", user_code_slug: "LUCAS1234", hide_surname: false, avatar_id: "avatar-01", school_id: SCHOOL, city_id: null,
   state_code: "SP", country_code: "BR", grade: "9EF", class_letter: "A", shift: "manha", level: 3, xp: 420, theme: "dark", locale: "pt-BR",
-  onboarding_completed: process.env.ONBOARDING !== "0", onboarding_step: process.env.ONBOARDING === "0" ? 1 : 8, status: "active", blocked_underage: false,
+  onboarding_completed: process.env.ONBOARDING !== "0", onboarding_step: process.env.ONBOARDING === "0" ? Number(process.env.STEP ?? 1) : 8, status: "active", blocked_underage: false,
   is_adult: false, suspended_until: null, school_locked_until: null, class_changed_at: null, friend_requests_policy: "everyone",
   notification_preferences: {}, last_seen_at: "2026-12-21T12:00:00Z", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-12-21T12:00:00Z",
 };
