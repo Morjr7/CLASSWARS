@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as TermosRouteImport } from './routes/termos'
+import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as AuthenticatedAmigosRouteImport } from './routes/_authenticated.amigos'
 import { Route as AuthenticatedCadastroRouteImport } from './routes/_authenticated.cadastro'
 import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated.configuracoes'
@@ -49,6 +50,11 @@ const PrivacidadeRoute = PrivacidadeRouteImport.update({
 const TermosRoute = TermosRouteImport.update({
   id: '/termos',
   path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerificarRoute = VerificarRouteImport.update({
+  id: '/verificar',
+  path: '/verificar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAmigosRoute = AuthenticatedAmigosRouteImport.update({
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/entrar': typeof EntrarRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
+  '/verificar': typeof VerificarRoute
   '/amigos': typeof AuthenticatedAmigosRoute
   '/cadastro': typeof AuthenticatedCadastroRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/entrar': typeof EntrarRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
+  '/verificar': typeof VerificarRoute
   '/amigos': typeof AuthenticatedAmigosRoute
   '/cadastro': typeof AuthenticatedCadastroRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   '/entrar': typeof EntrarRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
+  '/verificar': typeof VerificarRoute
   '/_authenticated/amigos': typeof AuthenticatedAmigosRoute
   '/_authenticated/cadastro': typeof AuthenticatedCadastroRoute
   '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
@@ -178,6 +187,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/privacidade'
     | '/termos'
+    | '/verificar'
     | '/amigos'
     | '/cadastro'
     | '/configuracoes'
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/privacidade'
     | '/termos'
+    | '/verificar'
     | '/amigos'
     | '/cadastro'
     | '/configuracoes'
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/privacidade'
     | '/termos'
+    | '/verificar'
     | '/_authenticated/amigos'
     | '/_authenticated/cadastro'
     | '/_authenticated/configuracoes'
@@ -235,6 +247,7 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   TermosRoute: typeof TermosRoute
+  VerificarRoute: typeof VerificarRoute
   UCodigoRoute: typeof UCodigoRoute
 }
 
@@ -273,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/termos'
       fullPath: '/termos'
       preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verificar': {
+      id: '/verificar'
+      path: '/verificar'
+      fullPath: '/verificar'
+      preLoaderRoute: typeof VerificarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/amigos': {
@@ -400,6 +420,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   TermosRoute: TermosRoute,
+  VerificarRoute: VerificarRoute,
   UCodigoRoute: UCodigoRoute,
 }
 export const routeTree = rootRouteImport

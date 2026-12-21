@@ -1,0 +1,366 @@
+{
+  "pt-BR": {
+    "site": {
+      "home": "ClassWars — página inicial",
+      "skip": "Pular para o conteúdo",
+      "header": { "nav": "Conta e aparência", "logout": "Sair" },
+      "theme": {
+        "label": "Tema claro",
+        "toDark": "Mudar para o tema escuro",
+        "toLight": "Mudar para o tema claro"
+      },
+      "hero": {
+        "kicker": "Temporada 01 · aberta",
+        "line1": "Sua escola",
+        "line2": "contra",
+        "line3": "todas",
+        "text": "Xadrez, damas, dominó, batalha naval e truco. Cada partida que você ganha vale ponto pra sua turma e pra sua escola no ranking.",
+        "legal1": "Ao entrar, você aceita os",
+        "legal2": "e a"
+      },
+      "google": {
+        "cta": "Entrar com Google",
+        "busy": "Abrindo o Google…",
+        "error": "Não deu pra abrir o login do Google. Confere se o navegador bloqueou a janela e tenta de novo."
+      },
+      "board": {
+        "home": "Casa",
+        "away": "Visitante",
+        "schoolA": "Escola A",
+        "schoolB": "Escola B",
+        "caption": "Placar ilustrativo · escolas fictícias",
+        "aria": "Placar ilustrativo de {{game}} entre duas escolas fictícias, Escola A e Escola B."
+      },
+      "gamesTitle": "Modalidades",
+      "games": {
+        "xadrez": "Xadrez",
+        "damas": "Damas",
+        "domino": "Dominó",
+        "batalha-naval": "Batalha naval",
+        "truco-paulista": "Truco paulista",
+        "truco-mineiro": "Truco mineiro"
+      },
+      "gameNotes": {
+        "xadrez": "5 min no relógio",
+        "damas": "Regra brasileira",
+        "domino": "Duplo-seis",
+        "batalha-naval": "Grade 10×10",
+        "truco-paulista": "Manilha que vira",
+        "truco-mineiro": "Zap é o rei"
+      },
+      "trust": {
+        "label": "O básico antes de entrar",
+        "age": "Idade mínima",
+        "free": "Grátis pra jogar",
+        "nameExample": "Lucas M. Oliveira",
+        "name": "É só isso que aparece do seu nome",
+        "noLinkTitle": "Sem vínculo",
+        "noLink": "Não somos ligados a nenhuma escola",
+        "more": "Dúvidas frequentes"
+      },
+      "footer": {
+        "nav": "Informações do ClassWars",
+        "rights": "© {{year}} ClassWars",
+        "about": "Sobre",
+        "faq": "FAQ",
+        "terms": "Termos de Uso",
+        "privacy": "Privacidade",
+        "contact": "Contato",
+        "language": "Mudar idioma (português ou inglês)",
+        "note": "ClassWars é um projeto independente e não tem vínculo oficial com as escolas listadas. Brasões são gerados pela plataforma."
+      },
+      "notFound": {
+        "meta": "Página não encontrada",
+        "kicker": "Erro 404",
+        "title": "Essa página saiu do jogo.",
+        "text": "O endereço não existe ou mudou de lugar. Confere o link ou volta pro começo.",
+        "home": "Voltar pro início",
+        "faq": "Ver dúvidas frequentes"
+      },
+      "error": {
+        "kicker": "Erro",
+        "title": "Travou aqui.",
+        "text": "Algo quebrou do nosso lado. Tenta de novo em alguns segundos. Se continuar, avisa a gente.",
+        "retry": "Tentar de novo",
+        "home": "Voltar pro início"
+      },
+      "about": {
+        "meta": "Sobre",
+        "metaDescription": "O que é o ClassWars, como funciona o ranking entre escolas, como a gente cuida da segurança e como falar com a gente.",
+        "kicker": "Sobre",
+        "title": "Ranking de escola, jogado no celular.",
+        "lead": "ClassWars é um site de competições de jogos por turno entre alunos. Você joga 1×1, e cada vitória soma pontos pra você, pra sua turma e pra sua escola.",
+        "sections": [
+          {
+            "id": "como-funciona",
+            "title": "Como funciona",
+            "body": [
+              "Você entra com a conta Google, escolhe sua escola na lista oficial do Censo Escolar (INEP) e informa série, turma e turno.",
+              "Cada jogo tem seu próprio rating, no estilo Elo: ganhar de alguém melhor vale mais. As primeiras 10 partidas são de classificação.",
+              "O ranking da turma e da escola usa a média dos 50% melhores jogadores, com mínimo de 5 jogadores. Assim escola pequena briga de igual com escola grande."
+            ]
+          },
+          {
+            "id": "seguranca",
+            "title": "Segurança",
+            "body": [
+              "Só aparece o seu nome abreviado (ex.: Lucas M. Oliveira). Nome completo, data de nascimento, telefone e e-mail ficam privados.",
+              "Amizade só entre pessoas da mesma faixa etária. O chat tem filtro automático e bloqueia telefone, links e @ de redes sociais.",
+              "Denúncias são analisadas por pessoas. Casos graves bloqueiam a conta na hora."
+            ]
+          },
+          {
+            "id": "escolas",
+            "title": "Escolas",
+            "body": [
+              "O ClassWars é independente. As escolas aparecem porque os alunos as representam, mas não existe vínculo oficial nem patrocínio delas.",
+              "Nenhum brasão é oficial: cada escola recebe um brasão gerado pela plataforma."
+            ]
+          }
+        ],
+        "creditsTitle": "Créditos",
+        "credits": "O adversário de xadrez do modo contra o computador usa o Stockfish, motor de código aberto sob licença GPLv3.",
+        "creditsLink": "Código-fonte do Stockfish",
+        "contactTitle": "Contato",
+        "contactLogged": "Já tem conta? Use a página de Suporte: a mensagem chega direto pra equipe, com seu código de jogador.",
+        "contactSupport": "Abrir Suporte",
+        "contactEmail": "",
+        "contactEmailLabel": "Sem conta? Escreva para",
+        "contactNoEmail": "Sem conta? Em breve teremos um e-mail de contato. Por enquanto, entre com o Google e use o Suporte.",
+        "safernet": "Viu algo grave, como alguém pedindo foto ou ameaçando? Denuncie no jogo e também na SaferNet."
+      },
+      "faq": {
+        "meta": "Dúvidas frequentes",
+        "metaDescription": "É de graça? Precisa da escola autorizar? Quem vê meu telefone? Como apagar a conta? Respostas diretas sobre o ClassWars.",
+        "kicker": "FAQ",
+        "title": "Dúvidas frequentes",
+        "items": [
+          {
+            "q": "É de graça?",
+            "a": "Sim. Jogar, entrar no ranking e ganhar medalhas não custa nada. No futuro o site pode ter anúncios para pagar os servidores, mas nada de pagar pra ganhar."
+          },
+          {
+            "q": "Tem idade mínima?",
+            "a": "Tem: 13 anos. A data de nascimento é pedida no cadastro e quem tem menos de 13 não consegue criar conta."
+          },
+          {
+            "q": "Preciso de autorização da minha escola?",
+            "a": "Não. O ClassWars é independente e não tem vínculo oficial com nenhuma escola. Você só diz em qual escola estuda para jogar pelo time dela."
+          },
+          {
+            "q": "Por que só aparece meu nome abreviado?",
+            "a": "Para proteger você. Os nomes do meio viram iniciais (Lucas Martins Oliveira vira Lucas M. Oliveira). Nas configurações dá pra esconder também o sobrenome (Lucas M. O.)."
+          },
+          {
+            "q": "Quem vê meu telefone e minha data de nascimento?",
+            "a": "Nenhum outro jogador. Telefone, data de nascimento, e-mail e nome completo ficam privados. Só a administração acessa, e só quando precisa: recuperar conta, analisar denúncia ou confirmar idade."
+          },
+          {
+            "q": "Minha escola não está na lista. E agora?",
+            "a": "No cadastro tem o botão \"minha escola não está na lista\". Você manda o nome e a cidade, e a equipe confere e aprova."
+          },
+          {
+            "q": "Posso trocar de escola ou de turma?",
+            "a": "Escola: a cada 6 meses, ou antes com pedido pelo Suporte. Série e turma: uma vez por mês, e na virada do ano letivo todo mundo confirma a turma nova."
+          },
+          {
+            "q": "Como apago minha conta?",
+            "a": "Em Configurações, no fim da página, tem \"Apagar minha conta\". Seus dados pessoais são excluídos; as partidas antigas ficam anônimas para não bagunçar o ranking dos outros."
+          },
+          {
+            "q": "O site usa cookies?",
+            "a": "Só o necessário para funcionar: a sessão de login e a sua escolha de tema e idioma, guardadas no seu navegador. Não usamos cookies de propaganda nem de rastreamento. Se isso mudar, você vai ser avisado antes."
+          },
+          {
+            "q": "Alguém está me incomodando. O que eu faço?",
+            "a": "Bloqueie e denuncie pelo perfil da pessoa. Denúncias são vistas pela equipe; casos graves, como pedido de foto ou ameaça, bloqueiam a conta na hora. Conte também para um adulto de confiança."
+          }
+        ],
+        "still": "Não achou sua resposta?",
+        "contact": "Fale com a gente"
+      }
+    }
+  },
+  "en": {
+    "site": {
+      "home": "ClassWars — home",
+      "skip": "Skip to content",
+      "header": { "nav": "Account and appearance", "logout": "Sign out" },
+      "theme": {
+        "label": "Light theme",
+        "toDark": "Switch to dark theme",
+        "toLight": "Switch to light theme"
+      },
+      "hero": {
+        "kicker": "Season 01 · open",
+        "line1": "Your school",
+        "line2": "against",
+        "line3": "everyone",
+        "text": "Chess, checkers, dominoes, battleship and truco. Every match you win scores points for your class and your school on the leaderboard.",
+        "legal1": "By signing in you accept the",
+        "legal2": "and the"
+      },
+      "google": {
+        "cta": "Sign in with Google",
+        "busy": "Opening Google…",
+        "error": "We couldn't open Google sign-in. Check whether your browser blocked the pop-up and try again."
+      },
+      "board": {
+        "home": "Home",
+        "away": "Away",
+        "schoolA": "School A",
+        "schoolB": "School B",
+        "caption": "Sample scoreboard · fictional schools",
+        "aria": "Sample {{game}} scoreboard between two fictional schools, School A and School B."
+      },
+      "gamesTitle": "Games",
+      "games": {
+        "xadrez": "Chess",
+        "damas": "Checkers",
+        "domino": "Dominoes",
+        "batalha-naval": "Battleship",
+        "truco-paulista": "Truco paulista",
+        "truco-mineiro": "Truco mineiro"
+      },
+      "gameNotes": {
+        "xadrez": "5-minute clock",
+        "damas": "Brazilian rules",
+        "domino": "Double-six",
+        "batalha-naval": "10×10 grid",
+        "truco-paulista": "Turned-up trump",
+        "truco-mineiro": "Fixed trumps"
+      },
+      "trust": {
+        "label": "The basics before you join",
+        "age": "Minimum age",
+        "free": "Free to play",
+        "nameExample": "Lucas M. Oliveira",
+        "name": "That's all anyone sees of your name",
+        "noLinkTitle": "Independent",
+        "noLink": "Not affiliated with any school",
+        "more": "FAQ"
+      },
+      "footer": {
+        "nav": "About ClassWars",
+        "rights": "© {{year}} ClassWars",
+        "about": "About",
+        "faq": "FAQ",
+        "terms": "Terms of Use",
+        "privacy": "Privacy",
+        "contact": "Contact",
+        "language": "Change language (Portuguese or English)",
+        "note": "ClassWars is an independent project with no official ties to the schools listed. Crests are generated by the platform."
+      },
+      "notFound": {
+        "meta": "Page not found",
+        "kicker": "Error 404",
+        "title": "This page left the game.",
+        "text": "The address doesn't exist or has moved. Check the link or head back to the start.",
+        "home": "Back to home",
+        "faq": "Read the FAQ"
+      },
+      "error": {
+        "kicker": "Error",
+        "title": "Something froze.",
+        "text": "Something broke on our side. Try again in a few seconds. If it keeps happening, let us know.",
+        "retry": "Try again",
+        "home": "Back to home"
+      },
+      "about": {
+        "meta": "About",
+        "metaDescription": "What ClassWars is, how the school leaderboard works, how we handle safety and how to reach us.",
+        "kicker": "About",
+        "title": "A school leaderboard you play on your phone.",
+        "lead": "ClassWars hosts turn-based game competitions between students. You play 1v1, and every win scores points for you, your class and your school.",
+        "sections": [
+          {
+            "id": "como-funciona",
+            "title": "How it works",
+            "body": [
+              "Sign in with Google, pick your school from the official Brazilian school census (INEP) and enter your grade, class and shift.",
+              "Each game has its own Elo-style rating: beating a stronger player is worth more. Your first 10 matches are placement games.",
+              "Class and school rankings use the average of the top 50% of players, with at least 5 players. Small schools compete on equal terms with big ones."
+            ]
+          },
+          {
+            "id": "seguranca",
+            "title": "Safety",
+            "body": [
+              "Only your shortened name is shown (e.g. Lucas M. Oliveira). Your full name, birth date, phone and email stay private.",
+              "Friendships only within the same age group. Chat is filtered automatically and blocks phone numbers, links and social media handles.",
+              "Reports are reviewed by people. Serious cases lock the account immediately."
+            ]
+          },
+          {
+            "id": "escolas",
+            "title": "Schools",
+            "body": [
+              "ClassWars is independent. Schools appear because students represent them, but there is no official link or sponsorship.",
+              "No crest is official: every school gets a crest generated by the platform."
+            ]
+          }
+        ],
+        "creditsTitle": "Credits",
+        "credits": "The chess opponent in play-against-the-computer mode uses Stockfish, an open-source engine licensed under GPLv3.",
+        "creditsLink": "Stockfish source code",
+        "contactTitle": "Contact",
+        "contactLogged": "Have an account? Use the Support page: your message goes straight to the team with your player code.",
+        "contactSupport": "Open Support",
+        "contactEmail": "",
+        "contactEmailLabel": "No account? Email us at",
+        "contactNoEmail": "No account? A contact email is coming soon. For now, sign in with Google and use Support.",
+        "safernet": "Saw something serious, like someone asking for photos or making threats? Report it in the game and to SaferNet too."
+      },
+      "faq": {
+        "meta": "FAQ",
+        "metaDescription": "Is it free? Does my school need to approve? Who sees my phone number? How do I delete my account? Straight answers about ClassWars.",
+        "kicker": "FAQ",
+        "title": "Frequently asked questions",
+        "items": [
+          {
+            "q": "Is it free?",
+            "a": "Yes. Playing, ranking and earning medals cost nothing. The site may show ads in the future to pay for servers, but never pay-to-win."
+          },
+          {
+            "q": "Is there a minimum age?",
+            "a": "Yes: 13. We ask for your birth date at sign-up, and anyone under 13 can't create an account."
+          },
+          {
+            "q": "Does my school need to approve?",
+            "a": "No. ClassWars is independent and not affiliated with any school. You just tell us where you study so you can play for that team."
+          },
+          {
+            "q": "Why is only my shortened name shown?",
+            "a": "To protect you. Middle names become initials (Lucas Martins Oliveira becomes Lucas M. Oliveira). In settings you can also hide your last name (Lucas M. O.)."
+          },
+          {
+            "q": "Who can see my phone number and birth date?",
+            "a": "No other player. Phone, birth date, email and full name are private. Only the admin team can access them, and only when needed: account recovery, reviewing reports or confirming age."
+          },
+          {
+            "q": "My school isn't on the list. What now?",
+            "a": "At sign-up there's a \"my school isn't listed\" button. Send the name and city and the team will check and approve it."
+          },
+          {
+            "q": "Can I change school or class?",
+            "a": "School: every 6 months, or sooner through Support. Grade and class: once a month, and everyone confirms their new class when the school year turns over."
+          },
+          {
+            "q": "How do I delete my account?",
+            "a": "At the bottom of Settings there's \"Delete my account\". Your personal data is deleted; old matches stay anonymous so other players' rankings don't break."
+          },
+          {
+            "q": "Does the site use cookies?",
+            "a": "Only what it needs to work: your sign-in session and your theme and language choice, stored in your browser. No advertising or tracking cookies. If that changes, you'll be told first."
+          },
+          {
+            "q": "Someone is bothering me. What do I do?",
+            "a": "Block and report them from their profile. Reports are reviewed by the team; serious cases, like asking for photos or threats, lock the account immediately. Tell a trusted adult too."
+          }
+        ],
+        "still": "Didn't find your answer?",
+        "contact": "Get in touch"
+      }
+    }
+  }
+}

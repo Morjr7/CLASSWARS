@@ -15,6 +15,13 @@
       "when": 1797855634420,
       "tag": "0001_protect_competition_records",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797859686219,
+      "tag": "0002_online_matches",
+      "breakpoints": true
     }
   ]
 }
