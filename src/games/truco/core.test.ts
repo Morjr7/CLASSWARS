@@ -233,7 +233,11 @@ for (const [name, engine] of [
     });
 
     it("parseMove rejeita lixo", () => {
-      expect(engine.parseMove({ t: "play", slot: 1 })).toEqual({ t: "play", slot: 1, covered: false });
+      expect(engine.parseMove({ t: "play", slot: 1 })).toEqual({
+        t: "play",
+        slot: 1,
+        covered: false,
+      });
       expect(engine.parseMove({ t: "raise" })).toEqual({ t: "raise" });
       for (const bad of [
         null,
@@ -258,7 +262,11 @@ for (const [name, engine] of [
 
     it("desistência e tempo esgotado", () => {
       const s = rig(engine, { hands, vira: "7c" });
-      expect(engine.forfeit(s, 0, "resign").result).toEqual({ winner: 1, reason: "resign", score: [0, 0] });
+      expect(engine.forfeit(s, 0, "resign").result).toEqual({
+        winner: 1,
+        reason: "resign",
+        score: [0, 0],
+      });
       expect(engine.forfeit(s, 1, "disconnect").result?.winner).toBe(0);
       // 1º tempo esgotado: joga a primeira carta sozinho
       let t = engine.forfeit(s, 0, "timeout");
@@ -297,9 +305,25 @@ describe("força das cartas", () => {
   it("paulista: manilhas pela vira, paus > copas > espadas > ouros, acima do 3", () => {
     const rule = { kind: "vira" } as const;
     const v: Card = "7o"; // manilha Q
-    const order: Card[] = ["Qp", "Qc", "Qe", "Qo", "3o", "2o", "Ao", "Ko", "Jo", "7e", "6o", "5o", "4o"];
+    const order: Card[] = [
+      "Qp",
+      "Qc",
+      "Qe",
+      "Qo",
+      "3o",
+      "2o",
+      "Ao",
+      "Ko",
+      "Jo",
+      "7e",
+      "6o",
+      "5o",
+      "4o",
+    ];
     for (let i = 0; i + 1 < order.length; i++)
-      expect(cardStrength(order[i] as Card, rule, v)).toBeGreaterThan(cardStrength(order[i + 1] as Card, rule, v));
+      expect(cardStrength(order[i] as Card, rule, v)).toBeGreaterThan(
+        cardStrength(order[i + 1] as Card, rule, v),
+      );
     expect(cardStrength("3o", rule, v)).toBe(cardStrength("3p", rule, v)); // comuns do mesmo valor empatam
     // vira 3 → manilha 4: o 4 de paus vira a carta mais forte
     expect(cardStrength("4p", rule, "3c")).toBeGreaterThan(cardStrength("3p", rule, "3c"));
@@ -307,9 +331,26 @@ describe("força das cartas", () => {
   });
   it("mineiro: zap (4♣) > 7♥ > espadilha (A♠) > pica-fumo (7♦) > 3 > 2 > A > K > J > Q > 7 > 6 > 5 > 4", () => {
     const rule = { kind: "fixed", cards: ["4p", "7c", "Ae", "7o"] } as const;
-    const order: Card[] = ["4p", "7c", "Ae", "7o", "3o", "2o", "Ao", "Ko", "Jo", "Qo", "7e", "6o", "5o", "4o"];
+    const order: Card[] = [
+      "4p",
+      "7c",
+      "Ae",
+      "7o",
+      "3o",
+      "2o",
+      "Ao",
+      "Ko",
+      "Jo",
+      "Qo",
+      "7e",
+      "6o",
+      "5o",
+      "4o",
+    ];
     for (let i = 0; i + 1 < order.length; i++)
-      expect(cardStrength(order[i] as Card, rule, null)).toBeGreaterThan(cardStrength(order[i + 1] as Card, rule, null));
+      expect(cardStrength(order[i] as Card, rule, null)).toBeGreaterThan(
+        cardStrength(order[i + 1] as Card, rule, null),
+      );
     expect(cardStrength("7e", rule, null)).toBe(cardStrength("7p", rule, null));
     expect(cardStrength("Ap", rule, null)).toBe(cardStrength("Ac", rule, null));
   });

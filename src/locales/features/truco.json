@@ -1,7 +1,10 @@
 {
   "pt-BR": {
     "truco": {
-      "name": { "truco-paulista": "Truco paulista", "truco-mineiro": "Truco mineiro" },
+      "name": {
+        "truco-paulista": "Truco paulista",
+        "truco-mineiro": "Truco mineiro"
+      },
       "you": "Você",
       "opponent": "Adversário",
       "youShort": "VOCÊ",
@@ -17,7 +20,10 @@
       "roundN": "{{n}}ª",
       "roundWon": "Você ganhou a {{n}}ª rodada",
       "roundLost": "Adversário ganhou a {{n}}ª rodada",
-      "tie": { "truco-paulista": "Cangou", "truco-mineiro": "Melou" },
+      "tie": {
+        "truco-paulista": "Cangou",
+        "truco-mineiro": "Melou"
+      },
       "vira": "Vira",
       "manilha": "Manilha",
       "manilhas": "Manilhas",
@@ -29,9 +35,22 @@
         "espadas": "Espadas",
         "picafumo": "Pica-fumo"
       },
-      "call": { "1": "Truco!", "2": "Seis!", "3": "Nove!", "4": "Doze!" },
-      "callShort": { "1": "Truco", "2": "Seis", "3": "Nove", "4": "Doze" },
-      "calledBy": { "me": "Você pediu", "opp": "Adversário pediu" },
+      "call": {
+        "1": "Truco!",
+        "2": "Seis!",
+        "3": "Nove!",
+        "4": "Doze!"
+      },
+      "callShort": {
+        "1": "Truco",
+        "2": "Seis",
+        "3": "Nove",
+        "4": "Doze"
+      },
+      "calledBy": {
+        "me": "Você pediu",
+        "opp": "Adversário pediu"
+      },
       "action": {
         "raise": "{{call}}",
         "raiseHint": "Pedir {{call}} (vale {{value}})",
@@ -42,10 +61,11 @@
         "raiseBack": "Aumentar: {{call}}",
         "cover": "Encobrir",
         "coverOn": "Próxima carta vai coberta",
-        "playHand": "Jogar a mão",
+        "playHand": "Jogar",
         "playCard": "Jogar {{card}}",
         "playCovered": "Jogar {{card}} encoberta",
-        "playHidden": "Jogar a carta {{n}} (no escuro)"
+        "playHidden": "Jogar a carta {{n}} (no escuro)",
+        "playHandHint": "Jogar a mão valendo {{value}}"
       },
       "status": {
         "yourTurn": "Sua vez",
@@ -54,7 +74,8 @@
         "waiting": "Esperando a resposta…",
         "oppThinking": "Adversário pensando…",
         "oppDeciding": "Adversário decidindo a {{name}}…",
-        "over": "Fim de jogo"
+        "over": "Fim de jogo",
+        "youDecide": "{{name}}: você decide"
       },
       "last": {
         "11": "Mão de onze",
@@ -107,7 +128,12 @@
           "2": "2",
           "3": "3"
         },
-        "suit": { "o": "ouros", "e": "espadas", "c": "copas", "p": "paus" }
+        "suit": {
+          "o": "ouros",
+          "e": "espadas",
+          "c": "copas",
+          "p": "paus"
+        }
       },
       "phrases": {
         "vem": "Vem!",
@@ -123,7 +149,10 @@
   },
   "en": {
     "truco": {
-      "name": { "truco-paulista": "Truco (São Paulo)", "truco-mineiro": "Truco (Minas)" },
+      "name": {
+        "truco-paulista": "Truco (São Paulo)",
+        "truco-mineiro": "Truco (Minas)"
+      },
       "you": "You",
       "opponent": "Opponent",
       "youShort": "YOU",
@@ -139,7 +168,10 @@
       "roundN": "#{{n}}",
       "roundWon": "You won trick {{n}}",
       "roundLost": "Opponent won trick {{n}}",
-      "tie": { "truco-paulista": "Tie", "truco-mineiro": "Tie" },
+      "tie": {
+        "truco-paulista": "Tie",
+        "truco-mineiro": "Tie"
+      },
       "vira": "Turn-up",
       "manilha": "Trump",
       "manilhas": "Trumps",
@@ -151,9 +183,22 @@
         "espadas": "Spades",
         "picafumo": "Pica-fumo"
       },
-      "call": { "1": "Truco!", "2": "Six!", "3": "Nine!", "4": "Twelve!" },
-      "callShort": { "1": "Truco", "2": "Six", "3": "Nine", "4": "Twelve" },
-      "calledBy": { "me": "You called", "opp": "Opponent called" },
+      "call": {
+        "1": "Truco!",
+        "2": "Six!",
+        "3": "Nine!",
+        "4": "Twelve!"
+      },
+      "callShort": {
+        "1": "Truco",
+        "2": "Six",
+        "3": "Nine",
+        "4": "Twelve"
+      },
+      "calledBy": {
+        "me": "You called",
+        "opp": "Opponent called"
+      },
       "action": {
         "raise": "{{call}}",
         "raiseHint": "Call {{call}} (worth {{value}})",
@@ -164,10 +209,11 @@
         "raiseBack": "Raise: {{call}}",
         "cover": "Face down",
         "coverOn": "Next card goes face down",
-        "playHand": "Play the hand",
+        "playHand": "Play",
         "playCard": "Play {{card}}",
         "playCovered": "Play {{card}} face down",
-        "playHidden": "Play card {{n}} (blind)"
+        "playHidden": "Play card {{n}} (blind)",
+        "playHandHint": "Play the hand for {{value}}"
       },
       "status": {
         "yourTurn": "Your turn",
@@ -176,7 +222,8 @@
         "waiting": "Waiting for an answer…",
         "oppThinking": "Opponent is thinking…",
         "oppDeciding": "Opponent is deciding the {{name}}…",
-        "over": "Game over"
+        "over": "Game over",
+        "youDecide": "{{name}}: your call"
       },
       "last": {
         "11": "Hand of eleven",
@@ -229,7 +276,12 @@
           "2": "2",
           "3": "3"
         },
-        "suit": { "o": "diamonds", "e": "spades", "c": "hearts", "p": "clubs" }
+        "suit": {
+          "o": "diamonds",
+          "e": "spades",
+          "c": "hearts",
+          "p": "clubs"
+        }
       },
       "phrases": {
         "vem": "Bring it!",

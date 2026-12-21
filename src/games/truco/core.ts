@@ -3,7 +3,14 @@
 // Roda no navegador (mesa, bot) e no servidor (juiz).
 import { createRng } from "../rng";
 import { IllegalMoveError, type GameEngine, type GameResult, type Seat } from "../types";
-import { DECK, cardStrength, manilhaRankFromVira, type Card, type ManilhaRule, type Rank } from "./cards";
+import {
+  DECK,
+  cardStrength,
+  manilhaRankFromVira,
+  type Card,
+  type ManilhaRule,
+  type Rank,
+} from "./cards";
 
 export interface TrucoConfig {
   id: "truco-paulista" | "truco-mineiro";
@@ -136,6 +143,8 @@ export interface TrucoView {
   special: HandSpecial;
   decider: Seat | null;
   lastHandAt: number;
+  /** Quanto vale a mão de onze/dez se o jogador decidir jogar. */
+  lastHandStake: number;
   coveredFrom: number | null;
   /** Jogadas permitidas para ESTE jogador agora. */
   legal: TrucoMove[];
@@ -173,7 +182,9 @@ export function handWinnerFromRounds(results: (Seat | "tie")[]): Seat | null | u
   return null; // empate nas três: ninguém pontua
 }
 
-export function createTrucoEngine(config: TrucoConfig): GameEngine<TrucoState, TrucoMove, TrucoView> {
+export function createTrucoEngine(
+  config: TrucoConfig,
+): GameEngine<TrucoState, TrucoMove, TrucoView> {
   const maxLevel = config.ladder.length - 1;
   const base = config.ladder[0] ?? 1;
   const stakeAt = (lvl: number) => config.ladder[lvl] ?? base;
@@ -214,7 +225,13 @@ export function createTrucoEngine(config: TrucoConfig): GameEngine<TrucoState, T
     }
   }
 
-  function endHand(s: TrucoState, winner: Seat | null, points: number, reason: HandEndReason, ranBy: Seat | null) {
+  function endHand(
+    s: TrucoState,
+    winner: Seat | null,
+    points: number,
+    reason: HandEndReason,
+    ranBy: Seat | null,
+  ) {
     s.lastHand = {
       handNo: s.handNo,
       winner,
@@ -262,7 +279,8 @@ export function createTrucoEngine(config: TrucoConfig): GameEngine<TrucoState, T
     }
     const out: TrucoMove[] = [];
     const roundNo = s.rounds.length;
-    const coverOk = config.coveredFrom !== null && roundNo >= config.coveredFrom && s.special !== "iron";
+    const coverOk =
+      config.coveredFrom !== null && roundNo >= config.coveredFrom && s.special !== "iron";
     s.hands[seat].forEach((c, slot) => {
       if (!c) return;
       out.push({ t: "play", slot, covered: false });
@@ -281,7 +299,8 @@ export function createTrucoEngine(config: TrucoConfig): GameEngine<TrucoState, T
   function applyMove(state: TrucoState, seat: Seat, move: TrucoMove): TrucoState {
     if (state.result) throw new IllegalMoveError("game-over");
     if (turn(state) !== seat) throw new IllegalMoveError("not-your-turn");
-    if (!legalMoves(state, seat).some((m) => sameMove(m, move))) throw new IllegalMoveError("illegal-move");
+    if (!legalMoves(state, seat).some((m) => sameMove(m, move)))
+      throw new IllegalMoveError("illegal-move");
     const s = cloneState(state);
 
     if (s.phase === "decide") {
@@ -371,7 +390,11 @@ export function createTrucoEngine(config: TrucoConfig): GameEngine<TrucoState, T
     return s;
   }
 
-  function forfeit(state: TrucoState, seat: Seat, reason: "timeout" | "resign" | "disconnect"): TrucoState {
+  function forfeit(
+    state: TrucoState,
+    seat: Seat,
+    reason: "timeout" | "resign" | "disconnect",
+  ): TrucoState {
     if (state.result) return state;
     const lose = (why: string) => {
       const s = cloneState(state);
@@ -405,11 +428,15 @@ export function createTrucoEngine(config: TrucoConfig): GameEngine<TrucoState, T
   function maskRound(r: Round, seat: Seat): ViewRound {
     const mask = (p: Play | null, owner: Seat): ViewPlay | null =>
       p ? { card: p.covered && owner !== seat ? null : p.card, covered: p.covered } : null;
-    return { leader: r.leader, plays: [mask(r.plays[0], 0), mask(r.plays[1], 1)], winner: r.winner };
+    return {
+      leader: r.leader,
+      plays: [mask(r.plays[0], 0), mask(r.plays[1], 1)],
+      winner: r.winner,
+    };
   }
 
   function view(s: TrucoState, seat: Seat): TrucoView {
-    const blind = s.special === "iron" && s.phase !== "over";
+    const blind = s.special === "iron";
     const nextLevel = s.pending ? s.pending.level + 1 : s.level + 1;
     return {
       id: s.id,
@@ -432,21 +459,34 @@ export function createTrucoEngine(config: TrucoConfig): GameEngine<TrucoState, T
       ladder: config.ladder.slice(),
       nextStake: s.special === null && nextLevel <= maxLevel ? stakeAt(nextLevel) : null,
       lastRaiser: s.lastRaiser,
-      pending: s.pending ? { by: s.pending.by, level: s.pending.level, value: stakeAt(s.pending.level) } : null,
+      pending: s.pending
+        ? { by: s.pending.by, level: s.pending.level, value: stakeAt(s.pending.level) }
+        : null,
       special: s.special,
       decider: s.decider,
       lastHandAt: config.lastHandAt,
+      lastHandStake: config.lastHandStake,
       coveredFrom: config.coveredFrom,
       legal: legalMoves(s, seat),
-      lastHand: s.lastHand ? { ...s.lastHand, rounds: s.lastHand.rounds.map((r) => maskRound(r, seat)) } : null,
+      lastHand: s.lastHand
+        ? { ...s.lastHand, rounds: s.lastHand.rounds.map((r) => maskRound(r, seat)) }
+        : null,
       timeouts: [s.timeouts[0], s.timeouts[1]],
       maxTimeouts: config.maxTimeouts,
-      result: s.result ? { ...s.result, ...(s.result.score ? { score: [s.result.score[0], s.result.score[1]] as [number, number] } : {}) } : null,
+      result: s.result
+        ? {
+            ...s.result,
+            ...(s.result.score
+              ? { score: [s.result.score[0], s.result.score[1]] as [number, number] }
+              : {}),
+          }
+        : null,
     };
   }
 
   function parseMove(raw: unknown): TrucoMove {
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new IllegalMoveError("bad-move");
+    if (!raw || typeof raw !== "object" || Array.isArray(raw))
+      throw new IllegalMoveError("bad-move");
     const r = raw as Record<string, unknown>;
     const t = r["t"];
     if (t === "raise" || t === "accept" || t === "run") {
@@ -456,9 +496,11 @@ export function createTrucoEngine(config: TrucoConfig): GameEngine<TrucoState, T
     if (t === "play") {
       const slot = r["slot"];
       const covered = r["covered"] ?? false;
-      if (typeof slot !== "number" || !Number.isInteger(slot) || slot < 0 || slot > 2) throw new IllegalMoveError("bad-move");
+      if (typeof slot !== "number" || !Number.isInteger(slot) || slot < 0 || slot > 2)
+        throw new IllegalMoveError("bad-move");
       if (typeof covered !== "boolean") throw new IllegalMoveError("bad-move");
-      if (Object.keys(r).some((k) => k !== "t" && k !== "slot" && k !== "covered")) throw new IllegalMoveError("bad-move");
+      if (Object.keys(r).some((k) => k !== "t" && k !== "slot" && k !== "covered"))
+        throw new IllegalMoveError("bad-move");
       return { t: "play", slot, covered };
     }
     throw new IllegalMoveError("bad-move");

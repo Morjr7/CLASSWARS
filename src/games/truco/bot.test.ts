@@ -26,7 +26,10 @@ describe("bot do truco", () => {
     const levels: BotLevel[] = ["facil", "medio", "dificil"];
     for (const variant of ["p", "m"] as const)
       for (let i = 0; i < 6; i++) {
-        const r = match(variant, `b${variant}${i}`, [levels[i % 3] as BotLevel, levels[(i + 1) % 3] as BotLevel]);
+        const r = match(variant, `b${variant}${i}`, [
+          levels[i % 3] as BotLevel,
+          levels[(i + 1) % 3] as BotLevel,
+        ]);
         expect(r?.reason).toBe("points");
       }
   });

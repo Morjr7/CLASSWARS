@@ -42,7 +42,15 @@ export function SuitShape({ suit, fill }: { suit: Suit; fill: string }) {
   }
 }
 
-export function SuitIcon({ suit, size = 16, className }: { suit: Suit; size?: number; className?: string }) {
+export function SuitIcon({
+  suit,
+  size = 16,
+  className,
+}: {
+  suit: Suit;
+  size?: number;
+  className?: string;
+}) {
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} className={className} aria-hidden="true">
       <SuitShape suit={suit} fill={suitColor(suit)} />
@@ -50,9 +58,23 @@ export function SuitIcon({ suit, size = 16, className }: { suit: Suit; size?: nu
   );
 }
 
-function Pip({ x, y, s, suit, flip }: { x: number; y: number; s: number; suit: Suit; flip?: boolean }) {
+function Pip({
+  x,
+  y,
+  s,
+  suit,
+  flip,
+}: {
+  x: number;
+  y: number;
+  s: number;
+  suit: Suit;
+  flip?: boolean;
+}) {
   return (
-    <g transform={`translate(${x - s / 2} ${y - s / 2}) scale(${s / 100})${flip ? " rotate(180 50 50)" : ""}`}>
+    <g
+      transform={`translate(${x - s / 2} ${y - s / 2}) scale(${s / 100})${flip ? " rotate(180 50 50)" : ""}`}
+    >
       <SuitShape suit={suit} fill={suitColor(suit)} />
     </g>
   );
@@ -105,12 +127,27 @@ function Figure({ rank, suit }: { rank: "K" | "Q" | "J"; suit: Suit }) {
   const c = suitColor(suit);
   return (
     <g>
-      <rect x="20" y="25" width="60" height="90" rx="3" fill="none" stroke={INK} strokeWidth="1.2" />
+      <rect
+        x="20"
+        y="25"
+        width="60"
+        height="90"
+        rx="3"
+        fill="none"
+        stroke={INK}
+        strokeWidth="1.2"
+      />
       {/* faixa de fundo */}
       <rect x="20" y="88" width="60" height="27" fill={c} opacity="0.12" />
       {/* ombros */}
       <path d="M27 115 L27 104 Q29 84 50 80 Q71 84 73 104 L73 115Z" fill={c} />
-      <path d="M43 81 L50 95 L57 81" fill="none" stroke={PAPER} strokeWidth="2.4" strokeLinejoin="round" />
+      <path
+        d="M43 81 L50 95 L57 81"
+        fill="none"
+        stroke={PAPER}
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
       {/* naipe no peito */}
       <g transform="translate(57 98) scale(0.11)">
         <SuitShape suit={suit} fill={PAPER} />
@@ -128,9 +165,19 @@ function Figure({ rank, suit }: { rank: "K" | "Q" | "J"; suit: Suit }) {
       )}
       {rank === "Q" && (
         <>
-          <path d="M37 64 Q35 47 50 46 Q65 47 63 64 L66 76 L60 72 L60 58 Q50 54 40 58 L40 72 L34 76Z" fill={INK} />
+          <path
+            d="M37 64 Q35 47 50 46 Q65 47 63 64 L66 76 L60 72 L60 58 Q50 54 40 58 L40 72 L34 76Z"
+            fill={INK}
+          />
           <path d="M39 47 Q50 38 61 47" fill="none" stroke={INK} strokeWidth="2.4" />
-          <circle cx="50" cy="39.5" r="3" fill={c === INK ? PAPER : c} stroke={INK} strokeWidth="1.4" />
+          <circle
+            cx="50"
+            cy="39.5"
+            r="3"
+            fill={c === INK ? PAPER : c}
+            stroke={INK}
+            strokeWidth="1.4"
+          />
           <circle cx="41" cy="44" r="2" fill={INK} />
           <circle cx="59" cy="44" r="2" fill={INK} />
         </>
@@ -138,8 +185,20 @@ function Figure({ rank, suit }: { rank: "K" | "Q" | "J"; suit: Suit }) {
       {rank === "J" && (
         <>
           <path d="M37 54 Q37 40 51 40 Q63 40 65 49 L76 52 L64 54Z" fill={INK} />
-          <path d="M60 41 Q70 30 76 34" fill="none" stroke={c} strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M45 67 Q50 70 55 67" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+          <path
+            d="M60 41 Q70 30 76 34"
+            fill="none"
+            stroke={c}
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M45 67 Q50 70 55 67"
+            fill="none"
+            stroke={INK}
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
         </>
       )}
     </g>
@@ -202,16 +261,34 @@ export function PlayingCard({ card, width = 72, className, style, label }: Playi
       </g>
       {rank === "A" && <Pip x={50} y={70} s={suit === "e" ? 50 : 42} suit={suit} />}
       {rank === "A" && suit === "e" && (
-        <circle cx="50" cy="70" r="33" fill="none" stroke={INK} strokeWidth="1.2" strokeDasharray="2 3" />
+        <circle
+          cx="50"
+          cy="70"
+          r="33"
+          fill="none"
+          stroke={INK}
+          strokeWidth="1.2"
+          strokeDasharray="2 3"
+        />
       )}
       {(rank === "K" || rank === "Q" || rank === "J") && <Figure rank={rank} suit={suit} />}
-      {pips?.map(([x, y], i) => <Pip key={i} x={x} y={y} s={22} suit={suit} flip={y > 72} />)}
+      {pips?.map(([x, y], i) => (
+        <Pip key={i} x={x} y={y} s={22} suit={suit} flip={y > 72} />
+      ))}
     </svg>
   );
 }
 
 /** Verso da carta. O quadro central é o espaço reservado para a marca ClassWars (monograma provisório). */
-export function CardBack({ width = 72, className, style }: { width?: number; className?: string; style?: CSSProperties }) {
+export function CardBack({
+  width = 72,
+  className,
+  style,
+}: {
+  width?: number;
+  className?: string;
+  style?: CSSProperties;
+}) {
   const id = useId().replace(/:/g, "");
   return (
     <svg
@@ -223,17 +300,72 @@ export function CardBack({ width = 72, className, style }: { width?: number; cla
       aria-hidden="true"
     >
       <defs>
-        <pattern id={`h${id}`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <line x1="0" y1="0" x2="0" y2="7" stroke="#ffffff" strokeOpacity="0.09" strokeWidth="1.4" />
+        <pattern
+          id={`h${id}`}
+          width="7"
+          height="7"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <line
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="7"
+            stroke="#ffffff"
+            strokeOpacity="0.09"
+            strokeWidth="1.4"
+          />
         </pattern>
       </defs>
-      <rect x="1" y="1" width="98" height="138" rx="8" fill="#0d0d0d" stroke="#3a3a3a" strokeWidth="2" />
-      <rect x="7" y="7" width="86" height="126" rx="4" fill={`url(#h${id})`} stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1" />
+      <rect
+        x="1"
+        y="1"
+        width="98"
+        height="138"
+        rx="8"
+        fill="#0d0d0d"
+        stroke="#3a3a3a"
+        strokeWidth="2"
+      />
+      <rect
+        x="7"
+        y="7"
+        width="86"
+        height="126"
+        rx="4"
+        fill={`url(#h${id})`}
+        stroke="#ffffff"
+        strokeOpacity="0.35"
+        strokeWidth="1"
+      />
       {/* ESPAÇO DA MARCA: substituir este grupo pelo logo oficial ClassWars */}
       <g data-brand-slot="classwars">
-        <rect x="24" y="46" width="52" height="48" rx="3" fill="#0d0d0d" stroke="#ffffff" strokeOpacity="0.8" strokeWidth="1.4" />
-        <path d="M45 58 A13 13 0 1 0 45 82" fill="none" stroke="#ffffff" strokeWidth="5" strokeLinecap="square" />
-        <path d="M47 60 L53 80 L58 68 L63 80 L69 60" fill="none" stroke="#c8f135" strokeWidth="4.2" strokeLinejoin="miter" />
+        <rect
+          x="24"
+          y="46"
+          width="52"
+          height="48"
+          rx="3"
+          fill="#0d0d0d"
+          stroke="#ffffff"
+          strokeOpacity="0.8"
+          strokeWidth="1.4"
+        />
+        <path
+          d="M45 58 A13 13 0 1 0 45 82"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="5"
+          strokeLinecap="square"
+        />
+        <path
+          d="M47 60 L53 80 L58 68 L63 80 L69 60"
+          fill="none"
+          stroke="#c8f135"
+          strokeWidth="4.2"
+          strokeLinejoin="miter"
+        />
       </g>
     </svg>
   );

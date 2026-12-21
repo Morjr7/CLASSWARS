@@ -60,13 +60,11 @@ export function isManilha(card: Card, rule: ManilhaRule, vira: Card | null) {
 }
 
 /** Nome popular da manilha (zap, copas, espadilha/espadas, pica-fumo) para a interface. */
-export function manilhaName(card: Card, rule: ManilhaRule, vira: Card | null):
-  | "zap"
-  | "copas"
-  | "espadilha"
-  | "espadas"
-  | "picafumo"
-  | null {
+export function manilhaName(
+  card: Card,
+  rule: ManilhaRule,
+  vira: Card | null,
+): "zap" | "copas" | "espadilha" | "espadas" | "picafumo" | null {
   if (!isManilha(card, rule, vira)) return null;
   switch (suitOf(card)) {
     case "p":

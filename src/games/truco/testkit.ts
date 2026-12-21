@@ -24,7 +24,13 @@ export function rig(
   };
 }
 
-export function play(engine: TrucoEngine, s: TrucoState, seat: Seat, slot: number, covered = false) {
+export function play(
+  engine: TrucoEngine,
+  s: TrucoState,
+  seat: Seat,
+  slot: number,
+  covered = false,
+) {
   return engine.applyMove(s, seat, { t: "play", slot, covered });
 }
 
@@ -60,12 +66,15 @@ export function randomGame(engine: TrucoEngine, seed: string, checkViews = false
     if (seat === null) throw new Error("sem vez e sem resultado");
     const moves = engine.legalMoves(s, seat);
     if (moves.length === 0) throw new Error("sem jogadas");
-    if (engine.legalMoves(s, seat === 0 ? 1 : 0).length !== 0) throw new Error("os dois podem jogar");
+    if (engine.legalMoves(s, seat === 0 ? 1 : 0).length !== 0)
+      throw new Error("os dois podem jogar");
     // pedidos com menos frequência para as partidas não acabarem só em truco
     const raise = moves.find((m) => m.t === "raise");
     const nonRaise = moves.filter((m) => m.t !== "raise");
     const pick =
-      raise && (nonRaise.length === 0 || rng.next() < 0.15) ? raise : (nonRaise[rng.int(nonRaise.length)] ?? moves[0]);
+      raise && (nonRaise.length === 0 || rng.next() < 0.15)
+        ? raise
+        : (nonRaise[rng.int(nonRaise.length)] ?? moves[0]);
     s = engine.applyMove(s, seat, pick as TrucoMove);
     if (checkViews) {
       assertNoLeak(s, engine.view(s, 0), 0);

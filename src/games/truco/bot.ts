@@ -41,10 +41,15 @@ type Moves = TrucoMove[];
 
 /** Escolha de carta "gulosa" (usada nas simulações e como base do nível médio). */
 function greedyPlay(state: TrucoState, seat: Seat, legal: Moves, rule: ManilhaRule): TrucoMove {
-  const plays = legal.filter((m): m is Extract<TrucoMove, { t: "play" }> => m.t === "play" && !m.covered);
-  const covers = legal.filter((m): m is Extract<TrucoMove, { t: "play" }> => m.t === "play" && m.covered);
+  const plays = legal.filter(
+    (m): m is Extract<TrucoMove, { t: "play" }> => m.t === "play" && !m.covered,
+  );
+  const covers = legal.filter(
+    (m): m is Extract<TrucoMove, { t: "play" }> => m.t === "play" && m.covered,
+  );
   if (plays.length === 0) return legal[0] as TrucoMove;
-  const str = (m: { slot: number }) => cardStrength(state.hands[seat][m.slot] as Card, rule, state.vira);
+  const str = (m: { slot: number }) =>
+    cardStrength(state.hands[seat][m.slot] as Card, rule, state.vira);
   const sorted = plays.slice().sort((a, b) => str(a) - str(b));
   const weakest = sorted[0] as TrucoMove;
   const strongest = sorted[sorted.length - 1] as TrucoMove;
@@ -79,7 +84,9 @@ function determinize(v: TrucoView, seat: Seat, rng: Rng): TrucoState {
   const rounds: Round[] = v.rounds.map((r) => ({
     leader: r.leader,
     winner: r.winner,
-    plays: r.plays.map((p) => (p ? { card: p.card ?? draw(), covered: p.covered } : null)) as Round["plays"],
+    plays: r.plays.map((p) =>
+      p ? { card: p.card ?? draw(), covered: p.covered } : null,
+    ) as Round["plays"],
   }));
   const theirs: (Card | null)[] = [null, null, null];
   for (let i = 0; i < v.oppCards; i++) theirs[i] = draw();
@@ -109,7 +116,12 @@ function determinize(v: TrucoView, seat: Seat, rng: Rng): TrucoState {
 }
 
 /** Joga o resto da mão com a política gulosa. 1 = `seat` levou, 0 = perdeu, 0.5 = ninguém. */
-function rollout(engine: GameEngine<TrucoState, TrucoMove, TrucoView>, s0: TrucoState, seat: Seat, rule: ManilhaRule) {
+function rollout(
+  engine: GameEngine<TrucoState, TrucoMove, TrucoView>,
+  s0: TrucoState,
+  seat: Seat,
+  rule: ManilhaRule,
+) {
   let s = s0;
   // pedidos pendentes/decisão contam como aceitos na simulação
   if (s.phase !== "play") s = { ...s, phase: "play", pending: null };
@@ -138,11 +150,14 @@ function heuristicWin(v: TrucoView, seat: Seat) {
   }
   const top = ps[0] ?? 0;
   const second = ps[1] ?? top;
-  let p = 0.25 + top * 0.45 + second * 0.2 + won * 0.25 - lost * 0.25;
+  const p = 0.25 + top * 0.45 + second * 0.2 + won * 0.25 - lost * 0.25;
   return Math.max(0.02, Math.min(0.98, p));
 }
 
-export function createTrucoBot(engine: GameEngine<TrucoState, TrucoMove, TrucoView>): GameBot<TrucoView, TrucoMove> & {
+export function createTrucoBot(engine: GameEngine<TrucoState, TrucoMove, TrucoView>): GameBot<
+  TrucoView,
+  TrucoMove
+> & {
   chooseSync(view: TrucoView, seat: Seat, level: BotLevel, rngSeed: string): TrucoMove;
 } {
   function chooseSync(v: TrucoView, seat: Seat, level: BotLevel, rngSeed: string): TrucoMove {
@@ -174,7 +189,14 @@ export function createTrucoBot(engine: GameEngine<TrucoState, TrucoMove, TrucoVi
           let best = 0;
           for (const m of plays) {
             const after = engine.applyMove({ ...s, phase: "play", pending: null }, seat, m);
-            const r = after.handNo !== s.handNo ? (after.lastHand?.winner === seat ? 1 : after.lastHand?.winner === null ? 0.5 : 0) : rollout(engine, after, seat, rule);
+            const r =
+              after.handNo !== s.handNo
+                ? after.lastHand?.winner === seat
+                  ? 1
+                  : after.lastHand?.winner === null
+                    ? 0.5
+                    : 0
+                : rollout(engine, after, seat, rule);
             const key = JSON.stringify(m);
             scores.set(key, (scores.get(key) ?? 0) + r);
             best = Math.max(best, r);
@@ -220,13 +242,20 @@ export function createTrucoBot(engine: GameEngine<TrucoState, TrucoMove, TrucoVi
     if (plays.length > 0) {
       if (scores.size > 0) {
         const strOf = (m: TrucoMove) =>
-          m.t === "play" ? (m.covered ? -2 : cardStrength(v.hand[m.slot] as Card, rule, v.vira)) : 0;
+          m.t === "play"
+            ? m.covered
+              ? -2
+              : cardStrength(v.hand[m.slot] as Card, rule, v.vira)
+            : 0;
         let bestMove = plays[0] as TrucoMove;
         let bestScore = -1;
         for (const m of plays) {
           const sc = scores.get(JSON.stringify(m)) ?? 0;
           // empate: guarda a carta forte
-          if (sc > bestScore + 1e-9 || (Math.abs(sc - bestScore) < 1e-9 && strOf(m) < strOf(bestMove))) {
+          if (
+            sc > bestScore + 1e-9 ||
+            (Math.abs(sc - bestScore) < 1e-9 && strOf(m) < strOf(bestMove))
+          ) {
             bestScore = sc;
             bestMove = m;
           }
