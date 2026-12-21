@@ -22,6 +22,20 @@
       "when": 1797859686219,
       "tag": "0002_online_matches",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797859687219,
+      "tag": "0003_escolas_inep_busca",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797859688219,
+      "tag": "0004_painel_admin",
+      "breakpoints": true
     }
   ]
 }

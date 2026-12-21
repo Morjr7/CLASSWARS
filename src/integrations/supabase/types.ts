@@ -1224,6 +1224,13 @@ export type Database = {
           network: string | null
           short_name: string | null
           state_code: string | null
+          active?: boolean
+          dependency?: string | null
+          inep_year?: number | null
+          neighborhood?: string | null
+          search_name?: string | null
+          source?: string
+          updated_at?: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1724,6 +1731,51 @@ export type Database = {
       }
     }
     Functions: {
+      admin_find_user: { Args: { _code: string; _include_private?: boolean }; Returns: Json }
+      admin_list_audit: { Args: { _before?: number; _limit?: number }; Returns: Json }
+      admin_list_report_groups: { Args: { _limit?: number; _status?: string }; Returns: Json }
+      admin_list_school_changes: { Args: { _limit?: number; _status?: string }; Returns: Json }
+      admin_list_school_suggestions: { Args: { _limit?: number; _status?: string }; Returns: Json }
+      admin_list_tickets: { Args: { _limit?: number; _status?: string }; Returns: Json }
+      admin_moderate: {
+        Args: { _action: string; _reason: string; _report_ids?: string[]; _user: string }
+        Returns: Json
+      }
+      admin_overview: { Args: never; Returns: Json }
+      admin_reply_ticket: { Args: { _body: string; _status?: string; _ticket: string }; Returns: Json }
+      admin_review_school_change: {
+        Args: { _action: string; _note?: string; _request: string }
+        Returns: Json
+      }
+      admin_review_school_suggestion: {
+        Args: { _action: string; _fields?: Json; _suggestion: string }
+        Returns: Json
+      }
+      admin_ticket_thread: { Args: { _ticket: string }; Returns: Json }
+      admin_update_ticket: { Args: { _notes?: string; _status: string; _ticket: string }; Returns: Json }
+      admin_user_reports: { Args: { _user: string }; Returns: Json }
+      my_staff_role: { Args: never; Returns: string | null }
+      normalize_search: { Args: { t: string }; Returns: string }
+      refresh_my_status: { Args: never; Returns: Json }
+      reply_support_ticket: { Args: { _body: string; _ticket: string }; Returns: undefined }
+      search_cities: {
+        Args: { query: string; state?: string }
+        Returns: {
+          country_code: string | null
+          created_at: string | null
+          ibge_code: string | null
+          id: string
+          name: string
+          search_name: string | null
+          state_code: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "cities"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       block_player: { Args: { target: string }; Returns: undefined }
       delete_my_account: { Args: { confirmation: string }; Returns: undefined }
       friend_action: {
@@ -1895,6 +1947,13 @@ export type Database = {
           network: string | null
           short_name: string | null
           state_code: string | null
+          active?: boolean
+          dependency?: string | null
+          inep_year?: number | null
+          neighborhood?: string | null
+          search_name?: string | null
+          source?: string
+          updated_at?: string | null
         }[]
         SetofOptions: {
           from: "*"

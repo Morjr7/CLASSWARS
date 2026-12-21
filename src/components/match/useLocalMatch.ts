@@ -269,7 +269,7 @@ export function useLocalMatch<S, M, V>(
         };
       });
     };
-    const timer = setTimeout(check, Math.max(16, wait + 5));
+    const timer = setTimeout(check, Math.min(1000, Math.max(16, wait + 5)));
     return () => clearTimeout(timer);
   }, [core.status, core.clock, core.gen, commit, definition]);
 

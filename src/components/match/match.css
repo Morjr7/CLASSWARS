@@ -224,8 +224,7 @@
 .lb-rating {
   grid-column: span 2;
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  flex-direction: column;
   margin-top: 6px;
 }
 .lb-rating strong {
@@ -1025,7 +1024,7 @@
 .vs-bulbs i {
   display: block;
   aspect-ratio: 1;
-  margin: 28%;
+  margin: 30%;
   border-radius: 50%;
   background: var(--surface-3);
   animation: vs-bulb 0.9s steps(1) both;
@@ -1047,7 +1046,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 0 22px;
+  padding: 0 max(22px, calc((100vw - 980px) / 2));
 }
 .vs-side.top {
   align-self: end;

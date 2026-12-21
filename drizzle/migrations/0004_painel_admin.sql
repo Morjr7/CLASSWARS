@@ -417,47 +417,47 @@ end$$;
 --   cada denunciante recebe uma advertência e perde peso nas próximas denúncias).
 create or replace function public.admin_moderate(_user uuid,_action text,_reason text,_report_ids uuid[] default null) returns jsonb
 language plpgsql security definer set search_path=public as $$
-declare role text; target public.profiles; kind text:=_action; reason text:=nullif(trim(_reason),''); until timestamptz; ids uuid[]; rep uuid;
+declare role text; target public.profiles; v_kind text:=_action; v_reason text:=nullif(trim(_reason),''); until timestamptz; ids uuid[]; rep uuid;
 begin
   role:=public.require_staff();
   if _user=auth.uid() then raise exception 'not_allowed'; end if;
   select * into target from public.profiles where id=_user for update;
   if target.id is null then raise exception 'not_found'; end if;
   if role<>'admin' and (public.has_role(_user,'admin') or public.has_role(_user,'moderator')) then raise exception 'forbidden' using errcode='42501'; end if;
-  if reason is null or char_length(reason)<3 or char_length(reason)>500 then raise exception 'reason_required'; end if;
+  if v_reason is null or char_length(v_reason)<3 or char_length(v_reason)>500 then raise exception 'reason_required'; end if;
   select coalesce(array_agg(id),'{}') into ids from public.reports
   where reported_user_id=_user and status='open' and (_report_ids is null or id=any(_report_ids));
-  if kind='next' then kind:=public.next_sanction(_user); end if;
+  if v_kind='next' then v_kind:=public.next_sanction(_user); end if;
 
-  if kind in('warning','suspend_24h','suspend_7d','ban','block_now') then
-    if kind='ban' and role<>'admin' then raise exception 'forbidden' using errcode='42501'; end if;
-    until:=case kind when 'suspend_24h' then now()+interval '24 hours' when 'suspend_7d' then now()+interval '7 days' end;
+  if v_kind in('warning','suspend_24h','suspend_7d','ban','block_now') then
+    if v_kind='ban' and role<>'admin' then raise exception 'forbidden' using errcode='42501'; end if;
+    until:=case v_kind when 'suspend_24h' then now()+interval '24 hours' when 'suspend_7d' then now()+interval '7 days' end;
     insert into public.user_sanctions(user_id,kind,reason,report_ids,ends_at,created_by)
-    values(_user,case when kind='block_now' then 'preventive' else kind end,reason,ids,until,auth.uid());
-    if kind in('suspend_24h','suspend_7d') then
+    values(_user,case when v_kind='block_now' then 'preventive' else v_kind end,v_reason,ids,until,auth.uid());
+    if v_kind in('suspend_24h','suspend_7d') then
       update public.profiles set status='suspended',suspended_until=greatest(until,case when status='suspended' then suspended_until end) where id=_user and status<>'banned';
-    elsif kind='block_now' then
+    elsif v_kind='block_now' then
       update public.profiles set status='suspended',suspended_until=null where id=_user and status<>'banned';
-    elsif kind='ban' then
+    elsif v_kind='ban' then
       update public.profiles set status='banned',suspended_until=null where id=_user;
     else
-      insert into public.notifications(user_id,type,payload) values(_user,'moderation_warning',jsonb_build_object('reason',reason));
+      insert into public.notifications(user_id,type,payload) values(_user,'moderation_warning',jsonb_build_object('reason',v_reason));
     end if;
-    update public.reports set status='resolved',resolution='valid',reviewed_by=auth.uid(),reviewed_at=now(),review_note=reason where id=any(ids);
-  elsif kind='lift' then
+    update public.reports set status='resolved',resolution='valid',reviewed_by=auth.uid(),reviewed_at=now(),review_note=v_reason where id=any(ids);
+  elsif v_kind='lift' then
     if target.status='banned' and role<>'admin' then raise exception 'forbidden' using errcode='42501'; end if;
     update public.profiles set status='active',suspended_until=null where id=_user and status in('suspended','banned');
     update public.user_sanctions set revoked_at=now(),revoked_by=auth.uid()
     where user_id=_user and revoked_at is null and kind in('suspend_24h','suspend_7d','ban','preventive') and (ends_at is null or ends_at>now());
-  elsif kind in('dismiss','dismiss_false') then
+  elsif v_kind in('dismiss','dismiss_false') then
     if cardinality(ids)=0 then raise exception 'nothing_to_review'; end if;
-    update public.reports set status='dismissed',resolution=case when kind='dismiss_false' then 'false' else 'insufficient' end,
-      reviewed_by=auth.uid(),reviewed_at=now(),review_note=reason where id=any(ids);
-    if kind='dismiss_false' then
+    update public.reports set status='dismissed',resolution=case when v_kind='dismiss_false' then 'false' else 'insufficient' end,
+      reviewed_by=auth.uid(),reviewed_at=now(),review_note=v_reason where id=any(ids);
+    if v_kind='dismiss_false' then
       for rep in select distinct reporter_id from public.reports where id=any(ids) and reporter_id is not null loop
         insert into public.user_sanctions(user_id,kind,reason,report_ids,created_by)
-        values(rep,'false_report',reason,ids,auth.uid());
-        insert into public.notifications(user_id,type,payload) values(rep,'moderation_false_report',jsonb_build_object('reason',reason));
+        values(rep,'false_report',v_reason,ids,auth.uid());
+        insert into public.notifications(user_id,type,payload) values(rep,'moderation_false_report',jsonb_build_object('reason',v_reason));
       end loop;
     end if;
     -- Bloqueio preventivo automático sem nenhuma denúncia válida restante: libera a conta.
@@ -470,8 +470,8 @@ begin
   else
     raise exception 'invalid_action';
   end if;
-  perform public.admin_log('moderation.'||kind,'profile',_user::text,jsonb_build_object('reason',reason,'reports',ids,'requested',_action));
-  return jsonb_build_object('ok',true,'applied',kind,'reports',cardinality(ids));
+  perform public.admin_log('moderation.'||v_kind,'profile',_user::text,jsonb_build_object('reason',v_reason,'reports',ids,'requested',_action));
+  return jsonb_build_object('ok',true,'applied',v_kind,'reports',cardinality(ids));
 end$$;
 
 -- 3.10 Suporte.

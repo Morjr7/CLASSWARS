@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { sfx } from "@/lib/sfx";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/brand/brand";
 import { clockAlert, formatClock, type ClockConfig } from "@/games/clock";
@@ -11,7 +12,9 @@ export function shortName(name: string): string {
   if (parts.length <= 2) return parts.join(" ");
   const first = parts[0] as string;
   const last = parts[parts.length - 1] as string;
-  const middle = parts.slice(1, -1).map((p) => (p.endsWith(".") ? p : `${p.charAt(0).toUpperCase()}.`));
+  const middle = parts
+    .slice(1, -1)
+    .map((p) => (p.endsWith(".") ? p : `${p.charAt(0).toUpperCase()}.`));
   return [first, ...middle, last].join(" ");
 }
 
@@ -34,7 +37,9 @@ export function MatchClock({
   readClock,
   config,
   name,
+  me = false,
 }: {
+  me?: boolean;
   seat: Seat;
   readClock: (now: number) => ClockReading;
   config: ClockConfig;
@@ -46,8 +51,15 @@ export function MatchClock({
   const now = useTicker(running, 100);
   const reading = readClock(now);
   const ms = reading.ms[seat];
+  const alert = ms === null ? "ok" : clockAlert(ms, config);
+  const sec = ms === null ? -1 : Math.ceil(ms / 1000);
+  const lastSec = useRef(sec);
+  useEffect(() => {
+    if (me && running && alert === "critical" && sec !== lastSec.current && sec > 0)
+      sfx.play("tick");
+    lastSec.current = sec;
+  }, [me, running, alert, sec]);
   if (ms === null) return <span className="ms-clock ms-clock-none" />;
-  const alert = clockAlert(ms, config);
   const text = formatClock(ms, config.kind === "fischer" && running);
   return (
     <span
@@ -117,7 +129,11 @@ export function PlayerStrip({
       <div className="ms-who">
         <span className="ms-name">
           {name}
-          {me && <span className="label" style={{ marginLeft: 8 }}>{t("match.screen.you")}</span>}
+          {me && (
+            <span className="label" style={{ marginLeft: 8 }}>
+              {t("match.screen.you")}
+            </span>
+          )}
         </span>
         <span className="ms-sub">
           {thinking ? (
@@ -139,7 +155,7 @@ export function PlayerStrip({
           )}
         </span>
       </div>
-      <MatchClock seat={seat} readClock={readClock} config={config} name={name} />
+      <MatchClock seat={seat} readClock={readClock} config={config} name={name} me={me} />
     </div>
   );
 }

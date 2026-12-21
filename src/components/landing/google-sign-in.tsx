@@ -10,7 +10,7 @@ export function GoogleSignIn({
   className = "",
   label,
 }: {
-  returnTo?: string | null;
+  returnTo?: string | null | undefined;
   className?: string;
   label?: string;
 }) {

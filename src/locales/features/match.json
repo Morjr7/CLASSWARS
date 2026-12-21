@@ -7,12 +7,7 @@
         "subtitle": "Escolha o jogo. Defenda sua escola.",
         "time": "Tempo",
         "luck": "Sorte",
-        "luckLevels": [
-          "Zero",
-          "Pouca",
-          "Média",
-          "Alta"
-        ],
+        "luckLevels": ["Zero", "Pouca", "Média", "Alta"],
         "rating": "Rating",
         "placement": "Classificação {{count}}/10",
         "soon": "Em breve",
@@ -188,12 +183,7 @@
         "subtitle": "Pick a game. Defend your school.",
         "time": "Time",
         "luck": "Luck",
-        "luckLevels": [
-          "None",
-          "Low",
-          "Medium",
-          "High"
-        ],
+        "luckLevels": ["None", "Low", "Medium", "High"],
         "rating": "Rating",
         "placement": "Placement {{count}}/10",
         "soon": "Coming soon",

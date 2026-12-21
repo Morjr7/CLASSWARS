@@ -1,0 +1,72 @@
+{
+  "pt-BR": {
+    "online": {
+      "searching": "Procurando adversário",
+      "matched": "Adversário encontrado",
+      "reconnecting": "Reconectando…",
+      "opponentReconnecting": "Adversário reconectando… {{seconds}} s",
+      "challengeCopied": "Link do desafio copiado",
+      "challengeWaiting": "Esperando seu amigo aceitar o desafio",
+      "rematchWaiting": "Revanche pedida. Esperando o adversário",
+      "verifyDraw": "Conferir o sorteio",
+      "errors": {
+        "auth_required": "Entre na sua conta para jogar online.",
+        "account_unavailable": "Sua conta não pode jogar online agora. Termine o cadastro ou fale com o suporte.",
+        "invalid_input": "Pedido inválido.",
+        "rate_limited": "Calma! Muitos cliques seguidos. Tenta de novo em um segundo.",
+        "game_unavailable": "Este jogo ainda não está disponível online.",
+        "match_not_found": "Partida não encontrada.",
+        "not_a_player": "Você não está nesta partida.",
+        "match_over": "A partida já acabou.",
+        "not_your_turn": "Ainda não é a sua vez.",
+        "stale_version": "O tabuleiro mudou. Atualizamos para você.",
+        "illegal_move": "Essa jogada não vale.",
+        "time_up": "Seu tempo acabou.",
+        "not_timed_out": "O tempo do adversário ainda não acabou.",
+        "match_not_finished": "A partida ainda não acabou.",
+        "already_in_match": "Você já está em uma partida.",
+        "challenge_unavailable": "Este desafio expirou ou já foi aceito.",
+        "challenge_own": "Você não pode aceitar o próprio desafio. Mande o link para um amigo.",
+        "challenge_limit": "Você já criou muitos desafios hoje. Tenta amanhã.",
+        "age_bracket": "Desafios por link só entre jogadores da mesma faixa de idade.",
+        "blocked": "Não é possível jogar com este jogador.",
+        "internal": "Algo deu errado aqui. Tenta de novo em alguns segundos."
+      }
+    }
+  },
+  "en": {
+    "online": {
+      "searching": "Looking for an opponent",
+      "matched": "Opponent found",
+      "reconnecting": "Reconnecting…",
+      "opponentReconnecting": "Opponent reconnecting… {{seconds}}s",
+      "challengeCopied": "Challenge link copied",
+      "challengeWaiting": "Waiting for your friend to accept",
+      "rematchWaiting": "Rematch requested. Waiting for your opponent",
+      "verifyDraw": "Verify the draw",
+      "errors": {
+        "auth_required": "Sign in to play online.",
+        "account_unavailable": "Your account can't play online right now. Finish sign-up or contact support.",
+        "invalid_input": "Invalid request.",
+        "rate_limited": "Easy! Too many clicks. Try again in a second.",
+        "game_unavailable": "This game isn't available online yet.",
+        "match_not_found": "Match not found.",
+        "not_a_player": "You're not in this match.",
+        "match_over": "The match is over.",
+        "not_your_turn": "It's not your turn yet.",
+        "stale_version": "The board changed. We updated it for you.",
+        "illegal_move": "That move isn't allowed.",
+        "time_up": "Your time ran out.",
+        "not_timed_out": "Your opponent still has time.",
+        "match_not_finished": "The match isn't over yet.",
+        "already_in_match": "You're already in a match.",
+        "challenge_unavailable": "This challenge expired or was already accepted.",
+        "challenge_own": "You can't accept your own challenge. Send the link to a friend.",
+        "challenge_limit": "You created too many challenges today. Try tomorrow.",
+        "age_bracket": "Link challenges only between players in the same age group.",
+        "blocked": "You can't play with this player.",
+        "internal": "Something went wrong. Try again in a few seconds."
+      }
+    }
+  }
+}

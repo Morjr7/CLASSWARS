@@ -110,7 +110,8 @@ function resultAfterMove(chess: Chess, positions: string[]): GameResult | null {
   if (chess.isStalemate()) return { winner: null, reason: "stalemate" };
   if (chess.isInsufficientMaterial()) return { winner: null, reason: "insufficient-material" };
   const key = positionKey(chess.fen());
-  if (positions.filter((p) => p === key).length >= 3) return { winner: null, reason: "threefold-repetition" };
+  if (positions.filter((p) => p === key).length >= 3)
+    return { winner: null, reason: "threefold-repetition" };
   if (chess.isDrawByFiftyMoves()) return { winner: null, reason: "fifty-moves" };
   return null;
 }
@@ -132,11 +133,13 @@ export function fastMoves(chess: Chess): ChessMove[] {
   const gen = (chess as unknown as WithInternal)._moves;
   if (typeof gen === "function") {
     try {
-      return gen.call(chess, { legal: true }).map((m) =>
-        m.promotion
-          ? { from: sq0x88(m.from), to: sq0x88(m.to), promotion: m.promotion as PromotionPiece }
-          : { from: sq0x88(m.from), to: sq0x88(m.to) },
-      );
+      return gen
+        .call(chess, { legal: true })
+        .map((m) =>
+          m.promotion
+            ? { from: sq0x88(m.from), to: sq0x88(m.to), promotion: m.promotion as PromotionPiece }
+            : { from: sq0x88(m.from), to: sq0x88(m.to) },
+        );
     } catch {
       // segue para o caminho público
     }
@@ -155,7 +158,8 @@ export const engine: GameEngine<ChessState, ChessMove, ChessView> = {
     const custom = options?.["fen"];
     let startFen = START_FEN;
     if (custom !== undefined) {
-      if (typeof custom !== "string" || custom.length > 100 || !validateFen(custom).ok) throw new Error("invalid-fen");
+      if (typeof custom !== "string" || custom.length > 100 || !validateFen(custom).ok)
+        throw new Error("invalid-fen");
       startFen = custom;
     }
     const chess = load(startFen);
@@ -194,7 +198,11 @@ export const engine: GameEngine<ChessState, ChessMove, ChessView> = {
     if (!isPromotion && clean.promotion) throw new IllegalMoveError("unexpected-promotion");
     const chosen = candidates.find((m) => (m.promotion ?? undefined) === clean.promotion);
     if (!chosen) throw new IllegalMoveError("illegal-move");
-    const played = chess.move({ from: chosen.from, to: chosen.to, ...(chosen.promotion ? { promotion: chosen.promotion } : {}) });
+    const played = chess.move({
+      from: chosen.from,
+      to: chosen.to,
+      ...(chosen.promotion ? { promotion: chosen.promotion } : {}),
+    });
     const fen = chess.fen();
     const halfmove = Number(fen.split(" ")[4] ?? "0");
     const key = positionKey(fen);
@@ -230,7 +238,11 @@ export const engine: GameEngine<ChessState, ChessMove, ChessView> = {
     if (state.result) return state;
     const winner = other(seat);
     if (reason === "timeout" && !canEverMate(state.fen, seatColor(winner))) {
-      return { ...state, drawOffer: null, result: { winner: null, reason: "timeout-vs-insufficient-material" } };
+      return {
+        ...state,
+        drawOffer: null,
+        result: { winner: null, reason: "timeout-vs-insufficient-material" },
+      };
     }
     return { ...state, drawOffer: null, result: { winner, reason } };
   },
@@ -253,7 +265,8 @@ export const engine: GameEngine<ChessState, ChessMove, ChessView> = {
   },
 
   parseMove(raw) {
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new IllegalMoveError("bad-format");
+    if (!raw || typeof raw !== "object" || Array.isArray(raw))
+      throw new IllegalMoveError("bad-format");
     const r = raw as Record<string, unknown>;
     const from = r["from"];
     const to = r["to"];
@@ -302,7 +315,13 @@ export interface VerboseMove extends ChessMove {
 /** Lances legais com detalhes (SAN, peça, captura). Lista vazia se a partida acabou. */
 export function verboseMoves(fen: string): VerboseMove[] {
   return legalFromFen(fen).map((m) => {
-    const out: VerboseMove = { from: m.from, to: m.to, san: m.san, piece: m.piece as ChessPieceType, flags: m.flags };
+    const out: VerboseMove = {
+      from: m.from,
+      to: m.to,
+      san: m.san,
+      piece: m.piece as ChessPieceType,
+      flags: m.flags,
+    };
     if (m.promotion) out.promotion = m.promotion as PromotionPiece;
     if (m.captured) out.captured = m.captured as ChessPieceType;
     return out;
@@ -326,7 +345,11 @@ export function piecesFromFen(fen: string): BoardPiece[] {
         continue;
       }
       const lower = ch.toLowerCase() as ChessPieceType;
-      out.push({ square: `${"abcdefgh"[f]}${8 - r}`, type: lower, color: ch === lower ? "b" : "w" });
+      out.push({
+        square: `${"abcdefgh"[f]}${8 - r}`,
+        type: lower,
+        color: ch === lower ? "b" : "w",
+      });
       f++;
     }
   });
@@ -347,14 +370,18 @@ export function materialSummary(fen: string): {
 } {
   const start: Record<ChessPieceType, number> = { p: 8, n: 2, b: 2, r: 2, q: 1, k: 1 };
   const count = { w: { ...start }, b: { ...start } };
-  const now = { w: { p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 }, b: { p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 } };
+  const now = {
+    w: { p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 },
+    b: { p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 },
+  };
   for (const p of piecesFromFen(fen)) now[p.color][p.type]++;
   const order: ChessPieceType[] = ["q", "r", "b", "n", "p"];
   const missing = (c: ChessColor) => {
     const list: ChessPieceType[] = [];
     // Promoções podem deixar "mais" peças do que no início; nesse caso desconta dos peões.
     let extraPromoted = 0;
-    for (const t of ["q", "r", "b", "n"] as const) extraPromoted += Math.max(0, now[c][t] - count[c][t]);
+    for (const t of ["q", "r", "b", "n"] as const)
+      extraPromoted += Math.max(0, now[c][t] - count[c][t]);
     for (const t of order) {
       let miss = Math.max(0, count[c][t] - now[c][t]);
       if (t === "p") miss = Math.max(0, miss - extraPromoted);

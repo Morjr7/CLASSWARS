@@ -72,14 +72,20 @@ export function detailedMoves(state: DamasState): DamasDetailedMove[] {
   return generateMoves(boardFromString(state.board), sideOf(state.turn)).map(toDetailed);
 }
 
-function evaluateResult(board: RawBoard, turn: Seat, positions: string[], kingOnlyPlies: number): GameResult | null {
+function evaluateResult(
+  board: RawBoard,
+  turn: Seat,
+  positions: string[],
+  kingOnlyPlies: number,
+): GameResult | null {
   const moves = generateMoves(board, sideOf(turn));
   if (moves.length === 0) {
     const hasPieces = board.some((v) => v * sideOf(turn) > 0);
     return { winner: other(turn), reason: hasPieces ? "no-moves" : "no-pieces" };
   }
   const key = positions[positions.length - 1];
-  if (key && positions.filter((p) => p === key).length >= 3) return { winner: null, reason: "threefold-repetition" };
+  if (key && positions.filter((p) => p === key).length >= 3)
+    return { winner: null, reason: "threefold-repetition" };
   if (kingOnlyPlies >= KING_ONLY_DRAW_PLIES) return { winner: null, reason: "kings-only-20" };
   return null;
 }
@@ -193,9 +199,11 @@ export const engine: GameEngine<DamasState, DamasMove, DamasView> = {
   },
 
   parseMove(raw) {
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new IllegalMoveError("bad-format");
+    if (!raw || typeof raw !== "object" || Array.isArray(raw))
+      throw new IllegalMoveError("bad-format");
     const path = (raw as Record<string, unknown>)["path"];
-    if (!Array.isArray(path) || path.length < 2 || path.length > MAX_PATH) throw new IllegalMoveError("bad-path");
+    if (!Array.isArray(path) || path.length < 2 || path.length > MAX_PATH)
+      throw new IllegalMoveError("bad-path");
     const out: string[] = [];
     for (const sq of path) {
       if (typeof sq !== "string") throw new IllegalMoveError("bad-square");
@@ -239,13 +247,20 @@ export function piecesOf(board: string): DamasPiece[] {
   for (let i = 0; i < 64; i++) {
     const ch = board[i];
     if (!ch || ch === ".") continue;
-    out.push({ square: sqName(i), color: ch.toLowerCase() === "w" ? "w" : "b", king: ch === "W" || ch === "B" });
+    out.push({
+      square: sqName(i),
+      color: ch.toLowerCase() === "w" ? "w" : "b",
+      king: ch === "W" || ch === "B",
+    });
   }
   return out;
 }
 
 export function countPieces(board: string) {
-  let w = 0, W = 0, b = 0, B = 0;
+  let w = 0,
+    W = 0,
+    b = 0,
+    B = 0;
   for (const ch of board) {
     if (ch === "w") w++;
     else if (ch === "W") W++;

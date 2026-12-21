@@ -1,5 +1,11 @@
 // Jogo FALSO só para testar a estrutura de partida (jogo da velha). Não entra no registro de produção.
-import { IllegalMoveError, type GameEngine, type GameId, type GameResult, type Seat } from "@/games/types";
+import {
+  IllegalMoveError,
+  type GameEngine,
+  type GameId,
+  type GameResult,
+  type Seat,
+} from "@/games/types";
 import { createRng } from "@/games/rng";
 
 export type Cell = Seat | null;

@@ -1,1 +1,39 @@
-{"name": "ClassWars", "short_name": "ClassWars", "start_url": "/", "display": "standalone", "background_color": "#0A0A0A", "theme_color": "#0A0A0A", "lang": "pt-BR", "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+{
+  "name": "ClassWars",
+  "short_name": "ClassWars",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "id": "/",
+  "description": "Competições de xadrez, damas, dominó, batalha naval e truco entre escolas. Sua escola contra todas.",
+  "scope": "/",
+  "orientation": "portrait",
+  "categories": ["games", "education"]
+}

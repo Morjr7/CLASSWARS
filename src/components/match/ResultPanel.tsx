@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useReducedMotion } from "framer-motion";
-import { ArrowCounterClockwise, ArrowLeft, Trophy, Handshake, Flag, ShieldCheck } from "@phosphor-icons/react";
+import {
+  ArrowCounterClockwise,
+  ArrowLeft,
+  Trophy,
+  Handshake,
+  Flag,
+  ShieldCheck,
+} from "@phosphor-icons/react";
 import type { GameResult, Seat } from "@/games/types";
+import { sfx } from "@/lib/sfx";
 
 export type Outcome = "win" | "loss" | "draw";
 
@@ -108,10 +116,10 @@ export function ResultPanel({
   ratingDelta: number | null;
   rated: boolean;
   schoolName: string | null;
-  onRematch?: () => void;
+  onRematch?: (() => void) | undefined;
   onBack: () => void;
-  backLabel?: string;
-  verifyHref?: string | null;
+  backLabel?: string | undefined;
+  verifyHref?: string | null | undefined;
 }) {
   const { t } = useTranslation();
   const outcome = outcomeFor(result, seat);
@@ -131,6 +139,10 @@ export function ResultPanel({
   const theirScore = result.score ? result.score[(1 - seat) as Seat] : null;
   const StampIcon = outcome === "win" ? Trophy : outcome === "draw" ? Handshake : Flag;
   const rematchRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    sfx.play(outcome === "win" ? "win" : outcome === "loss" ? "lose" : "draw");
+    if (outcome === "win") sfx.buzz([30, 60, 30]);
+  }, [outcome]);
   useEffect(() => {
     const id = setTimeout(() => rematchRef.current?.focus(), 1200);
     return () => clearTimeout(id);

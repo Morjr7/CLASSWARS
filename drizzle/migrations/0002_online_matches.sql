@@ -283,13 +283,13 @@ begin
 end$$;
 
 -- 3.3 Fim de partida: resultado, rating (com checagem otimista), estatísticas, pontos, XP,
--- nível (mesma curva de src/lib/classwars-rules.ts), medalhas e notificação. Roda uma vez só.
+-- nível (mesma curva de src/lib/classwars-rules.ts) e notificação. Roda uma vez só. Medalhas: trigger em matches (seção 4).
 create or replace function public.match_finalize(
   p_match_id uuid,p_status text,p_result text,p_reason text,p_winner_seat int,p_rated boolean,
   p_r0_before int,p_r0_after int,p_r1_before int,p_r1_after int,
   p_points0 int,p_points1 int,p_xp0 int,p_xp1 int,p_count_stats boolean)
 returns boolean language plpgsql security definer set search_path=public as $$
-declare s public.match_states;m public.matches;uid uuid;i int;cur int;before_r int;after_r int;outcome text;gain int;wins_total int;
+declare s public.match_states;m public.matches;uid uuid;i int;cur int;before_r int;after_r int;outcome text;gain int;
 begin
   select * into s from public.match_states where match_id=p_match_id for update;
   if s.match_id is null then raise exception 'match_not_found'; end if;
@@ -319,17 +319,6 @@ begin
       insert into public.xp_events(user_id,amount,reason) values(uid,gain,'match:'||m.game_id||':'||outcome);
       update public.profiles set xp=coalesce(xp,0)+gain,
         level=greatest(1,floor((1+sqrt(1+(coalesce(xp,0)+gain)/12.5))/2)::int) where id=uid;
-    end if;
-    if outcome='win' and m.mode<>'bot' then
-      select coalesce(sum(wins),0) into wins_total from public.ratings where user_id=uid;
-      if wins_total>=1 and not exists(select 1 from public.user_medals where user_id=uid and medal_id='primeira-vitoria') then
-        insert into public.user_medals(user_id,medal_id) values(uid,'primeira-vitoria') on conflict do nothing;
-        insert into public.notifications(user_id,type,payload) values(uid,'medal',jsonb_build_object('medal_id','primeira-vitoria'));
-      end if;
-      if wins_total>=10 and not exists(select 1 from public.user_medals where user_id=uid and medal_id='dez-vitorias') then
-        insert into public.user_medals(user_id,medal_id) values(uid,'dez-vitorias') on conflict do nothing;
-        insert into public.notifications(user_id,type,payload) values(uid,'medal',jsonb_build_object('medal_id','dez-vitorias'));
-      end if;
     end if;
     if m.mode<>'bot' then
       insert into public.notifications(user_id,type,payload) values(uid,'match_result',jsonb_build_object(
@@ -402,3 +391,108 @@ grant execute on function public.match_create(uuid,text,text,uuid,uuid,text,bool
   public.match_commit(uuid,int,jsonb,int,jsonb,timestamptz,timestamptz,timestamptz,jsonb,int,text,jsonb,jsonb,jsonb,text,jsonb),
   public.match_finalize(uuid,text,text,text,int,boolean,int,int,int,int,int,int,int,int,boolean),
   public.matchmaking_claim(uuid,uuid,text,uuid),public.match_heartbeat(uuid,int),public.match_offer_rematch(uuid,int) to service_role;
+
+-- =====================================================================================
+-- 4. MEDALHAS AUTOMÁTICAS (triggers; as funções grandes de 0000 não foram recriadas)
+-- =====================================================================================
+
+-- Concede uma medalha; só notifica se ela é nova (não duplica quem já tem).
+create or replace function public.award_medal(p_user uuid,p_medal text,p_context jsonb default '{}'::jsonb)
+returns boolean language plpgsql security definer set search_path=public as $$
+declare n int;
+begin
+  if p_user is null then return false; end if;
+  insert into public.user_medals(user_id,medal_id,context) values(p_user,p_medal,coalesce(p_context,'{}'::jsonb)) on conflict do nothing;
+  get diagnostics n=row_count;
+  if n>0 then insert into public.notifications(user_id,type,payload) values(p_user,'medal',jsonb_build_object('medal_id',p_medal)); end if;
+  return n>0;
+end$$;
+
+-- 'matricula': quando o cadastro é concluído. save_onboarding (0000) já concede a matrícula;
+-- este trigger é adiado para o fim da transação, então só age se ela faltar (sem notificação dupla).
+create or replace function public.medal_on_profile() returns trigger language plpgsql security definer set search_path=public as $$
+begin
+  if new.onboarding_completed and not coalesce(old.onboarding_completed,false) then perform public.award_medal(new.id,'matricula'); end if;
+  return null;
+end$$;
+drop trigger if exists medal_on_profile on public.profiles;
+create constraint trigger medal_on_profile after update of onboarding_completed on public.profiles deferrable initially deferred
+  for each row execute function public.medal_on_profile();
+
+-- 'amigo': primeira amizade aceita, para os dois lados.
+create or replace function public.medal_on_friendship() returns trigger language plpgsql security definer set search_path=public as $$
+begin
+  if new.status='accepted' and (tg_op='INSERT' or old.status is distinct from 'accepted') then
+    perform public.award_medal(new.requester_id,'amigo');
+    perform public.award_medal(new.addressee_id,'amigo');
+  end if;
+  return null;
+end$$;
+drop trigger if exists medal_on_friendship on public.friendships;
+create trigger medal_on_friendship after insert or update of status on public.friendships for each row execute function public.medal_on_friendship();
+
+-- 'primeira-vitoria', 'dez-vitorias' (ranqueada ou amistosa), 'invicto' (5 vitórias ranqueadas seguidas),
+-- 'poliglota' (ao menos 1 partida não-bot em cada um dos 6 jogos). Dispara quando a partida termina.
+create or replace function public.medal_on_match() returns trigger language plpgsql security definer set search_path=public as $$
+declare uid uuid;wins_total int;streak int;games_played int;
+begin
+  if new.status<>'finished' or old.status='finished' or new.mode='bot' then return null; end if;
+  foreach uid in array array[new.player1_id,new.player2_id] loop
+    continue when uid is null;
+    if new.winner_id=uid then
+      select count(*) into wins_total from public.matches where status='finished' and mode<>'bot' and winner_id=uid;
+      if wins_total>=1 then perform public.award_medal(uid,'primeira-vitoria'); end if;
+      if wins_total>=10 then perform public.award_medal(uid,'dez-vitorias'); end if;
+      if new.mode='ranked' then
+        select count(*) filter(where x.winner_id=uid),count(*) into streak,games_played from(
+          select winner_id from public.matches where status='finished' and mode='ranked' and uid in(player1_id,player2_id)
+          order by ended_at desc nulls last limit 5) x;
+        if streak=5 and games_played=5 then perform public.award_medal(uid,'invicto'); end if;
+      end if;
+    end if;
+    select count(distinct game_id) into games_played from public.matches where status='finished' and mode<>'bot' and uid in(player1_id,player2_id);
+    if games_played>=(select count(*) from public.games where active) then perform public.award_medal(uid,'poliglota'); end if;
+  end loop;
+  return null;
+end$$;
+drop trigger if exists medal_on_match on public.matches;
+create trigger medal_on_match after update of status on public.matches for each row execute function public.medal_on_match();
+
+-- Campeões da temporada (turma do dia, turma da semana, escola da semana). NÃO está agendada.
+-- Calcula o período que ACABOU de terminar no horário de Brasília. Mesma regra do ranking:
+-- média dos 50% melhores jogadores, mínimo de 5 jogadores. Empate: todos os empatados levam.
+-- Agendar (pg_cron): select cron.schedule('campeoes-dia','5 3 * * *',$$select public.award_season_champions('day')$$);
+--                    select cron.schedule('campeoes-semana','10 3 * * 1',$$select public.award_season_champions('week')$$);
+create or replace function public.award_season_champions(p_season text)
+returns int language plpgsql security definer set search_path=public as $$
+declare local_now timestamp:=now() at time zone 'America/Sao_Paulo';since timestamptz;until timestamptz;skey text;cat text;medal text;r record;n int:=0;
+begin
+  if p_season='day' then
+    until:=date_trunc('day',local_now) at time zone 'America/Sao_Paulo';since:=until-interval '1 day';skey:=to_char(since at time zone 'America/Sao_Paulo','YYYY-MM-DD');
+  elsif p_season='week' then
+    until:=date_trunc('week',local_now) at time zone 'America/Sao_Paulo';since:=until-interval '7 days';skey:=to_char(since at time zone 'America/Sao_Paulo','IYYY-"W"IW');
+  else raise exception 'invalid_season'; end if;
+  foreach cat in array case when p_season='day' then array['class'] else array['class','school'] end loop
+    medal:=case when cat='school' then 'escola-semana' when p_season='day' then 'turma-dia' else 'turma-semana' end;
+    for r in
+      with scores as(
+        select m.player1_id uid,m.p1_school_id sid,m.p1_class_key ck,coalesce(m.points_p1,0) pts from public.matches m where m.status='finished' and m.ended_at>=since and m.ended_at<until
+        union all select m.player2_id,m.p2_school_id,m.p2_class_key,coalesce(m.points_p2,0) from public.matches m where m.status='finished' and m.ended_at>=since and m.ended_at<until),
+      players as(select s.uid,s.sid,s.ck,sum(s.pts)::numeric total from scores s join public.schools sc on sc.id=s.sid and sc.approved where s.uid is not null group by 1,2,3),
+      grouped as(select case when cat='school' then sid::text else ck end eid,sid,ck,uid,total from players where (cat='school' and sid is not null) or (cat='class' and ck is not null)),
+      numbered as(select g.*,row_number()over(partition by eid order by total desc) rn,count(*)over(partition by eid) cnt from grouped g),
+      teams as(select eid,avg(total) filter(where rn<=ceil(cnt/2.0)) pts from numbered group by eid having count(*)>=5),
+      best as(select eid from teams where pts>0 and pts=(select max(pts) from teams))
+      select nb.uid,nb.sid,nb.ck,nb.eid from numbered nb where nb.eid in(select eid from best)
+    loop
+      if public.award_medal(r.uid,medal,jsonb_build_object('season',p_season,'key',skey,'entity',r.eid)) then
+        insert into public.titles(user_id,class_key,school_id,scope,season_type,season_key,position) values(r.uid,r.ck,r.sid,cat,p_season,skey,1);
+        n:=n+1;
+      end if;
+    end loop;
+  end loop;
+  return n;
+end$$;
+
+revoke all on function public.award_medal(uuid,text,jsonb),public.medal_on_profile(),public.medal_on_friendship(),public.medal_on_match(),public.award_season_champions(text) from public,anon,authenticated;
+grant execute on function public.award_medal(uuid,text,jsonb),public.award_season_champions(text) to service_role;

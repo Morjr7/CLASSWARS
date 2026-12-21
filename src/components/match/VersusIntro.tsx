@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useReducedMotion } from "framer-motion";
 import { FastForward } from "@phosphor-icons/react";
+import { sfx } from "@/lib/sfx";
 import type { PlayerInfo } from "./types";
 import { shortName } from "./PlayerStrip";
 
@@ -41,6 +42,14 @@ export function VersusIntro({
   };
 
   useEffect(() => {
+    if (step === "vs") sfx.play("match-found");
+    else if (step === "go") {
+      sfx.play("check");
+      sfx.buzz(40);
+    } else if (typeof step === "number") sfx.play("tick");
+  }, [step]);
+
+  useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
     if (reduced) {
       timers.push(setTimeout(finish, 700));
@@ -59,10 +68,17 @@ export function VersusIntro({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced, countdown]);
 
-  const bulbs = useMemo(
-    () => Array.from({ length: 18 * 12 }, (_, i) => ((i % 18) * 37 + Math.floor(i / 18) * 53) % 900),
-    [],
-  );
+  const grid = useMemo(() => {
+    const w = typeof window === "undefined" ? 360 : window.innerWidth;
+    const h = typeof window === "undefined" ? 760 : window.innerHeight;
+    const cols = w >= 760 ? 34 : 18;
+    const rows = Math.ceil(h / (w / cols)) + 1;
+    const d = Array.from(
+      { length: cols * rows },
+      (_, i) => ((i % cols) * 37 + Math.floor(i / cols) * 53) % 900,
+    );
+    return { cols, d };
+  }, []);
 
   const plate = (p: PlayerInfo | null) => {
     const name = p
@@ -88,8 +104,8 @@ export function VersusIntro({
       aria-label={`${gameName} · ${modeLabel}`}
     >
       {!reduced && (
-        <div className="vs-bulbs" aria-hidden="true">
-          {bulbs.map((d, i) => (
+        <div className="vs-bulbs" aria-hidden="true" style={{ ["--cols" as string]: grid.cols }}>
+          {grid.d.map((d, i) => (
             <i key={i} style={{ ["--d" as string]: d }} />
           ))}
         </div>

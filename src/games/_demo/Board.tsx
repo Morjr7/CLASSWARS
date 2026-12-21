@@ -20,7 +20,12 @@ export function Board({ view, seat, canAct, onMove, lastMove }: BoardProps<DemoV
             disabled={!canAct || c !== null}
             aria-label={t("match.demo.cell", {
               n: i + 1,
-              state: c === null ? t("match.demo.empty") : mine ? t("match.demo.you") : t("match.demo.them"),
+              state:
+                c === null
+                  ? t("match.demo.empty")
+                  : mine
+                    ? t("match.demo.you")
+                    : t("match.demo.them"),
             })}
             onClick={() => onMove({ cell: i })}
           >

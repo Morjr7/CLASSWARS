@@ -244,13 +244,7 @@ export function ThemeSwitch({
             <rect key={`l${i}`} x={12 + i * 5} y={TRACK_H / 2 - 1} width="2" height="2" />
           ))}
           {[0, 1, 2].map((i) => (
-            <rect
-              key={`r${i}`}
-              x={TRACK_W - 14 - i * 5}
-              y={TRACK_H / 2 - 1}
-              width="2"
-              height="2"
-            />
+            <rect key={`r${i}`} x={TRACK_W - 14 - i * 5} y={TRACK_H / 2 - 1} width="2" height="2" />
           ))}
         </g>
         <rect
@@ -302,7 +296,10 @@ export function useLocalTheme() {
     const observer = new MutationObserver(() =>
       setLight(document.documentElement.dataset["theme"] === "light"),
     );
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
     return () => observer.disconnect();
   }, []);
   const change = useCallback((next: boolean) => {

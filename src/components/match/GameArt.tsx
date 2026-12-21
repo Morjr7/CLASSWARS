@@ -43,7 +43,12 @@ export function GameArt({ game, className = "" }: { game: GameId | string; class
           <g className="art-spin">
             <ellipse cx="32" cy="27" rx="20" ry="7" fill="currentColor" fillOpacity=".08" />
             <path d="M12 27v6c0 4 9 7 20 7s20-3 20-7v-6" />
-            <path className="acc" d="m22 22 4-9 6 6 6-6 4 9Z" fill="currentColor" fillOpacity=".15" />
+            <path
+              className="acc"
+              d="m22 22 4-9 6 6 6-6 4 9Z"
+              fill="currentColor"
+              fillOpacity=".15"
+            />
           </g>
         </>
       ) : game === "domino" ? (
@@ -54,7 +59,15 @@ export function GameArt({ game, className = "" }: { game: GameId | string; class
           <circle cx="11" cy="41" r="1.8" fill="currentColor" stroke="none" />
           <circle cx="19" cy="45" r="1.8" fill="currentColor" stroke="none" />
           <g className="art-fall">
-            <rect x="34" y="8" width="18" height="36" rx="3" fill="currentColor" fillOpacity=".08" />
+            <rect
+              x="34"
+              y="8"
+              width="18"
+              height="36"
+              rx="3"
+              fill="currentColor"
+              fillOpacity=".08"
+            />
             <path d="M34 26h18" />
             <circle cx="39" cy="13" r="1.8" fill="currentColor" stroke="none" />
             <circle cx="47" cy="21" r="1.8" fill="currentColor" stroke="none" />
@@ -66,7 +79,11 @@ export function GameArt({ game, className = "" }: { game: GameId | string; class
       ) : game === "batalha-naval" ? (
         <>
           <path d="M6 8h52v52H6Z" strokeOpacity=".35" strokeWidth="1.6" />
-          <path d="M6 21h52M6 34h52M6 47h52M19 8v52M32 8v52M45 8v52" strokeOpacity=".2" strokeWidth="1.2" />
+          <path
+            d="M6 21h52M6 34h52M6 47h52M19 8v52M32 8v52M45 8v52"
+            strokeOpacity=".2"
+            strokeWidth="1.2"
+          />
           <path d="M10 50h24l-4 6H14Z" fill="currentColor" fillOpacity=".15" />
           <path d="M16 50v-6h10v6M21 44v-5" />
           <g className="acc">

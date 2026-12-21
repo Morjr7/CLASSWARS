@@ -19,7 +19,9 @@ export function useGameDefinition(id: GameId | null): GameLoad {
     setLoad({ status: "loading", definition: null });
     void loadGame(id).then((definition) => {
       if (!alive) return;
-      setLoad(definition ? { status: "ready", definition } : { status: "missing", definition: null });
+      setLoad(
+        definition ? { status: "ready", definition } : { status: "missing", definition: null },
+      );
     });
     return () => {
       alive = false;

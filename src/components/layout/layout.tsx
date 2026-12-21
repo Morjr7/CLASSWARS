@@ -19,13 +19,20 @@ import { PixelBurst } from "@/components/layout/motion";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+/** Páginas abertas a todos: sem cabeçalho do app e sem desvio obrigatório para o cadastro. */
+const PUBLIC_PATHS = ["/", "/entrar", "/termos", "/privacidade", "/sobre", "/faq", "/verificar"];
+const PUBLIC_PREFIXES = ["/u/", "/desafio/"];
+export function isPublicPath(pathname: string) {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return PUBLIC_PATHS.includes(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
+}
 /** Caminho interno para onde o usuário volta depois do login (ex.: /desafio/ABC123). */
 const RETURN_KEY = "classwars-return-to";
 export function safeReturnPath(value: unknown): string | null {
   if (typeof value !== "string") return null;
   // Só caminhos internos: começa com "/" mas não com "//" nem "/\\" (evita redirecionamento aberto).
   if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return null;
-  if (/[\u0000-\u001f]/.test(value) || value.length > 300) return null;
+  if ([...value].some((c) => c.charCodeAt(0) < 32) || value.length > 300) return null;
   return value;
 }
 export function saveReturnPath(value: unknown) {
@@ -101,6 +108,7 @@ export function Footer() {
           <Link to="/faq">{t("site.footer.faq")}</Link>
           <Link to="/termos">{t("site.footer.terms")}</Link>
           <Link to="/privacidade">{t("site.footer.privacy")}</Link>
+          <Link to="/verificar">{t("site.footer.verify")}</Link>
           <Link to="/sobre" hash="contato">
             {t("site.footer.contact")}
           </Link>
@@ -109,7 +117,11 @@ export function Footer() {
           type="button"
           className="cw-footer-language"
           aria-label={t("site.footer.language")}
-          onClick={() => void i18n.changeLanguage(english ? "pt-BR" : "en")}
+          onClick={() => {
+            const next = english ? "pt-BR" : "en";
+            document.documentElement.lang = next;
+            void i18n.changeLanguage(next);
+          }}
         >
           <span aria-hidden="true" className={english ? "" : "on"}>
             PT
@@ -262,7 +274,7 @@ export function AuthRedirect() {
     if (
       !profile.onboarding_completed &&
       pathname !== "/cadastro" &&
-      !["/termos", "/privacidade", "/sobre", "/faq"].includes(pathname)
+      (pathname === "/" || pathname === "/entrar" || !isPublicPath(pathname))
     )
       void navigate({ to: "/cadastro" });
     else if (profile.onboarding_completed && ["/", "/entrar", "/cadastro"].includes(pathname)) {
@@ -277,10 +289,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { profile } = useAuth();
-  const app =
-    profile?.onboarding_completed &&
-    !["/", "/entrar", "/termos", "/privacidade", "/sobre", "/faq"].includes(pathname) &&
-    !pathname.startsWith("/u/");
+  const app = profile?.onboarding_completed && !isPublicPath(pathname);
   return (
     <>
       <a href="#conteudo" className="cw-skip-link">

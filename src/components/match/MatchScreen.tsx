@@ -22,11 +22,11 @@ export interface MatchScreenProps {
   mode: MatchMode;
   /** Nome do jogo já traduzido */
   gameName: string;
-  botLevel?: BotLevel;
+  botLevel?: BotLevel | undefined;
   /** Mostrar a entrada VS + 3-2-1 (desligue nos testes) */
-  intro?: boolean;
+  intro?: boolean | undefined;
   onExit: () => void;
-  backLabel?: string;
+  backLabel?: string | undefined;
 }
 
 /** Tela de partida genérica: serve aos 6 jogos, local (computador) ou online. */
@@ -61,7 +61,8 @@ export function MatchScreen({
   const prevStatus = useRef(source.status);
   useEffect(() => {
     // revanche local: a partida volta para "waiting" → entrada de novo
-    if (intro && prevStatus.current === "finished" && source.status === "waiting") setShowIntro(true);
+    if (intro && prevStatus.current === "finished" && source.status === "waiting")
+      setShowIntro(true);
     if (!intro && source.status === "waiting") source.begin?.();
     prevStatus.current = source.status;
   }, [source.status, intro, source]);
@@ -97,7 +98,8 @@ export function MatchScreen({
     const id = setInterval(() => setNowTick(Date.now()), 250);
     return () => clearInterval(id);
   }, [source.opponentConnected, source.status]);
-  const reconnectLeft = goneSince === null ? null : Math.max(0, RECONNECT_MS - (nowTick - goneSince));
+  const reconnectLeft =
+    goneSince === null ? null : Math.max(0, RECONNECT_MS - (nowTick - goneSince));
   useEffect(() => {
     if (reconnectLeft === 0 && !claimed.current) {
       claimed.current = true;
@@ -224,11 +226,7 @@ export function MatchScreen({
         </div>
       )}
 
-      <div
-        key={shakeKey}
-        className={`ms-board${shakeKey ? " shake" : ""}`}
-        data-locked={!canAct}
-      >
+      <div key={shakeKey} className={`ms-board${shakeKey ? " shake" : ""}`} data-locked={!canAct}>
         {source.view != null && (
           <Board
             view={source.view}
@@ -289,11 +287,7 @@ export function MatchScreen({
         }
       >
         <div className="ch-actions">
-          <button
-            type="button"
-            className="btn cw-press"
-            onClick={() => setConfirmResign(false)}
-          >
+          <button type="button" className="btn cw-press" onClick={() => setConfirmResign(false)}>
             {t("match.screen.resignCancel")}
           </button>
           <button

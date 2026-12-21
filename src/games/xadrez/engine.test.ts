@@ -93,9 +93,9 @@ describe("xadrez — posições conhecidas", () => {
     const n = engine.applyMove(s, 0, { from: "a7", to: "a8", promotion: "n" });
     expect(n.fen.split(" ")[0]).toBe("N6k/8/8/8/8/8/8/K7");
     // promoção em lance comum é recusada
-    expect(() => engine.applyMove(engine.init("s"), 0, { from: "e2", to: "e4", promotion: "q" })).toThrow(
-      "unexpected-promotion",
-    );
+    expect(() =>
+      engine.applyMove(engine.init("s"), 0, { from: "e2", to: "e4", promotion: "q" }),
+    ).toThrow("unexpected-promotion");
   });
 
   it("tripla repetição é empate", () => {
@@ -125,13 +125,19 @@ describe("xadrez — posições conhecidas", () => {
 
   it("tempo esgotado: perde, mas empata se o adversário não tem como dar mate", () => {
     const s = engine.init("s");
-    expect(engine.result(engine.forfeit(s, 0, "timeout"))).toEqual({ winner: 1, reason: "timeout" });
+    expect(engine.result(engine.forfeit(s, 0, "timeout"))).toEqual({
+      winner: 1,
+      reason: "timeout",
+    });
     const lone = fromFen("4k3/8/8/8/8/8/8/R3K3 b - - 0 1"); // pretas só com o rei
     expect(engine.result(engine.forfeit(lone, 0, "timeout"))).toEqual({
       winner: null,
       reason: "timeout-vs-insufficient-material",
     });
-    expect(engine.result(engine.forfeit(lone, 1, "timeout"))).toEqual({ winner: 0, reason: "timeout" });
+    expect(engine.result(engine.forfeit(lone, 1, "timeout"))).toEqual({
+      winner: 0,
+      reason: "timeout",
+    });
     expect(engine.result(engine.forfeit(s, 1, "resign"))).toEqual({ winner: 0, reason: "resign" });
     // partida encerrada não muda mais
     const done = engine.forfeit(s, 1, "resign");
@@ -164,7 +170,10 @@ describe("xadrez — posições conhecidas", () => {
       { from: "e2", to: "e4; drop table" },
     ];
     for (const b of bad) expect(() => engine.parseMove(b)).toThrow(IllegalMoveError);
-    expect(engine.parseMove({ from: "e2", to: "e4", extra: "x" })).toEqual({ from: "e2", to: "e4" });
+    expect(engine.parseMove({ from: "e2", to: "e4", extra: "x" })).toEqual({
+      from: "e2",
+      to: "e4",
+    });
     const over = engine.forfeit(s, 0, "resign");
     expect(() => engine.applyMove(over, 0, { from: "e2", to: "e4" })).toThrow("game-over");
   });
@@ -214,7 +223,23 @@ describe("xadrez — posições conhecidas", () => {
   it("resumo de material", () => {
     const m = materialSummary("4k3/8/8/8/8/8/8/R3K3 w - - 0 1");
     expect(m.balance).toBe(5);
-    expect(m.capturedByWhite).toEqual(["q", "r", "r", "b", "b", "n", "n", "p", "p", "p", "p", "p", "p", "p", "p"]);
+    expect(m.capturedByWhite).toEqual([
+      "q",
+      "r",
+      "r",
+      "b",
+      "b",
+      "n",
+      "n",
+      "p",
+      "p",
+      "p",
+      "p",
+      "p",
+      "p",
+      "p",
+      "p",
+    ]);
   });
 });
 
@@ -231,8 +256,12 @@ describe("xadrez — fuzz", () => {
         expect(moves.length).toBeGreaterThan(0);
         // de vez em quando, tenta um lance ilegal/lixo: deve ser recusado com IllegalMoveError
         if (rng.int(20) === 0) {
-          expect(() => engine.applyMove(s, (1 - seat) as Seat, moves[0]!)).toThrow(IllegalMoveError);
-          expect(() => engine.applyMove(s, seat, { from: "a1", to: "a1" })).toThrow(IllegalMoveError);
+          expect(() => engine.applyMove(s, (1 - seat) as Seat, moves[0]!)).toThrow(
+            IllegalMoveError,
+          );
+          expect(() => engine.applyMove(s, seat, { from: "a1", to: "a1" })).toThrow(
+            IllegalMoveError,
+          );
         }
         const move = moves[rng.int(moves.length)]!;
         s = engine.applyMove(s, seat, engine.parseMove(JSON.parse(JSON.stringify(move))));

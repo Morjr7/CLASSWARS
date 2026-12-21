@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { Robot, WifiSlash } from "@phosphor-icons/react";
+import { toast } from "sonner";
 import { Loading } from "@/components/classwars/ui";
 import { msUntilDeadline } from "@/games/clock";
 import type { Seat } from "@/games/types";
@@ -53,7 +54,18 @@ export function OnlineMatchView({
     receivedAt.current = { version: m.version, at: Date.now() };
 
   const seat = (m.seat ?? 0) as Seat;
-  const { turn, active } = readTurn(m.view);
+  const offset = m.serverOffsetMs ?? 0;
+  const fromView = readTurn(m.view);
+  // O servidor manda turnSeat/pendingSeats; a leitura pela visão fica só de reserva.
+  const turn: Seat | null = m.turnSeat !== undefined ? m.turnSeat : fromView.turn;
+  const active: Seat[] | null =
+    m.pendingSeats && m.pendingSeats.length
+      ? m.pendingSeats
+      : m.turnSeat !== undefined
+        ? m.turnSeat === null
+          ? []
+          : [m.turnSeat]
+        : fromView.active;
   const known = active !== null;
   const activeKey = m.status !== "active" ? "" : known ? active.join(",") : "0,1";
   const activeSeats = useMemo<Seat[]>(
@@ -63,7 +75,7 @@ export function OnlineMatchView({
 
   const readClock = useCallback(
     (now: number): ClockReading => {
-      const deadline = msUntilDeadline(m.turnDeadline, now);
+      const deadline = msUntilDeadline(m.turnDeadline, now + offset);
       // Sem saber de quem é a vez, não dá para atribuir o prazo: relógios parados.
       const running = known ? activeSeats : [];
       const ms: [number | null, number | null] = [null, null];
@@ -76,7 +88,7 @@ export function OnlineMatchView({
       }
       return { ms, running };
     },
-    [m.turnDeadline, m.clocksMs, known, activeSeats],
+    [m.turnDeadline, m.clocksMs, known, activeSeats, offset],
   );
 
   const players = useMemo<[PlayerInfo, PlayerInfo] | null>(
@@ -93,6 +105,15 @@ export function OnlineMatchView({
     [m.players],
   );
 
+  // Os dois pediram revanche: o servidor criou a partida nova, vamos para ela.
+  const offered = m.rematchOffers?.includes(seat) ?? false;
+  const nextId = m.rematchMatchId ?? null;
+  const onRematchRef = useRef(onRematch);
+  onRematchRef.current = onRematch;
+  useEffect(() => {
+    if (offered && nextId) onRematchRef.current?.(nextId);
+  }, [offered, nextId]);
+
   if (m.status === "error") {
     return (
       <main className="app-main">
@@ -100,7 +121,9 @@ export function OnlineMatchView({
           <div className="stack" style={{ alignItems: "center", maxWidth: 420 }}>
             <WifiSlash size={44} />
             <p className="muted">
-              {m.error === "unavailable" ? t("match.queue.unavailable") : t("match.screen.error")}
+              {m.error === "unavailable"
+                ? t("match.queue.unavailable")
+                : t(`online.errors.${m.error ?? ""}`, { defaultValue: t("match.screen.error") })}
             </p>
             <div className="ch-actions">
               <button type="button" className="btn cw-press" onClick={onExit}>
@@ -120,7 +143,6 @@ export function OnlineMatchView({
 
   const definition = load.definition;
   // Campos opcionais do sorteio verificável (backend pode ainda não entregar).
-  const extra = m as unknown as { seedHash?: string | null; seedRevealed?: string | null };
   const source: MatchSource = {
     status: m.status,
     seat,
@@ -139,15 +161,18 @@ export function OnlineMatchView({
     moveError,
     moveErrorAt,
     error: m.error,
-    fairness: { hash: extra.seedHash ?? null, seed: extra.seedRevealed ?? null },
+    fairness: { hash: m.seedHash ?? null, seed: m.seedRevealed ?? null },
     sendMove: (move) => {
       if (pendingRef.current) return;
       pendingRef.current = true;
       setPending(true);
       m.sendMove(move)
         .catch((e: unknown) => {
-          setMoveError(e instanceof Error ? e.message : "illegal");
+          const code = e instanceof Error ? e.message : "illegal_move";
+          setMoveError(code);
           setMoveErrorAt((n) => n + 1);
+          if (code !== "illegal_move")
+            toast.error(t(`online.errors.${code}`, { defaultValue: t("match.screen.illegal") }));
         })
         .finally(() => {
           pendingRef.current = false;
@@ -157,15 +182,20 @@ export function OnlineMatchView({
     resign: () => void m.resign(),
     claimTimeout: () => void m.claimTimeout(),
     rematch: async () => {
+      if (m.rematchMatchId) {
+        onRematch?.(m.rematchMatchId);
+        return;
+      }
       const next = await m.offerRematch();
       if (next) onRematch?.(next.matchId);
+      else toast(t("online.rematchWaiting"));
     },
   };
   return (
     <MatchScreen
       definition={definition}
       source={source}
-      mode={mode}
+      mode={m.mode ?? mode}
       gameName={t(`games.${definition.id}`)}
       onExit={onExit}
     />

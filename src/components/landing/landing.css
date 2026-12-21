@@ -644,3 +644,73 @@
     fill: currentColor;
   }
 }
+
+/* Celular: página curta (~1,5 tela) */
+@media (max-width: 767px) {
+  .cw-hero-title {
+    font-size: clamp(52px, 16vw, 96px);
+  }
+  .cw-hero-text {
+    font-size: 15px;
+  }
+  .cw-games-grid .cw-game-note {
+    display: none;
+  }
+  .cw-game-cell {
+    padding: 10px 8px 12px;
+    gap: 6px;
+  }
+  .cw-game-num {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 10px;
+  }
+  .cw-game-name {
+    font-size: 15px;
+  }
+  .cw-section-label {
+    padding-bottom: 6px;
+  }
+  .cw-hero {
+    padding-bottom: 26px;
+  }
+  .cw-trust {
+    padding-top: 16px;
+  }
+  .cw-trust ul {
+    row-gap: 10px;
+  }
+}
+@media (max-width: 767px) {
+  .cw-trust-more {
+    display: none;
+  }
+  .cw-board-head {
+    padding-bottom: 8px;
+  }
+  .cw-board-body {
+    padding: 10px 0 8px;
+  }
+  .cw-board-foot {
+    padding-top: 8px;
+  }
+  .cw-board-team {
+    gap: 8px;
+  }
+  .cw-hero {
+    gap: 22px;
+    padding-top: 14px;
+  }
+  .cw-hero-actions {
+    margin-top: 18px;
+    gap: 8px;
+  }
+  .cw-hero-text {
+    margin-top: 14px;
+  }
+}
+:root[data-theme="light"] .cw-kicker-dot {
+  background: var(--lime);
+  outline: 1px solid var(--on-lime);
+}

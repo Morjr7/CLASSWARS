@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { createRng } from "../rng";
 import { IllegalMoveError, type Seat } from "../types";
-import { acceptDraw, detailedMoves, engine, KING_ONLY_DRAW_PLIES, offerDraw, type DamasState } from "./engine";
+import {
+  acceptDraw,
+  detailedMoves,
+  engine,
+  KING_ONLY_DRAW_PLIES,
+  offerDraw,
+  type DamasState,
+} from "./engine";
 import { sqIndex } from "./rules";
 
 /** Monta um tabuleiro a partir de { "c3": "w", "d4": "B", ... } */
@@ -12,7 +19,11 @@ function boardWith(pieces: Record<string, "w" | "W" | "b" | "B">): string {
 }
 const pos = (pieces: Record<string, "w" | "W" | "b" | "B">, turn: Seat = 0) =>
   engine.init("x", { board: boardWith(pieces), turn });
-const paths = (s: DamasState, seat: Seat) => engine.legalMoves(s, seat).map((m) => m.path.join("-")).sort();
+const paths = (s: DamasState, seat: Seat) =>
+  engine
+    .legalMoves(s, seat)
+    .map((m) => m.path.join("-"))
+    .sort();
 
 describe("damas — regras brasileiras", () => {
   it("posição inicial: 12 peças cada, brancas começam com 7 lances", () => {
@@ -151,8 +162,14 @@ describe("damas — regras brasileiras", () => {
 
   it("tripla repetição", () => {
     let s = pos({ a1: "W", h4: "B" });
-    const cycle = [["a1", "b2"], ["h4", "g5"], ["b2", "a1"], ["g5", "h4"]];
-    for (let k = 0; k < 2; k++) for (const p of cycle) s = engine.applyMove(s, engine.turn(s)!, { path: p });
+    const cycle = [
+      ["a1", "b2"],
+      ["h4", "g5"],
+      ["b2", "a1"],
+      ["g5", "h4"],
+    ];
+    for (let k = 0; k < 2; k++)
+      for (const p of cycle) s = engine.applyMove(s, engine.turn(s)!, { path: p });
     expect(engine.result(s)).toEqual({ winner: null, reason: "threefold-repetition" });
   });
 
@@ -186,7 +203,10 @@ describe("damas — regras brasileiras", () => {
     let s = engine.init("s");
     s = offerDraw(s, 1);
     expect(engine.result(acceptDraw(s, 0))).toEqual({ winner: null, reason: "agreement" });
-    expect(engine.result(engine.forfeit(engine.init("s"), 0, "timeout"))).toEqual({ winner: 1, reason: "timeout" });
+    expect(engine.result(engine.forfeit(engine.init("s"), 0, "timeout"))).toEqual({
+      winner: 1,
+      reason: "timeout",
+    });
   });
 
   it("applyMove não altera o estado original", () => {
@@ -209,10 +229,15 @@ describe("damas — fuzz", () => {
         const moves = engine.legalMoves(s, seat);
         expect(moves.length).toBeGreaterThan(0);
         if (rng.int(15) === 0) {
-          expect(() => engine.applyMove(s, (1 - seat) as Seat, moves[0]!)).toThrow(IllegalMoveError);
+          expect(() => engine.applyMove(s, (1 - seat) as Seat, moves[0]!)).toThrow(
+            IllegalMoveError,
+          );
           // caminho truncado de uma captura múltipla é recusado
           const multi = moves.find((m) => m.path.length > 2);
-          if (multi) expect(() => engine.applyMove(s, seat, { path: multi.path.slice(0, 2) })).toThrow(IllegalMoveError);
+          if (multi)
+            expect(() => engine.applyMove(s, seat, { path: multi.path.slice(0, 2) })).toThrow(
+              IllegalMoveError,
+            );
         }
         const move = moves[rng.int(moves.length)]!;
         s = engine.applyMove(s, seat, engine.parseMove(JSON.parse(JSON.stringify(move))));

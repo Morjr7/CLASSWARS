@@ -12,9 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as SandboxPartidaRouteImport } from './routes/sandbox-partida'
+import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as VerificarRouteImport } from './routes/verificar'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
 import { Route as AuthenticatedAmigosRouteImport } from './routes/_authenticated.amigos'
 import { Route as AuthenticatedCadastroRouteImport } from './routes/_authenticated.cadastro'
 import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated.configuracoes'
@@ -23,10 +27,13 @@ import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authent
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated.perfil'
 import { Route as AuthenticatedRankingRouteImport } from './routes/_authenticated.ranking'
 import { Route as AuthenticatedSuporteRouteImport } from './routes/_authenticated.suporte'
+import { Route as DesafioCodigoRouteImport } from './routes/desafio.$codigo'
 import { Route as UCodigoRouteImport } from './routes/u.$codigo'
 import { Route as AuthenticatedDevComponentesRouteImport } from './routes/_authenticated.dev.componentes'
 import { Route as AuthenticatedJogarIndexRouteImport } from './routes/_authenticated.jogar.index'
-import { Route as AuthenticatedJogarJogoRouteImport } from './routes/_authenticated.jogar.$jogo'
+import { Route as AuthenticatedPartidaIdRouteImport } from './routes/_authenticated.partida.$id'
+import { Route as AuthenticatedJogarJogoIndexRouteImport } from './routes/_authenticated.jogar.$jogo.index'
+import { Route as AuthenticatedJogarJogoComputadorRouteImport } from './routes/_authenticated.jogar.$jogo.computador'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -42,9 +49,24 @@ const EntrarRoute = EntrarRouteImport.update({
   path: '/entrar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
   id: '/privacidade',
   path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SandboxPartidaRoute = SandboxPartidaRouteImport.update({
+  id: '/sandbox-partida',
+  path: '/sandbox-partida',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermosRoute = TermosRouteImport.update({
@@ -56,6 +78,11 @@ const VerificarRoute = VerificarRouteImport.update({
   id: '/verificar',
   path: '/verificar',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedAmigosRoute = AuthenticatedAmigosRouteImport.update({
   id: '/amigos',
@@ -99,6 +126,11 @@ const AuthenticatedSuporteRoute = AuthenticatedSuporteRouteImport.update({
   path: '/suporte',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const DesafioCodigoRoute = DesafioCodigoRouteImport.update({
+  id: '/desafio/$codigo',
+  path: '/desafio/$codigo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UCodigoRoute = UCodigoRouteImport.update({
   id: '/u/$codigo',
   path: '/u/$codigo',
@@ -115,18 +147,34 @@ const AuthenticatedJogarIndexRoute = AuthenticatedJogarIndexRouteImport.update({
   path: '/jogar/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedJogarJogoRoute = AuthenticatedJogarJogoRouteImport.update({
-  id: '/jogar/$jogo',
-  path: '/jogar/$jogo',
+const AuthenticatedPartidaIdRoute = AuthenticatedPartidaIdRouteImport.update({
+  id: '/partida/$id',
+  path: '/partida/$id',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedJogarJogoIndexRoute =
+  AuthenticatedJogarJogoIndexRouteImport.update({
+    id: '/jogar/$jogo/',
+    path: '/jogar/$jogo/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedJogarJogoComputadorRoute =
+  AuthenticatedJogarJogoComputadorRouteImport.update({
+    id: '/jogar/$jogo/computador',
+    path: '/jogar/$jogo/computador',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/entrar': typeof EntrarRoute
+  '/faq': typeof FaqRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/sandbox-partida': typeof SandboxPartidaRoute
+  '/sobre': typeof SobreRoute
   '/termos': typeof TermosRoute
   '/verificar': typeof VerificarRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/amigos': typeof AuthenticatedAmigosRoute
   '/cadastro': typeof AuthenticatedCadastroRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
@@ -135,17 +183,24 @@ export interface FileRoutesByFullPath {
   '/perfil': typeof AuthenticatedPerfilRoute
   '/ranking': typeof AuthenticatedRankingRoute
   '/suporte': typeof AuthenticatedSuporteRoute
+  '/desafio/$codigo': typeof DesafioCodigoRoute
   '/u/$codigo': typeof UCodigoRoute
   '/dev/componentes': typeof AuthenticatedDevComponentesRoute
-  '/jogar/$jogo': typeof AuthenticatedJogarJogoRoute
+  '/partida/$id': typeof AuthenticatedPartidaIdRoute
   '/jogar/': typeof AuthenticatedJogarIndexRoute
+  '/jogar/$jogo/computador': typeof AuthenticatedJogarJogoComputadorRoute
+  '/jogar/$jogo/': typeof AuthenticatedJogarJogoIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/entrar': typeof EntrarRoute
+  '/faq': typeof FaqRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/sandbox-partida': typeof SandboxPartidaRoute
+  '/sobre': typeof SobreRoute
   '/termos': typeof TermosRoute
   '/verificar': typeof VerificarRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/amigos': typeof AuthenticatedAmigosRoute
   '/cadastro': typeof AuthenticatedCadastroRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
@@ -154,19 +209,26 @@ export interface FileRoutesByTo {
   '/perfil': typeof AuthenticatedPerfilRoute
   '/ranking': typeof AuthenticatedRankingRoute
   '/suporte': typeof AuthenticatedSuporteRoute
+  '/desafio/$codigo': typeof DesafioCodigoRoute
   '/u/$codigo': typeof UCodigoRoute
   '/dev/componentes': typeof AuthenticatedDevComponentesRoute
-  '/jogar/$jogo': typeof AuthenticatedJogarJogoRoute
+  '/partida/$id': typeof AuthenticatedPartidaIdRoute
   '/jogar': typeof AuthenticatedJogarIndexRoute
+  '/jogar/$jogo/computador': typeof AuthenticatedJogarJogoComputadorRoute
+  '/jogar/$jogo': typeof AuthenticatedJogarJogoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/entrar': typeof EntrarRoute
+  '/faq': typeof FaqRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/sandbox-partida': typeof SandboxPartidaRoute
+  '/sobre': typeof SobreRoute
   '/termos': typeof TermosRoute
   '/verificar': typeof VerificarRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/amigos': typeof AuthenticatedAmigosRoute
   '/_authenticated/cadastro': typeof AuthenticatedCadastroRoute
   '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
@@ -175,19 +237,26 @@ export interface FileRoutesById {
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/ranking': typeof AuthenticatedRankingRoute
   '/_authenticated/suporte': typeof AuthenticatedSuporteRoute
+  '/desafio/$codigo': typeof DesafioCodigoRoute
   '/u/$codigo': typeof UCodigoRoute
   '/_authenticated/dev/componentes': typeof AuthenticatedDevComponentesRoute
-  '/_authenticated/jogar/$jogo': typeof AuthenticatedJogarJogoRoute
+  '/_authenticated/partida/$id': typeof AuthenticatedPartidaIdRoute
   '/_authenticated/jogar/': typeof AuthenticatedJogarIndexRoute
+  '/_authenticated/jogar/$jogo/computador': typeof AuthenticatedJogarJogoComputadorRoute
+  '/_authenticated/jogar/$jogo/': typeof AuthenticatedJogarJogoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/entrar'
+    | '/faq'
     | '/privacidade'
+    | '/sandbox-partida'
+    | '/sobre'
     | '/termos'
     | '/verificar'
+    | '/admin'
     | '/amigos'
     | '/cadastro'
     | '/configuracoes'
@@ -196,17 +265,24 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/ranking'
     | '/suporte'
+    | '/desafio/$codigo'
     | '/u/$codigo'
     | '/dev/componentes'
-    | '/jogar/$jogo'
+    | '/partida/$id'
     | '/jogar/'
+    | '/jogar/$jogo/computador'
+    | '/jogar/$jogo/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/entrar'
+    | '/faq'
     | '/privacidade'
+    | '/sandbox-partida'
+    | '/sobre'
     | '/termos'
     | '/verificar'
+    | '/admin'
     | '/amigos'
     | '/cadastro'
     | '/configuracoes'
@@ -215,18 +291,25 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/ranking'
     | '/suporte'
+    | '/desafio/$codigo'
     | '/u/$codigo'
     | '/dev/componentes'
-    | '/jogar/$jogo'
+    | '/partida/$id'
     | '/jogar'
+    | '/jogar/$jogo/computador'
+    | '/jogar/$jogo'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/entrar'
+    | '/faq'
     | '/privacidade'
+    | '/sandbox-partida'
+    | '/sobre'
     | '/termos'
     | '/verificar'
+    | '/_authenticated/admin'
     | '/_authenticated/amigos'
     | '/_authenticated/cadastro'
     | '/_authenticated/configuracoes'
@@ -235,19 +318,26 @@ export interface FileRouteTypes {
     | '/_authenticated/perfil'
     | '/_authenticated/ranking'
     | '/_authenticated/suporte'
+    | '/desafio/$codigo'
     | '/u/$codigo'
     | '/_authenticated/dev/componentes'
-    | '/_authenticated/jogar/$jogo'
+    | '/_authenticated/partida/$id'
     | '/_authenticated/jogar/'
+    | '/_authenticated/jogar/$jogo/computador'
+    | '/_authenticated/jogar/$jogo/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   EntrarRoute: typeof EntrarRoute
+  FaqRoute: typeof FaqRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
+  SandboxPartidaRoute: typeof SandboxPartidaRoute
+  SobreRoute: typeof SobreRoute
   TermosRoute: typeof TermosRoute
   VerificarRoute: typeof VerificarRoute
+  DesafioCodigoRoute: typeof DesafioCodigoRoute
   UCodigoRoute: typeof UCodigoRoute
 }
 
@@ -274,11 +364,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EntrarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacidade': {
       id: '/privacidade'
       path: '/privacidade'
       fullPath: '/privacidade'
       preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sandbox-partida': {
+      id: '/sandbox-partida'
+      path: '/sandbox-partida'
+      fullPath: '/sandbox-partida'
+      preLoaderRoute: typeof SandboxPartidaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/termos': {
@@ -294,6 +405,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/verificar'
       preLoaderRoute: typeof VerificarRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/amigos': {
       id: '/_authenticated/amigos'
@@ -351,6 +469,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSuporteRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/desafio/$codigo': {
+      id: '/desafio/$codigo'
+      path: '/desafio/$codigo'
+      fullPath: '/desafio/$codigo'
+      preLoaderRoute: typeof DesafioCodigoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/u/$codigo': {
       id: '/u/$codigo'
       path: '/u/$codigo'
@@ -372,17 +497,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedJogarIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/jogar/$jogo': {
-      id: '/_authenticated/jogar/$jogo'
+    '/_authenticated/partida/$id': {
+      id: '/_authenticated/partida/$id'
+      path: '/partida/$id'
+      fullPath: '/partida/$id'
+      preLoaderRoute: typeof AuthenticatedPartidaIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/jogar/$jogo/': {
+      id: '/_authenticated/jogar/$jogo/'
       path: '/jogar/$jogo'
-      fullPath: '/jogar/$jogo'
-      preLoaderRoute: typeof AuthenticatedJogarJogoRouteImport
+      fullPath: '/jogar/$jogo/'
+      preLoaderRoute: typeof AuthenticatedJogarJogoIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/jogar/$jogo/computador': {
+      id: '/_authenticated/jogar/$jogo/computador'
+      path: '/jogar/$jogo/computador'
+      fullPath: '/jogar/$jogo/computador'
+      preLoaderRoute: typeof AuthenticatedJogarJogoComputadorRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
   }
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAmigosRoute: typeof AuthenticatedAmigosRoute
   AuthenticatedCadastroRoute: typeof AuthenticatedCadastroRoute
   AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
@@ -392,11 +532,14 @@ interface AuthenticatedRouteChildren {
   AuthenticatedRankingRoute: typeof AuthenticatedRankingRoute
   AuthenticatedSuporteRoute: typeof AuthenticatedSuporteRoute
   AuthenticatedDevComponentesRoute: typeof AuthenticatedDevComponentesRoute
-  AuthenticatedJogarJogoRoute: typeof AuthenticatedJogarJogoRoute
+  AuthenticatedPartidaIdRoute: typeof AuthenticatedPartidaIdRoute
   AuthenticatedJogarIndexRoute: typeof AuthenticatedJogarIndexRoute
+  AuthenticatedJogarJogoComputadorRoute: typeof AuthenticatedJogarJogoComputadorRoute
+  AuthenticatedJogarJogoIndexRoute: typeof AuthenticatedJogarJogoIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAmigosRoute: AuthenticatedAmigosRoute,
   AuthenticatedCadastroRoute: AuthenticatedCadastroRoute,
   AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
@@ -406,8 +549,10 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedRankingRoute: AuthenticatedRankingRoute,
   AuthenticatedSuporteRoute: AuthenticatedSuporteRoute,
   AuthenticatedDevComponentesRoute: AuthenticatedDevComponentesRoute,
-  AuthenticatedJogarJogoRoute: AuthenticatedJogarJogoRoute,
+  AuthenticatedPartidaIdRoute: AuthenticatedPartidaIdRoute,
   AuthenticatedJogarIndexRoute: AuthenticatedJogarIndexRoute,
+  AuthenticatedJogarJogoComputadorRoute: AuthenticatedJogarJogoComputadorRoute,
+  AuthenticatedJogarJogoIndexRoute: AuthenticatedJogarJogoIndexRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -418,9 +563,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   EntrarRoute: EntrarRoute,
+  FaqRoute: FaqRoute,
   PrivacidadeRoute: PrivacidadeRoute,
+  SandboxPartidaRoute: SandboxPartidaRoute,
+  SobreRoute: SobreRoute,
   TermosRoute: TermosRoute,
   VerificarRoute: VerificarRoute,
+  DesafioCodigoRoute: DesafioCodigoRoute,
   UCodigoRoute: UCodigoRoute,
 }
 export const routeTree = rootRouteImport
