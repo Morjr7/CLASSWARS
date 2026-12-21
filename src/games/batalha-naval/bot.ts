@@ -20,7 +20,9 @@ export function botFleet(rng: Rng, level: BotLevel): ShipPlacement[] {
     // bordas
     return randomFleet(rng, (p) => {
       const cells = shipCells(p);
-      const edge = cells.filter(([x, y]) => x === 0 || y === 0 || x === GRID - 1 || y === GRID - 1).length;
+      const edge = cells.filter(
+        ([x, y]) => x === 0 || y === 0 || x === GRID - 1 || y === GRID - 1,
+      ).length;
       return 1 + edge * 3;
     });
   }
@@ -30,7 +32,9 @@ export function botFleet(rng: Rng, level: BotLevel): ShipPlacement[] {
       if (!placed.length) return 1;
       let min = 99;
       for (const [x, y] of shipCells(p)) {
-        for (const o of placed) for (const [ox, oy] of shipCells(o)) min = Math.min(min, Math.abs(x - ox) + Math.abs(y - oy));
+        for (const o of placed)
+          for (const [ox, oy] of shipCells(o))
+            min = Math.min(min, Math.abs(x - ox) + Math.abs(y - oy));
       }
       return min * min;
     });
@@ -38,7 +42,9 @@ export function botFleet(rng: Rng, level: BotLevel): ShipPlacement[] {
   // misto: navios grandes nas bordas, pequenos no meio (pega quem só caça nas bordas)
   return randomFleet(rng, (p) => {
     const cells = shipCells(p);
-    const edge = cells.filter(([x, y]) => x === 0 || y === 0 || x === GRID - 1 || y === GRID - 1).length;
+    const edge = cells.filter(
+      ([x, y]) => x === 0 || y === 0 || x === GRID - 1 || y === GRID - 1,
+    ).length;
     return SHIP_SIZE[p.id] >= 4 ? 1 + edge * 2 : 1 + (cells.length - edge);
   });
 }
@@ -68,7 +74,8 @@ export function knowledge(view: NavalView, useNoTouch: boolean): Knowledge {
     for (const p of view.sunkEnemy) {
       for (const [x, y] of shipCells(p)) {
         for (let dy = -1; dy <= 1; dy++)
-          for (let dx = -1; dx <= 1; dx++) if (inside(x + dx, y + dy)) empty.add(idx(x + dx, y + dy));
+          for (let dx = -1; dx <= 1; dx++)
+            if (inside(x + dx, y + dy)) empty.add(idx(x + dx, y + dy));
       }
     }
     for (const [x, y] of hits) {
@@ -177,10 +184,14 @@ export function chooseShot(view: NavalView, level: BotLevel, rng: Rng): { x: num
         [0, 1],
         [0, -1],
       ] as const) {
-        if (inside(x + dx, y + dy) && !k.shot.has(idx(x + dx, y + dy))) neighbors.push(idx(x + dx, y + dy));
+        if (inside(x + dx, y + dy) && !k.shot.has(idx(x + dx, y + dy)))
+          neighbors.push(idx(x + dx, y + dy));
       }
     }
-    cell = neighbors.length && rng.next() < 0.7 ? neighbors[rng.int(neighbors.length)]! : randomUnshot(k.shot, rng);
+    cell =
+      neighbors.length && rng.next() < 0.7
+        ? neighbors[rng.int(neighbors.length)]!
+        : randomUnshot(k.shot, rng);
   } else if (level === "medio" && k.hits.length === 0 && rng.next() < 0.15) {
     cell = randomUnshot(k.shot, rng);
   } else {
@@ -197,7 +208,12 @@ export function chooseShot(view: NavalView, level: BotLevel, rng: Rng): { x: num
   return { x: cell % GRID, y: Math.floor(cell / GRID) };
 }
 
-export function chooseNavalMove(view: NavalView, seat: Seat, level: BotLevel, rngSeed: string): NavalMove {
+export function chooseNavalMove(
+  view: NavalView,
+  seat: Seat,
+  level: BotLevel,
+  rngSeed: string,
+): NavalMove {
   const rng = createRng(`${rngSeed}|naval-bot|${seat}|${view.moveNo}|${view.myShots.length}`);
   if (view.phase === "setup") {
     if (view.myFleet) throw new Error("already-placed");

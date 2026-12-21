@@ -36,8 +36,7 @@ export interface ShipPlacement {
 }
 
 export type NavalMove =
-  | { type: "place"; ships: ShipPlacement[] }
-  | { type: "fire"; x: number; y: number };
+  { type: "place"; ships: ShipPlacement[] } | { type: "fire"; x: number; y: number };
 
 /** Registro interno de um tiro. Só guarda o nome do navio quando ele afunda (o resto é segredo). */
 export interface ShotRecord {
@@ -114,12 +113,7 @@ export function cellLabel(x: number, y: number): string {
 }
 
 export type FleetError =
-  | "fleet-size"
-  | "fleet-ids"
-  | "out-of-bounds"
-  | "overlap"
-  | "touching"
-  | "bad-ship";
+  "fleet-size" | "fleet-ids" | "out-of-bounds" | "overlap" | "touching" | "bad-ship";
 
 /** Valida um navio contra os já aceitos. Devolve o erro ou null. */
 export function shipProblem(p: ShipPlacement, others: readonly ShipPlacement[]): FleetError | null {
@@ -151,7 +145,10 @@ export function validateFleet(ships: readonly ShipPlacement[]): FleetError | nul
 }
 
 /** Frota aleatória válida (navios não se encostam). Determinística a partir do rng. */
-export function randomFleet(rng: Rng, bias?: (p: ShipPlacement, placed: ShipPlacement[]) => number): ShipPlacement[] {
+export function randomFleet(
+  rng: Rng,
+  bias?: (p: ShipPlacement, placed: ShipPlacement[]) => number,
+): ShipPlacement[] {
   for (let attempt = 0; attempt < 200; attempt++) {
     const placed: ShipPlacement[] = [];
     let ok = true;
@@ -205,7 +202,10 @@ export function randomFleet(rng: Rng, bias?: (p: ShipPlacement, placed: ShipPlac
 function cloneState(s: NavalState): NavalState {
   return {
     ...s,
-    fleets: [s.fleets[0] ? s.fleets[0].map((p) => ({ ...p })) : null, s.fleets[1] ? s.fleets[1].map((p) => ({ ...p })) : null],
+    fleets: [
+      s.fleets[0] ? s.fleets[0].map((p) => ({ ...p })) : null,
+      s.fleets[1] ? s.fleets[1].map((p) => ({ ...p })) : null,
+    ],
     shots: [s.shots[0].map((r) => ({ ...r })), s.shots[1].map((r) => ({ ...r }))],
     timeouts: [s.timeouts[0], s.timeouts[1]],
     lastShot: s.lastShot ? { ...s.lastShot } : null,
@@ -213,17 +213,23 @@ function cloneState(s: NavalState): NavalState {
 }
 
 function shotView(r: ShotRecord): ShotView {
-  return r.sunk ? { x: r.x, y: r.y, result: "sunk", ship: r.sunk } : { x: r.x, y: r.y, result: r.hit ? "hit" : "miss" };
+  return r.sunk
+    ? { x: r.x, y: r.y, result: "sunk", ship: r.sunk }
+    : { x: r.x, y: r.y, result: r.hit ? "hit" : "miss" };
 }
 
-function sunkShips(fleet: readonly ShipPlacement[] | null, shots: readonly ShotRecord[]): ShipPlacement[] {
+function sunkShips(
+  fleet: readonly ShipPlacement[] | null,
+  shots: readonly ShotRecord[],
+): ShipPlacement[] {
   if (!fleet) return [];
   const hit = new Set(shots.filter((s) => s.hit).map((s) => s.y * GRID + s.x));
   return fleet.filter((p) => shipCells(p).every(([x, y]) => hit.has(y * GRID + x)));
 }
 
 function parseInt09(v: unknown, code: string): number {
-  if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v >= GRID) throw new IllegalMoveError(code);
+  if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v >= GRID)
+    throw new IllegalMoveError(code);
   return v;
 }
 
@@ -234,7 +240,8 @@ function parseMove(raw: unknown): NavalMove {
     return { type: "fire", x: parseInt09(r.x, "bad-cell"), y: parseInt09(r.y, "bad-cell") };
   }
   if (r.type === "place") {
-    if (!Array.isArray(r.ships) || r.ships.length !== FLEET.length) throw new IllegalMoveError("fleet-size");
+    if (!Array.isArray(r.ships) || r.ships.length !== FLEET.length)
+      throw new IllegalMoveError("fleet-size");
     const ships: ShipPlacement[] = r.ships.map((s: unknown) => {
       if (!s || typeof s !== "object" || Array.isArray(s)) throw new IllegalMoveError("bad-ship");
       const o = s as { id?: unknown; x?: unknown; y?: unknown; dir?: unknown };
@@ -242,7 +249,12 @@ function parseMove(raw: unknown): NavalMove {
         throw new IllegalMoveError("bad-ship");
       }
       if (o.dir !== "h" && o.dir !== "v") throw new IllegalMoveError("bad-dir");
-      return { id: o.id as ShipId, x: parseInt09(o.x, "out-of-bounds"), y: parseInt09(o.y, "out-of-bounds"), dir: o.dir };
+      return {
+        id: o.id as ShipId,
+        x: parseInt09(o.x, "out-of-bounds"),
+        y: parseInt09(o.y, "out-of-bounds"),
+        dir: o.dir,
+      };
     });
     return { type: "place", ships };
   }
@@ -256,7 +268,8 @@ function autoFleet(state: NavalState, seat: Seat, tag: string): ShipPlacement[] 
 function unshotCells(state: NavalState, seat: Seat): [number, number][] {
   const shot = new Set(state.shots[seat].map((s) => s.y * GRID + s.x));
   const out: [number, number][] = [];
-  for (let y = 0; y < GRID; y++) for (let x = 0; x < GRID; x++) if (!shot.has(y * GRID + x)) out.push([x, y]);
+  for (let y = 0; y < GRID; y++)
+    for (let x = 0; x < GRID; x++) if (!shot.has(y * GRID + x)) out.push([x, y]);
   return out;
 }
 
@@ -285,7 +298,8 @@ function applyMove(state: NavalState, seat: Seat, rawMove: NavalMove): NavalStat
   }
   if (state.phase !== "battle") throw new IllegalMoveError("not-battle-phase");
   if (state.turn !== seat) throw new IllegalMoveError("not-your-turn");
-  if (state.shots[seat].some((r) => r.x === move.x && r.y === move.y)) throw new IllegalMoveError("already-shot");
+  if (state.shots[seat].some((r) => r.x === move.x && r.y === move.y))
+    throw new IllegalMoveError("already-shot");
   const s = cloneState(state);
   const enemy = s.fleets[other(seat)]!;
   const target = enemy.find((p) => shipCells(p).some(([x, y]) => x === move.x && y === move.y));
@@ -297,7 +311,10 @@ function applyMove(state: NavalState, seat: Seat, rawMove: NavalMove): NavalStat
   }
   s.lastShot = { by: seat, ...shotView(rec) };
   s.moveNo++;
-  const sunkCount: [number, number] = [sunkShips(s.fleets[1], s.shots[0]).length, sunkShips(s.fleets[0], s.shots[1]).length];
+  const sunkCount: [number, number] = [
+    sunkShips(s.fleets[1], s.shots[0]).length,
+    sunkShips(s.fleets[0], s.shots[1]).length,
+  ];
   if (sunkCount[seat] === FLEET.length) {
     s.phase = "over";
     s.turn = null;
@@ -352,7 +369,9 @@ export const engine: GameEngine<NavalState, NavalMove, NavalView> = {
     if (state.result) return [];
     if (state.phase === "setup") {
       // Não dá para listar todas as frotas possíveis: devolve uma sugestão válida.
-      return state.fleets[seat] ? [] : [{ type: "place", ships: autoFleet(state, seat, "suggest") }];
+      return state.fleets[seat]
+        ? []
+        : [{ type: "place", ships: autoFleet(state, seat, "suggest") }];
     }
     if (state.phase !== "battle" || state.turn !== seat) return [];
     return unshotCells(state, seat).map(([x, y]) => ({ type: "fire" as const, x, y }));
@@ -372,7 +391,8 @@ export const engine: GameEngine<NavalState, NavalMove, NavalView> = {
       const used = state.timeouts[seat] + 1;
       if (used < MAX_TIMEOUTS) {
         const cells = unshotCells(state, seat);
-        const [x, y] = cells[createRng(`${state.seed}|naval|auto-shot|${state.moveNo}`).int(cells.length)]!;
+        const [x, y] =
+          cells[createRng(`${state.seed}|naval|auto-shot|${state.moveNo}`).int(cells.length)]!;
         const next = applyMove(state, seat, { type: "fire", x, y });
         const t: [number, number] = [next.timeouts[0], next.timeouts[1]];
         t[seat] = used;

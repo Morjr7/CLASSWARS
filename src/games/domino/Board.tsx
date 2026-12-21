@@ -1,0 +1,745 @@
+// Mesa do dominó: cobrinha na mesa, mão embaixo (tocar ou arrastar), mão do adversário virada,
+// monte, placar, avisos de "passou"/"comprou" e resumo de cada mão.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useTranslation } from "react-i18next";
+import type { BoardProps, Seat } from "../types";
+import type { DominoMove, DominoView, HandSummary, Side, Tile } from "./engine";
+import { tileKey } from "./engine";
+import { layoutLine } from "./layout";
+import type { Ghost } from "./layout";
+import { TileSvg } from "./Tile";
+
+const other = (s: Seat): Seat => (s === 0 ? 1 : 0);
+let noticeSeq = 0;
+
+function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T | null>(null);
+  const [w, setW] = useState(340);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    setW(el.clientWidth || 340);
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setW(el.clientWidth || 340));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w] as const;
+}
+
+interface Notice {
+  id: number;
+  seat: Seat;
+  kind: "pass" | "draw";
+  count: number;
+}
+
+const CSS = `
+.dm-root{--u:24px;position:relative;display:flex;flex-direction:column;gap:12px;width:100%;max-width:960px;margin:0 auto;user-select:none;-webkit-user-select:none}
+.dm-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--surface-1);padding:8px 10px}
+.dm-score{display:flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;font-weight:700;font-size:22px;line-height:1}
+.dm-score small{font-family:"Archivo",sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);display:block;margin-bottom:3px;font-weight:700}
+.dm-meta{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);font-weight:700;text-align:right;line-height:1.5}
+.dm-progress{height:4px;background:var(--surface-3);border-radius:2px;overflow:hidden;margin-top:4px;width:64px}
+.dm-progress i{display:block;height:100%;background:var(--lime)}
+.dm-opp{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;position:relative}
+.dm-backs{display:flex;gap:3px;align-items:center}
+.dm-back{width:13px;height:26px}
+.dm-backs{gap:2px}
+@media (max-width:400px){.dm-bone-word{display:none}}
+.dm-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border-strong);color:var(--text-2);white-space:nowrap}
+.dm-pill.on{background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
+.dm-pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.dm-table{position:relative;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface-1);background-image:radial-gradient(var(--border) 1px,transparent 1px);background-size:16px 16px;padding:14px 0;overflow:hidden;min-height:180px}
+.dm-field{position:relative;margin:0 auto}
+.dm-tile{position:absolute;filter:drop-shadow(0 3px 0 #000)}
+.dm-ghost{position:absolute;border:2px dashed var(--lime);border-radius:6px;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--lime-text);font-weight:900;font-size:11px;padding:0}
+.dm-ghost:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.dm-last{position:absolute;left:20%;right:20%;bottom:-6px;height:3px;border-radius:2px;background:var(--lime)}
+.dm-px{position:absolute;width:7px;height:7px;left:50%;top:40%;pointer-events:none}
+.dm-ring{position:absolute;border:2px solid var(--lime);border-radius:8px;pointer-events:none}
+.dm-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;color:var(--text-3);font-size:12px;font-weight:600;letter-spacing:.04em}
+.dm-bone{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-2)}
+.dm-bone-stack{position:relative;width:22px;height:34px}
+.dm-bone-stack span{position:absolute;inset:0}
+.dm-hand{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px 4px 4px;min-height:96px;touch-action:none}
+.dm-htile{width:40px;height:80px;padding:0;border:0;background:transparent;border-radius:8px;position:relative;touch-action:none}
+.dm-htile.ok::after{content:"";position:absolute;inset:-4px;border:2px solid var(--lime);border-radius:10px;pointer-events:none}
+.dm-htile.sel::after{border-width:3px}
+.dm-htile.no{opacity:.42}
+.dm-hint{text-align:center;font-size:11px;color:var(--text-3);letter-spacing:.04em;min-height:16px}
+.dm-stamp{position:absolute;z-index:5;pointer-events:none;font-family:"Archivo",sans-serif;font-stretch:75%;font-weight:900;text-transform:uppercase;font-size:28px;letter-spacing:-.01em;border:3px solid currentColor;padding:2px 12px;border-radius:6px;background:var(--bg)}
+.dm-overlay{position:absolute;inset:-6px;z-index:30;display:flex;align-items:flex-start;justify-content:center;background:var(--overlay);padding:56px 12px 12px;border-radius:var(--r-lg);overflow:auto}
+.dm-card{width:100%;max-width:420px;background:var(--surface-1);border:1px solid var(--border-strong);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:12px;text-align:left}
+.dm-card h3{font-size:30px}
+.dm-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.dm-mini{width:20px;height:40px}
+.dm-btn{min-height:44px;border-radius:var(--r-md);border:1px solid var(--lime);background:var(--lime);color:var(--on-lime);font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+@keyframes dm-shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}}
+.dm-shake{animation:dm-shake .22s ease-out}
+@media (prefers-reduced-motion: reduce){.dm-shake{animation:none}}
+`;
+
+export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, DominoMove>) {
+  const { t } = useTranslation();
+  const reduced = useReducedMotion();
+  const [tableRef, width] = useWidth<HTMLDivElement>();
+  const u = Math.max(18, Math.min(30, Math.floor(width / 14)));
+  const units = Math.max(12, Math.floor(width / u));
+  const lay = useMemo(() => layoutLine(view.line, units), [view.line, units]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [dragKey, setDragKey] = useState<string | null>(null);
+  const dragged = useRef(false);
+  const ghostRefs = useRef<Record<Side, HTMLButtonElement | null>>({ left: null, right: null });
+  const tableBox = useRef<HTMLDivElement | null>(null);
+
+  const myTurn = canAct && view.turn === seat && !view.result;
+
+  // pedras novas na mesa (para animar a chegada)
+  const seen = useRef<{ hand: number; keys: Set<string> } | null>(null);
+  if (!seen.current || seen.current.hand !== view.handNo) {
+    seen.current = {
+      hand: view.handNo,
+      keys: new Set(seen.current ? [] : lay.tiles.map((x) => x.key)),
+    };
+  }
+  const fresh = new Set(lay.tiles.filter((x) => !seen.current!.keys.has(x.key)).map((x) => x.key));
+  useEffect(() => {
+    for (const k of fresh) seen.current!.keys.add(k);
+  });
+  const [shake, setShake] = useState(0);
+  const freshCount = fresh.size;
+  useEffect(() => {
+    if (freshCount > 0 && !reduced) setShake((n) => n + 1);
+  }, [freshCount, view.moveNo, reduced]);
+
+  // avisos de passou / comprou
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const logSeen = useRef<{ hand: number; len: number }>({
+    hand: view.handNo,
+    len: view.log.length,
+  });
+  useEffect(() => {
+    const prev = logSeen.current;
+    const start = prev.hand === view.handNo ? prev.len : 0;
+    const fresh = view.log.slice(start);
+    logSeen.current = { hand: view.handNo, len: view.log.length };
+    const add: Notice[] = [];
+    for (const e of fresh) {
+      if (e.t === "pass") add.push({ id: ++noticeSeq, seat: e.seat, kind: "pass", count: 0 });
+      if (e.t === "draw") add.push({ id: ++noticeSeq, seat: e.seat, kind: "draw", count: e.count });
+    }
+    if (!add.length) return;
+    setNotices((n) => [...n, ...add]);
+    const ids = new Set(add.map((a) => a.id));
+    setTimeout(() => setNotices((n) => n.filter((x) => !ids.has(x.id))), 1800);
+    return undefined;
+  }, [view.log, view.handNo]);
+
+  // resumo da mão que acabou
+  const [summary, setSummary] = useState<HandSummary | null>(null);
+  const lastHandNo = useRef(view.lastHand?.handNo ?? 0);
+  useEffect(() => {
+    const lh = view.lastHand;
+    if (lh && lh.handNo !== lastHandNo.current) {
+      lastHandNo.current = lh.handNo;
+      setSummary(lh);
+      if (!view.result) setTimeout(() => setSummary((s) => (s === lh ? null : s)), 5000);
+    }
+  }, [view.lastHand, view.result]);
+
+  useEffect(() => {
+    if (!myTurn) setSelected(null);
+  }, [myTurn]);
+
+  const movesFor = (tile: Tile): DominoMove[] =>
+    view.legal.filter((m) => tileKey(m.tile) === tileKey(tile));
+  const sidesFor = (tile: Tile): Side[] => {
+    const ms = movesFor(tile);
+    if (!view.ends) return ms.length ? ["left"] : [];
+    // mesma ponta dos dois lados e mesmo resultado: tanto faz
+    return ms.map((m) => m.side);
+  };
+
+  const play = (tile: Tile, side: Side) => {
+    const m = movesFor(tile).find((x) => x.side === side) ?? movesFor(tile)[0];
+    if (!m) return;
+    setSelected(null);
+    onMove(m);
+  };
+
+  const tapTile = (tile: Tile) => {
+    if (dragged.current) {
+      dragged.current = false;
+      return;
+    }
+    if (!myTurn) return;
+    const sides = sidesFor(tile);
+    if (!sides.length) return;
+    if (sides.length === 1) return play(tile, sides[0]!);
+    setSelected((k) => (k === tileKey(tile) ? null : tileKey(tile)));
+  };
+
+  const dropTile = (tile: Tile, x: number, y: number) => {
+    const sides = sidesFor(tile);
+    setDragKey(null);
+    if (!myTurn || !sides.length) return;
+    for (const side of sides) {
+      const el = ghostRefs.current[side];
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      const pad = 24;
+      if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad)
+        return play(tile, side);
+    }
+    const tb = tableBox.current?.getBoundingClientRect();
+    if (tb && sides.length === 1 && x >= tb.left && x <= tb.right && y >= tb.top && y <= tb.bottom)
+      play(tile, sides[0]!);
+  };
+
+  const activeKey = dragKey ?? selected;
+  const activeTile = activeKey ? (view.myHand.find((x) => tileKey(x) === activeKey) ?? null) : null;
+  const activeSides = activeTile ? sidesFor(activeTile) : [];
+
+  const offX = -lay.minX;
+  const offY = -lay.minY;
+  const fieldW = (lay.maxX - lay.minX) * u;
+  const fieldH = (lay.maxY - lay.minY) * u;
+  const ends = view.ends;
+  const lastPlay = [...view.log].reverse().find((e) => e.t === "play");
+  const lastKey = lastPlay && lastPlay.t === "play" ? tileKey(lastPlay.tile) : null;
+
+  const spring = reduced
+    ? { duration: 0 }
+    : { type: "spring" as const, stiffness: 380, damping: 26, mass: 0.9 };
+  const score = view.score;
+  const oppSeat = other(seat);
+  const opener =
+    !view.line.center && view.legal.length === 1 && myTurn ? view.legal[0]!.tile : null;
+
+  const ghostLabel = (g: Ghost) =>
+    g.side === "left"
+      ? t("domino.board.playLeft", { n: ends?.[0] ?? "" })
+      : t("domino.board.playRight", { n: ends?.[1] ?? "" });
+
+  const noticeFor = (s: Seat) => notices.filter((n) => n.seat === s).slice(-1)[0];
+
+  return (
+    <div className="dm-root" aria-label={t("domino.board.label")}>
+      <style>{CSS}</style>
+
+      {/* placar */}
+      <div className="dm-bar">
+        <div className="dm-score" aria-label={t("domino.board.score")}>
+          <div>
+            <small>{t("domino.board.you")}</small>
+            <ScoreNum n={score[seat]} reduced={!!reduced} lime />
+          </div>
+          <span style={{ color: "var(--text-3)", fontSize: 16 }}>×</span>
+          <div>
+            <small>{t("domino.board.opponent")}</small>
+            <ScoreNum n={score[oppSeat]} reduced={!!reduced} />
+          </div>
+        </div>
+        <div className="dm-meta">
+          <div>{t("domino.board.target", { n: view.target })}</div>
+          <div>
+            {t("domino.board.hand", { n: view.handNo })}
+            {view.mirror ? ` · ${t("domino.board.mirror")}` : ""}
+          </div>
+          <div className="dm-progress" aria-hidden="true">
+            <i
+              style={{
+                width: `${Math.min(100, (Math.max(score[0], score[1]) / view.target) * 100)}%`,
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* adversário */}
+      <div className="dm-opp">
+        <div
+          className="dm-backs"
+          aria-label={t("domino.board.opponentTiles", { n: view.opponentCount })}
+          role="img"
+        >
+          <AnimatePresence initial={false}>
+            {Array.from({ length: view.opponentCount }, (_, i) => (
+              <motion.div
+                key={i}
+                className="dm-back"
+                initial={reduced ? false : { y: 40, opacity: 0, rotate: 20 }}
+                animate={{ y: 0, opacity: 1, rotate: 0 }}
+                exit={reduced ? { opacity: 0 } : { y: 60, opacity: 0, scale: 1.3 }}
+                transition={spring}
+              >
+                <TileSvg first={0} second={0} orient="v" faceDown />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+          <span className="mono" style={{ marginLeft: 6, fontWeight: 700, color: "var(--text-2)" }}>
+            {view.opponentCount}
+          </span>
+        </div>
+        <TurnPill mine={view.turn === seat} active={view.turn !== null} reduced={!!reduced} />
+        <div
+          className="dm-bone"
+          aria-label={t("domino.board.boneyardCount", { n: view.boneyardCount })}
+          role="img"
+        >
+          <div className="dm-bone-stack" aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                style={{
+                  transform: `translate(${i * 3}px, ${-i * 3}px)`,
+                  opacity: view.boneyardCount > i ? 1 : 0.15,
+                }}
+              >
+                <TileSvg first={0} second={0} orient="v" faceDown />
+              </span>
+            ))}
+          </div>
+          <span>
+            <span className="dm-bone-word">{t("domino.board.boneyard")} </span>
+            <b className="mono" style={{ color: "var(--text)" }}>
+              {view.boneyardCount}
+            </b>
+          </span>
+        </div>
+        <AnimatePresence>
+          {noticeFor(oppSeat) && (
+            <Stamp
+              key={noticeFor(oppSeat)!.id}
+              n={noticeFor(oppSeat)!}
+              mine={false}
+              reduced={!!reduced}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* mesa */}
+      <div
+        ref={(el) => {
+          tableRef.current = el;
+          tableBox.current = el;
+        }}
+        className="dm-table"
+        role="region"
+        aria-label={
+          ends ? t("domino.board.ends", { l: ends[0], r: ends[1] }) : t("domino.board.emptyTable")
+        }
+      >
+        <div key={shake} className={shake && !reduced ? "dm-shake" : undefined}>
+          <motion.div
+            className="dm-field"
+            animate={{ width: fieldW, height: fieldH }}
+            transition={spring}
+            style={{ width: fieldW, height: fieldH }}
+          >
+            {lay.tiles.map((tl) => {
+              const w = (tl.orient === "h" ? 2 : 1) * u;
+              const h = (tl.orient === "h" ? 1 : 2) * u;
+              const isFresh = fresh.has(tl.key);
+              const fromBelow = tl.seat === seat;
+              return (
+                <motion.div
+                  key={tl.key}
+                  className="dm-tile"
+                  role="img"
+                  aria-label={t("domino.board.tileOnTable", { a: tl.first, b: tl.second })}
+                  initial={
+                    isFresh && !reduced
+                      ? {
+                          left: (tl.x + offX) * u,
+                          top: fromBelow ? fieldH + 160 : -160,
+                          rotate: fromBelow ? 35 : -35,
+                          scale: 1.35,
+                          opacity: 0,
+                        }
+                      : false
+                  }
+                  animate={{
+                    left: (tl.x + offX) * u,
+                    top: (tl.y + offY) * u,
+                    rotate: 0,
+                    scale: 1,
+                    opacity: 1,
+                  }}
+                  transition={spring}
+                  style={{ width: w, height: h }}
+                >
+                  <TileSvg first={tl.first} second={tl.second} orient={tl.orient} />
+                  {tl.key === lastKey && <span className="dm-last" aria-hidden="true" />}
+                  {isFresh && !reduced && (
+                    <motion.span
+                      className="dm-ring"
+                      style={{ inset: -2 }}
+                      initial={{ opacity: 0.9, scale: 1 }}
+                      animate={{ opacity: 0, scale: 1.7 }}
+                      transition={{ duration: 0.45, delay: 0.22 }}
+                    />
+                  )}
+                </motion.div>
+              );
+            })}
+            {lay.ghosts.map((g) => {
+              const show = activeSides.includes(g.side) || (!view.line.center && !!activeTile);
+              const w = (g.orient === "h" ? 2 : 1) * u;
+              const h = (g.orient === "h" ? 1 : 2) * u;
+              return (
+                <AnimatePresence key={g.side}>
+                  {show && activeTile && (
+                    <motion.button
+                      type="button"
+                      ref={(el: HTMLButtonElement | null) => {
+                        ghostRefs.current[g.side] = el;
+                      }}
+                      className="dm-ghost"
+                      aria-label={view.line.center ? ghostLabel(g) : t("domino.board.playHere")}
+                      onClick={() => play(activeTile, g.side)}
+                      initial={reduced ? false : { opacity: 0, scale: 0.6 }}
+                      animate={
+                        reduced ? { opacity: 1 } : { opacity: [0.55, 1, 0.55], scale: [1, 1.08, 1] }
+                      }
+                      exit={{ opacity: 0 }}
+                      transition={reduced ? { duration: 0 } : { duration: 0.9, repeat: Infinity }}
+                      style={{ left: (g.x + offX) * u, top: (g.y + offY) * u, width: w, height: h }}
+                    >
+                      {view.line.center ? (g.side === "left" ? "◀" : "▶") : "+"}
+                    </motion.button>
+                  )}
+                </AnimatePresence>
+              );
+            })}
+          </motion.div>
+        </div>
+        {!view.line.center && !activeTile && (
+          <div className="dm-empty">
+            {opener
+              ? t("domino.board.mustOpen", { tile: `${opener[0]}|${opener[1]}` })
+              : t("domino.board.emptyTable")}
+          </div>
+        )}
+      </div>
+
+      <AnimatePresence>
+        {summary && (
+          <motion.div
+            className="dm-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => !view.result && setSummary(null)}
+          >
+            <HandCard s={summary} seat={seat} reduced={!!reduced} result={view.result} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* minha mão */}
+      <div style={{ position: "relative" }}>
+        <AnimatePresence>
+          {noticeFor(seat) && (
+            <Stamp key={noticeFor(seat)!.id} n={noticeFor(seat)!} mine reduced={!!reduced} />
+          )}
+        </AnimatePresence>
+        <div className="dm-hint" aria-live="polite">
+          {myTurn
+            ? activeSides.length > 1
+              ? t("domino.board.pickSide")
+              : t("domino.board.dragHint")
+            : ""}
+        </div>
+        <div className="dm-hand" role="group" aria-label={t("domino.board.yourHand")}>
+          <AnimatePresence initial={false}>
+            {view.myHand.map((tile, i) => {
+              const k = tileKey(tile);
+              const sides = myTurn ? sidesFor(tile) : [];
+              const ok = sides.length > 0;
+              const sel = selected === k;
+              return (
+                <motion.button
+                  key={k}
+                  type="button"
+                  layout={!reduced}
+                  className={`dm-htile${ok ? " ok" : myTurn ? " no" : ""}${sel ? " sel" : ""}`}
+                  aria-label={
+                    myTurn
+                      ? ok
+                        ? t("domino.board.tilePlayable", { a: tile[0], b: tile[1] })
+                        : t("domino.board.tileBlocked", { a: tile[0], b: tile[1] })
+                      : t("domino.board.tileLabel", { a: tile[0], b: tile[1] })
+                  }
+                  aria-pressed={sel}
+                  aria-disabled={!ok}
+                  initial={reduced ? false : { y: -80, opacity: 0, rotate: -25, scale: 0.6 }}
+                  animate={{
+                    y: sel ? -14 : ok ? -5 : 0,
+                    opacity: 1,
+                    rotate: 0,
+                    scale: sel ? 1.08 : 1,
+                  }}
+                  exit={
+                    reduced
+                      ? { opacity: 0 }
+                      : { y: -120, opacity: 0, scale: 1.2, transition: { duration: 0.18 } }
+                  }
+                  transition={
+                    reduced
+                      ? { duration: 0 }
+                      : {
+                          type: "spring",
+                          stiffness: 500,
+                          damping: 24,
+                          delay: Math.min(i, 8) * 0.015,
+                        }
+                  }
+                  whileHover={ok && !reduced ? { y: -12, rotate: -3 } : {}}
+                  whileTap={ok && !reduced ? { scale: 0.92 } : {}}
+                  drag={ok}
+                  dragSnapToOrigin
+                  dragElastic={0.9}
+                  dragMomentum={false}
+                  whileDrag={{ scale: 1.15, zIndex: 20, rotate: 6 }}
+                  onDragStart={() => {
+                    dragged.current = true;
+                    setDragKey(k);
+                  }}
+                  onDragEnd={(e) => {
+                    const pe = e as PointerEvent;
+                    const touch = (e as TouchEvent).changedTouches?.[0];
+                    dropTile(
+                      tile,
+                      touch ? touch.clientX : pe.clientX,
+                      touch ? touch.clientY : pe.clientY,
+                    );
+                    setTimeout(() => (dragged.current = false), 0);
+                  }}
+                  onClick={() => tapTile(tile)}
+                >
+                  <TileSvg first={tile[0]} second={tile[1]} orient="v" />
+                </motion.button>
+              );
+            })}
+          </AnimatePresence>
+        </div>
+        {activeTile && activeSides.length > 1 && (
+          <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 8 }}>
+            {activeSides.map((side) => (
+              <motion.button
+                key={side}
+                type="button"
+                className="dm-btn"
+                style={{ padding: "0 16px", flex: 1, maxWidth: 180 }}
+                whileTap={reduced ? {} : { scale: 0.92 }}
+                whileHover={reduced ? {} : { y: -2 }}
+                onClick={() => play(activeTile, side)}
+              >
+                {side === "left"
+                  ? `◀ ${t("domino.board.left")} ${ends?.[0] ?? ""}`
+                  : `${t("domino.board.right")} ${ends?.[1] ?? ""} ▶`}
+              </motion.button>
+            ))}
+          </div>
+        )}
+        {view.timeouts[seat] > 0 && !view.result && (
+          <div className="dm-hint" style={{ color: "var(--warning)" }}>
+            {t("domino.board.timeouts", { n: view.timeouts[seat] })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ScoreNum({ n, reduced, lime }: { n: number; reduced: boolean; lime?: boolean }) {
+  return (
+    <motion.span
+      key={n}
+      initial={reduced ? false : { scale: 1.8, y: -6 }}
+      animate={{ scale: 1, y: 0 }}
+      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 15 }}
+      style={{ display: "inline-block", color: lime ? "var(--lime-text)" : "var(--text)" }}
+    >
+      {n}
+    </motion.span>
+  );
+}
+
+function TurnPill({ mine, active, reduced }: { mine: boolean; active: boolean; reduced: boolean }) {
+  const { t } = useTranslation();
+  if (!active) return <span className="dm-pill">{t("domino.board.waiting")}</span>;
+  return (
+    <motion.span
+      key={mine ? "me" : "them"}
+      className={`dm-pill${mine ? " on" : ""}`}
+      role="status"
+      initial={reduced ? false : { scale: 0.4, rotate: -8 }}
+      animate={{ scale: 1, rotate: 0 }}
+      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 600, damping: 14 }}
+    >
+      <motion.span
+        className="dot"
+        animate={reduced || !mine ? {} : { opacity: [1, 0.2, 1] }}
+        transition={{ duration: 0.9, repeat: Infinity }}
+      />
+      {mine ? t("domino.board.yourTurn") : t("domino.board.opponentTurn")}
+    </motion.span>
+  );
+}
+
+function Stamp({ n, mine, reduced }: { n: Notice; mine: boolean; reduced: boolean }) {
+  const { t } = useTranslation();
+  const text =
+    n.kind === "pass"
+      ? mine
+        ? t("domino.board.youPassed")
+        : t("domino.board.passed")
+      : mine
+        ? t("domino.board.youDrew", { count: n.count })
+        : t("domino.board.drew", { count: n.count });
+  return (
+    <motion.div
+      className="dm-stamp"
+      role="status"
+      style={{
+        left: "50%",
+        top: mine ? -20 : 4,
+        x: "-50%",
+        color: n.kind === "pass" ? "var(--text)" : "var(--lime-text)",
+        fontSize: mine && n.kind === "draw" ? 18 : 28,
+      }}
+      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 2.4, rotate: -14 }}
+      animate={{ opacity: 1, scale: 1, rotate: -6 }}
+      exit={{ opacity: 0, scale: 0.8 }}
+      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 700, damping: 18 }}
+    >
+      {text}
+    </motion.div>
+  );
+}
+
+function HandCard({
+  s,
+  seat,
+  reduced,
+  result,
+}: {
+  s: HandSummary;
+  seat: Seat;
+  reduced: boolean;
+  result: DominoView["result"];
+}) {
+  const { t } = useTranslation();
+  const opp = other(seat);
+  const title =
+    s.reason === "domino"
+      ? s.winner === seat
+        ? t("domino.board.youDomino")
+        : t("domino.board.oppDomino")
+      : s.winner === null
+        ? t("domino.board.blockedTie")
+        : t("domino.board.blocked");
+  const won = s.winner === seat;
+  return (
+    <motion.div
+      className="dm-card"
+      role="dialog"
+      aria-label={t("domino.board.handOver", { n: s.handNo })}
+      initial={reduced ? false : { y: 60, scale: 0.85, rotate: -2 }}
+      animate={{ y: 0, scale: 1, rotate: 0 }}
+      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 20 }}
+    >
+      <div className="label">
+        {result ? t("domino.board.matchOver") : t("domino.board.handOver", { n: s.handNo })}
+      </div>
+      <h3 style={{ color: won ? "var(--lime-text)" : "var(--text)" }}>
+        {result
+          ? result.winner === seat
+            ? t("domino.board.win")
+            : result.winner === null
+              ? t("domino.board.draw")
+              : t("domino.board.loss")
+          : title}
+      </h3>
+      {won && !reduced && <WinBurst />}
+      {s.winner !== null && (
+        <motion.div
+          className="mono"
+          style={{
+            fontSize: 22,
+            fontWeight: 800,
+            color: won ? "var(--lime-text)" : "var(--text-2)",
+          }}
+          initial={reduced ? false : { scale: 0.3, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={
+            reduced ? { duration: 0 } : { delay: 0.2, type: "spring", stiffness: 500, damping: 12 }
+          }
+        >
+          {t("domino.board.pointsFor", {
+            n: s.points,
+            who: won ? t("domino.board.you") : t("domino.board.opponent"),
+          })}
+        </motion.div>
+      )}
+      {result && (
+        <div className="muted">
+          {t(`domino.board.reasons.${result.reason}`, { defaultValue: result.reason })}
+        </div>
+      )}
+      {([seat, opp] as Seat[]).map((who) => (
+        <div key={who}>
+          <div className="label">
+            {who === seat ? t("domino.board.remainingYou") : t("domino.board.remainingOpp")} ·{" "}
+            {t("domino.board.pips", { n: s.pips[who] })}
+          </div>
+          <div className="dm-row">
+            {s.remaining[who].map((tile, i) => (
+              <motion.div
+                key={tileKey(tile)}
+                className="dm-mini"
+                initial={reduced ? false : { rotateY: 90, opacity: 0 }}
+                animate={{ rotateY: 0, opacity: 1 }}
+                transition={reduced ? { duration: 0 } : { delay: 0.25 + i * 0.06 }}
+              >
+                <TileSvg first={tile[0]} second={tile[1]} orient="v" />
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      ))}
+      {!result && <div className="dm-hint">{t("domino.board.tapToContinue")}</div>}
+    </motion.div>
+  );
+}
+
+/** Chuva de pixels quando o aluno ganha a mão (pixel art discreta, só preto/branco/limão). */
+function WinBurst() {
+  const parts = Array.from({ length: 22 }, (_, i) => {
+    const a = (i / 22) * Math.PI * 2;
+    const d = 70 + (i % 4) * 30;
+    return {
+      x: Math.cos(a) * d,
+      y: Math.sin(a) * d * 0.7 - 20,
+      c: i % 3 === 0 ? "var(--text)" : "var(--lime)",
+    };
+  });
+  return (
+    <div aria-hidden="true" style={{ position: "relative", height: 0 }}>
+      {parts.map((p, i) => (
+        <motion.span
+          key={i}
+          className="dm-px"
+          style={{ background: p.c }}
+          initial={{ x: 0, y: 0, scale: 1.4, opacity: 1, rotate: 0 }}
+          animate={{ x: p.x, y: p.y + 40, scale: 0, opacity: 0, rotate: 180 }}
+          transition={{ duration: 0.9, delay: 0.15 + (i % 5) * 0.02, ease: [0.15, 0.8, 0.3, 1] }}
+        />
+      ))}
+    </div>
+  );
+}

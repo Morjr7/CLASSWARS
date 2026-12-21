@@ -91,7 +91,18 @@ function layoutBranch(
     if (s) {
       const first = orient === "v" ? s.inner : dir === 1 ? s.inner : s.outer;
       const second = orient === "v" ? s.outer : dir === 1 ? s.outer : s.inner;
-      out.push({ key: key(s.tile), tile: s.tile, first, second, x, y, orient, seat: s.seat, branch, index: i });
+      out.push({
+        key: key(s.tile),
+        tile: s.tile,
+        first,
+        second,
+        x,
+        y,
+        orient,
+        seat: s.seat,
+        branch,
+        index: i,
+      });
     }
     cursor = dir === 1 ? cursor + w : cursor - w;
     justTurned = false;
@@ -109,9 +120,7 @@ export function layoutLine(line: DominoLine, width: number): LineLayout {
   if (!line.center) {
     return {
       tiles: [],
-      ghosts: [
-        { side: "left", x: -1, y: -0.5, orient: "h" },
-      ],
+      ghosts: [{ side: "left", x: -1, y: -0.5, orient: "h" }],
       minX: -half,
       maxX: half,
       minY: -1.5,

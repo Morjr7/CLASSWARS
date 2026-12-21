@@ -4,16 +4,7 @@
 import { createRng } from "../rng";
 import type { Rng } from "../rng";
 import type { BotLevel, GameBot, Seat } from "../types";
-import {
-  engine,
-  fits,
-  fullSet,
-  isDouble,
-  lineEnds,
-  lineTiles,
-  pips,
-  tileKey,
-} from "./engine";
+import { engine, fits, fullSet, isDouble, lineEnds, lineTiles, pips, tileKey } from "./engine";
 import type { DominoMove, DominoState, DominoView, Tile } from "./engine";
 
 function other(s: Seat): Seat {
@@ -55,7 +46,8 @@ export function heuristic(view: DominoView, m: DominoMove, voids: Set<number>): 
   // opções que sobram para mim
   score += 2.5 * rest.filter((t) => fits(t, l) || fits(t, r)).length;
   // controle: quantas pedras eu tenho com o número das pontas
-  score += 1.2 * rest.filter((t) => fits(t, l)).length + 1.2 * rest.filter((t) => fits(t, r)).length;
+  score +=
+    1.2 * rest.filter((t) => fits(t, l)).length + 1.2 * rest.filter((t) => fits(t, r)).length;
   // deixa o adversário sem jogada
   if (voids.has(l)) score += 4;
   if (voids.has(r)) score += 4;
@@ -80,7 +72,10 @@ function dedupe(moves: DominoMove[], view: DominoView): DominoMove[] {
 
 /** Monta um estado completo plausível (determinização) a partir da visão. */
 export function determinize(view: DominoView, rng: Rng, voids: Set<number>): DominoState {
-  const known = new Set<string>([...view.myHand.map(tileKey), ...lineTiles(view.line).map(tileKey)]);
+  const known = new Set<string>([
+    ...view.myHand.map(tileKey),
+    ...lineTiles(view.line).map(tileKey),
+  ]);
   const unknown = fullSet().filter((t) => !known.has(tileKey(t)));
   const shuffled = rng.shuffle(unknown);
   const ok = shuffled.filter((t) => !voids.has(t[0]) && !voids.has(t[1]));
@@ -152,7 +147,12 @@ function simulate(start: DominoState, seat: Seat, first: DominoMove, rng: Rng): 
   return lh.winner === seat ? v : -v;
 }
 
-export function chooseDominoMove(view: DominoView, seat: Seat, level: BotLevel, rngSeed: string): DominoMove {
+export function chooseDominoMove(
+  view: DominoView,
+  seat: Seat,
+  level: BotLevel,
+  rngSeed: string,
+): DominoMove {
   const legal = view.legal;
   if (!legal.length) throw new Error("no-legal-moves");
   if (legal.length === 1) return legal[0]!;
@@ -166,9 +166,7 @@ export function chooseDominoMove(view: DominoView, seat: Seat, level: BotLevel, 
     return moves.reduce((a, b) => (pips(b.tile) > pips(a.tile) ? b : a));
   }
 
-  const scored = moves
-    .map((m) => ({ m, h: heuristic(view, m, voids) }))
-    .sort((a, b) => b.h - a.h);
+  const scored = moves.map((m) => ({ m, h: heuristic(view, m, voids) })).sort((a, b) => b.h - a.h);
 
   if (level === "medio") {
     if (scored.length > 1 && rng.next() < 0.2) return scored[1]!.m;

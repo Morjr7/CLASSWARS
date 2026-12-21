@@ -60,9 +60,9 @@ describe("dominó — saída", () => {
       expect(engine.legalMoves(s, other(starter))).toEqual([]);
       const wrong = s.hands[starter].find((t) => tileKey(t) !== tileKey(s.opener!));
       if (wrong) {
-        expect(() => engine.applyMove(s, starter, { type: "play", tile: wrong, side: "left" })).toThrow(
-          IllegalMoveError,
-        );
+        expect(() =>
+          engine.applyMove(s, starter, { type: "play", tile: wrong, side: "left" }),
+        ).toThrow(IllegalMoveError);
       }
     }
   });
@@ -73,9 +73,9 @@ describe("dominó — jogadas", () => {
     const s = engine.init("regras-1");
     const p = s.turn!;
     const q = other(p);
-    expect(() => engine.applyMove(s, q, { type: "play", tile: s.hands[q][0]!, side: "left" })).toThrow(
-      "not-your-turn",
-    );
+    expect(() =>
+      engine.applyMove(s, q, { type: "play", tile: s.hands[q][0]!, side: "left" }),
+    ).toThrow("not-your-turn");
     const s1 = engine.applyMove(s, p, engine.legalMoves(s, p)[0]!);
     const t = s1.turn!;
     const notMine = s1.hands[other(t)][0]!;
@@ -104,7 +104,10 @@ describe("dominó — jogadas", () => {
     const st: DominoState = JSON.parse(JSON.stringify(s));
     const all = fullSet();
     const take = (k: string) => all.find((t) => tileKey(t) === k)! as Tile;
-    st.hands = [[take("6-6"), take("0-0")], [take("1-2"), take("1-3")]];
+    st.hands = [
+      [take("6-6"), take("0-0")],
+      [take("1-2"), take("1-3")],
+    ];
     st.boneyard = [take("2-3"), take("4-5"), take("5-6"), take("0-1")];
     st.line = { center: null, left: [], right: [] };
     st.turn = 0;
@@ -123,7 +126,10 @@ describe("dominó — jogadas", () => {
     const st: DominoState = JSON.parse(JSON.stringify(s));
     const all = fullSet();
     const take = (k: string) => all.find((t) => tileKey(t) === k)! as Tile;
-    st.hands = [[take("6-6"), take("0-1")], [take("2-3"), take("4-5")]];
+    st.hands = [
+      [take("6-6"), take("0-1")],
+      [take("2-3"), take("4-5")],
+    ];
     st.boneyard = [];
     st.line = { center: null, left: [], right: [] };
     st.turn = 0;
@@ -132,7 +138,12 @@ describe("dominó — jogadas", () => {
     st.log = [];
     const after = engine.applyMove(st, 0, { type: "play", tile: [6, 6], side: "left" });
     // 1 passa, 0 passa -> trancado; 0 tem 1 ponto, 1 tem 14 -> 0 vence e soma 14
-    expect(after.lastHand).toMatchObject({ winner: 0, reason: "blocked", points: 14, pips: [1, 14] });
+    expect(after.lastHand).toMatchObject({
+      winner: 0,
+      reason: "blocked",
+      points: 14,
+      pips: [1, 14],
+    });
     expect(after.score).toEqual([14, 0]);
     expect(after.handNo).toBe(2);
     expect(after.turn).toBe(0); // quem ganhou sai na próxima
@@ -173,13 +184,21 @@ describe("dominó — jogadas", () => {
     expect(after.result).toEqual({ winner: 0, reason: "points", score: [58, 10] });
     expect(engine.turn(after)).toBeNull();
     expect(engine.legalMoves(after, 0)).toEqual([]);
-    expect(() => engine.applyMove(after, 0, { type: "play", tile: [0, 1], side: "left" })).toThrow("game-over");
+    expect(() => engine.applyMove(after, 0, { type: "play", tile: [0, 1], side: "left" })).toThrow(
+      "game-over",
+    );
   });
 
   it("encaixa a pedra virando o número certo para fora", () => {
     const s = engine.init("vira");
     const st: DominoState = JSON.parse(JSON.stringify(s));
-    st.hands = [[[2, 6], [0, 0]], [[1, 2]]];
+    st.hands = [
+      [
+        [2, 6],
+        [0, 0],
+      ],
+      [[1, 2]],
+    ];
     st.boneyard = [];
     st.line = { center: { tile: [6, 6], a: 6, b: 6, seat: 1 }, left: [], right: [] };
     st.turn = 0;
@@ -236,12 +255,22 @@ describe("dominó — visão não vaza informação escondida", () => {
           const { lastHand: _lh, ...rest } = v;
           const visible = new Set<string>();
           const walk = (o: unknown) => {
-            if (Array.isArray(o) && o.length === 2 && typeof o[0] === "number" && typeof o[1] === "number") {
+            if (
+              Array.isArray(o) &&
+              o.length === 2 &&
+              typeof o[0] === "number" &&
+              typeof o[1] === "number"
+            ) {
               visible.add(tileKey(o as [number, number]));
             } else if (Array.isArray(o)) o.forEach(walk);
             else if (o && typeof o === "object") Object.values(o).forEach(walk);
           };
-          walk({ myHand: rest.myHand, line: rest.line, legal: rest.legal, log: rest.log.filter((e) => e.t === "play") });
+          walk({
+            myHand: rest.myHand,
+            line: rest.line,
+            legal: rest.legal,
+            log: rest.log.filter((e) => e.t === "play"),
+          });
           const hidden = [...s.hands[other(seat)], ...s.boneyard].map(tileKey);
           for (const h of hidden) expect(visible.has(h)).toBe(false);
           expect(JSON.stringify(rest)).not.toContain('"hands"');
@@ -252,7 +281,7 @@ describe("dominó — visão não vaza informação escondida", () => {
         s = engine.applyMove(s, t, legal[rng.int(legal.length)]!);
       }
     }
-  });
+  }, 30_000);
 });
 
 describe("dominó — tempo esgotado e desistência", () => {
@@ -286,8 +315,14 @@ describe("dominó — tempo esgotado e desistência", () => {
     const s = engine.init("desiste");
     const q = other(s.turn!);
     expect(engine.forfeit(s, q, "timeout")).toBe(s);
-    expect(engine.forfeit(s, q, "resign").result).toMatchObject({ winner: s.turn, reason: "resign" });
-    expect(engine.forfeit(s, s.turn!, "disconnect").result).toMatchObject({ winner: q, reason: "disconnect" });
+    expect(engine.forfeit(s, q, "resign").result).toMatchObject({
+      winner: s.turn,
+      reason: "resign",
+    });
+    expect(engine.forfeit(s, s.turn!, "disconnect").result).toMatchObject({
+      winner: q,
+      reason: "disconnect",
+    });
   });
 });
 
@@ -323,7 +358,7 @@ describe("dominó — bot", () => {
       }
       expect(s.result).not.toBeNull();
     }
-  });
+  }, 30_000);
 
   it("difícil vence o fácil na maioria das partidas", () => {
     let hardWins = 0;

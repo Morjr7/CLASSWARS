@@ -53,7 +53,9 @@ describe("batalha naval — posicionamento", () => {
     expect(validateFleet(touching)).toBe("touching");
     const diagonal = FIXED.map((p) => (p.id === "encouracado" ? { ...p, x: 5, y: 1 } : p));
     expect(validateFleet(diagonal)).toBe("touching");
-    const overlap = FIXED.map((p) => (p.id === "encouracado" ? { ...p, y: 0, x: 1, dir: "v" as const } : p));
+    const overlap = FIXED.map((p) =>
+      p.id === "encouracado" ? { ...p, y: 0, x: 1, dir: "v" as const } : p,
+    );
     expect(validateFleet(overlap)).toBe("overlap");
     const out = FIXED.map((p) => (p.id === "porta-avioes" ? { ...p, x: 6 } : p));
     expect(validateFleet(out)).toBe("out-of-bounds");
@@ -61,9 +63,13 @@ describe("batalha naval — posicionamento", () => {
     const dup = FIXED.map((p) => (p.id === "destroier" ? { ...p, id: "cruzador" as const } : p));
     expect(validateFleet(dup)).toBe("fleet-ids");
     const s = engine.init("x");
-    expect(() => engine.applyMove(s, 0, { type: "place", ships: touching })).toThrow(IllegalMoveError);
+    expect(() => engine.applyMove(s, 0, { type: "place", ships: touching })).toThrow(
+      IllegalMoveError,
+    );
     const s1 = engine.applyMove(s, 0, { type: "place", ships: FIXED });
-    expect(() => engine.applyMove(s1, 0, { type: "place", ships: FIXED })).toThrow("fleet-already-placed");
+    expect(() => engine.applyMove(s1, 0, { type: "place", ships: FIXED })).toThrow(
+      "fleet-already-placed",
+    );
     expect(() => engine.applyMove(s1, 0, { type: "fire", x: 0, y: 0 })).toThrow("not-battle-phase");
   });
 
@@ -110,7 +116,11 @@ describe("batalha naval — tiros", () => {
       } else {
         const legal = engine.legalMoves(s, 0);
         // seat 0 atira só em água para não ganhar antes
-        const water = legal.find((m) => m.type === "fire" && !s.fleets[1]!.flatMap(shipCells).some(([x, y]) => x === m.x && y === m.y));
+        const water = legal.find(
+          (m) =>
+            m.type === "fire" &&
+            !s.fleets[1]!.flatMap(shipCells).some(([x, y]) => x === m.x && y === m.y),
+        );
         s = engine.applyMove(s, 0, water!);
       }
     }
@@ -142,7 +152,11 @@ describe("batalha naval — parseMove", () => {
     expect(() => engine.parseMove(raw)).toThrow(IllegalMoveError);
   });
   it("descarta campos extras", () => {
-    expect(engine.parseMove({ type: "fire", x: 3, y: 4, evil: 1 })).toEqual({ type: "fire", x: 3, y: 4 });
+    expect(engine.parseMove({ type: "fire", x: 3, y: 4, evil: 1 })).toEqual({
+      type: "fire",
+      x: 3,
+      y: 4,
+    });
   });
 });
 
@@ -174,7 +188,8 @@ describe("batalha naval — visão não vaza a frota do adversário", () => {
             }
           }
           // acertos não dizem qual navio (só quando afunda)
-          for (const shot of v.myShots) if (shot.result !== "sunk") expect(shot.ship).toBeUndefined();
+          for (const shot of v.myShots)
+            if (shot.result !== "sunk") expect(shot.ship).toBeUndefined();
           // cada tiro revela só a própria casa
           expect(v.myShots).toHaveLength(s.shots[seat].length);
         }
@@ -199,7 +214,8 @@ describe("batalha naval — tempo", () => {
     let s = placed("relogio-tiro");
     const p = s.turn!;
     for (let k = 1; k <= 3; k++) {
-      while (s.turn !== p && !s.result) s = engine.applyMove(s, s.turn!, engine.legalMoves(s, s.turn!)[0]!);
+      while (s.turn !== p && !s.result)
+        s = engine.applyMove(s, s.turn!, engine.legalMoves(s, s.turn!)[0]!);
       const before = s.shots[p].length;
       s = engine.forfeit(s, p, "timeout");
       if (k < 3) {
@@ -212,8 +228,14 @@ describe("batalha naval — tempo", () => {
     }
   });
   it("desistência perde na hora, em qualquer fase", () => {
-    expect(engine.forfeit(engine.init("r"), 1, "resign").result).toMatchObject({ winner: 0, reason: "resign" });
-    expect(engine.forfeit(placed("r2"), 0, "disconnect").result).toMatchObject({ winner: 1, reason: "disconnect" });
+    expect(engine.forfeit(engine.init("r"), 1, "resign").result).toMatchObject({
+      winner: 0,
+      reason: "resign",
+    });
+    expect(engine.forfeit(placed("r2"), 0, "disconnect").result).toMatchObject({
+      winner: 1,
+      reason: "disconnect",
+    });
   });
 });
 
@@ -265,11 +287,19 @@ describe("batalha naval — bot", () => {
         while (!s.result) {
           const t = s.turn!;
           if (t === 0) {
-            s = engine.applyMove(s, 0, chooseNavalMove(engine.view(s, 0), 0, level, `${g}-${shots}`));
+            s = engine.applyMove(
+              s,
+              0,
+              chooseNavalMove(engine.view(s, 0), 0, level, `${g}-${shots}`),
+            );
             shots++;
           } else {
             const legal = engine.legalMoves(s, 1);
-            const safe = legal.find((m) => m.type === "fire" && !s.fleets[0]!.flatMap(shipCells).some(([x, y]) => x === m.x && y === m.y));
+            const safe = legal.find(
+              (m) =>
+                m.type === "fire" &&
+                !s.fleets[0]!.flatMap(shipCells).some(([x, y]) => x === m.x && y === m.y),
+            );
             s = engine.applyMove(s, 1, safe ?? legal[0]!);
           }
         }
@@ -316,7 +346,9 @@ describe("batalha naval — fuzz", () => {
         const t = engine.turn(s)!;
         expect(engine.legalMoves(s, other(t))).toEqual([]);
         if (rng.next() < 0.03) {
-          expect(() => engine.applyMove(s, other(t), { type: "fire", x: 0, y: 0 })).toThrow(IllegalMoveError);
+          expect(() => engine.applyMove(s, other(t), { type: "fire", x: 0, y: 0 })).toThrow(
+            IllegalMoveError,
+          );
         }
         const mode = g % 3;
         if (mode === 0) {

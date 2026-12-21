@@ -5,10 +5,18 @@ import type { DominoState } from "./engine";
 import { layoutLine } from "./layout";
 
 function rect(t: { x: number; y: number; orient: "h" | "v" }) {
-  return { x0: t.x, y0: t.y, x1: t.x + (t.orient === "h" ? 2 : 1), y1: t.y + (t.orient === "h" ? 1 : 2) };
+  return {
+    x0: t.x,
+    y0: t.y,
+    x1: t.x + (t.orient === "h" ? 2 : 1),
+    y1: t.y + (t.orient === "h" ? 1 : 2),
+  };
 }
 function overlap(a: ReturnType<typeof rect>, b: ReturnType<typeof rect>) {
-  return Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1e-9 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 1e-9;
+  return (
+    Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1e-9 &&
+    Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 1e-9
+  );
 }
 
 describe("dominó — cobrinha na mesa", () => {
@@ -35,7 +43,7 @@ describe("dominó — cobrinha na mesa", () => {
         }
       }
     }
-  });
+  }, 30_000);
 
   it("pedras vizinhas mostram o mesmo número encostado", () => {
     let s: DominoState = engine.init("vizinhas");

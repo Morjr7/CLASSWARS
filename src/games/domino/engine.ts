@@ -165,7 +165,10 @@ function other(s: Seat): Seat {
 function cloneState(s: DominoState): DominoState {
   return {
     ...s,
-    hands: [s.hands[0].map((t) => [t[0], t[1]] as Tile), s.hands[1].map((t) => [t[0], t[1]] as Tile)],
+    hands: [
+      s.hands[0].map((t) => [t[0], t[1]] as Tile),
+      s.hands[1].map((t) => [t[0], t[1]] as Tile),
+    ],
     boneyard: s.boneyard.map((t) => [t[0], t[1]] as Tile),
     line: {
       center: s.line.center ? { ...s.line.center, tile: [...s.line.center.tile] as Tile } : null,
@@ -180,7 +183,11 @@ function cloneState(s: DominoState): DominoState {
 
 // ---------- distribuição ----------
 
-function deal(seed: string, handNo: number, mirror: boolean): { hands: [Tile[], Tile[]]; boneyard: Tile[] } {
+function deal(
+  seed: string,
+  handNo: number,
+  mirror: boolean,
+): { hands: [Tile[], Tile[]]; boneyard: Tile[] } {
   const rng = createRng(`${seed}|domino|hand:${handNo}`);
   const deck = rng.shuffle(fullSet());
   const h0 = deck.slice(0, HAND_SIZE);
@@ -227,7 +234,10 @@ function endHand(s: DominoState, winner: Seat | null, reason: "domino" | "blocke
     reason,
     points,
     pips: p,
-    remaining: [s.hands[0].map((t) => [t[0], t[1]] as Tile), s.hands[1].map((t) => [t[0], t[1]] as Tile)],
+    remaining: [
+      s.hands[0].map((t) => [t[0], t[1]] as Tile),
+      s.hands[1].map((t) => [t[0], t[1]] as Tile),
+    ],
   };
   const leader: Seat | null = s.score[0] === s.score[1] ? null : s.score[0] > s.score[1] ? 0 : 1;
   if (winner !== null && s.score[winner] >= s.target) {
@@ -293,7 +303,9 @@ function legalFor(s: DominoState, seat: Seat): DominoMove[] {
   if (!ends) {
     if (s.opener) {
       const op = s.opener;
-      return hand.some((t) => sameTile(t, op)) ? [{ type: "play", tile: [op[0], op[1]], side: "left" }] : [];
+      return hand.some((t) => sameTile(t, op))
+        ? [{ type: "play", tile: [op[0], op[1]], side: "left" }]
+        : [];
     }
     return hand.map((t) => ({ type: "play", tile: [t[0], t[1]] as Tile, side: "left" as Side }));
   }
@@ -354,7 +366,8 @@ function applyMove(state: DominoState, seat: Seat, rawMove: DominoMove): DominoS
   if (idx < 0) throw new IllegalMoveError("tile-not-in-hand");
   const ends = lineEnds(s.line);
   if (!ends) {
-    if (s.opener && !sameTile(s.opener, move.tile)) throw new IllegalMoveError("must-open-with-highest");
+    if (s.opener && !sameTile(s.opener, move.tile))
+      throw new IllegalMoveError("must-open-with-highest");
   } else {
     const end = move.side === "left" ? ends[0] : ends[1];
     if (!fits(move.tile, end)) throw new IllegalMoveError("tile-does-not-fit");
@@ -389,7 +402,10 @@ export const engine: GameEngine<DominoState, DominoMove, DominoView> = {
   init(seed, options) {
     const opts = (options ?? {}) as { target?: unknown; mirror?: unknown };
     const target =
-      typeof opts.target === "number" && Number.isInteger(opts.target) && opts.target >= 5 && opts.target <= 500
+      typeof opts.target === "number" &&
+      Number.isInteger(opts.target) &&
+      opts.target >= 5 &&
+      opts.target <= 500
         ? opts.target
         : DEFAULT_TARGET;
     const s: DominoState = {
