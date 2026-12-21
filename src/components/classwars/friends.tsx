@@ -1,3 +1,4 @@
+import { classLabel } from "@/lib/classwars-rules";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
@@ -154,8 +155,7 @@ export function Friends() {
                       <div>
                         <strong>{other.public_name}</strong>
                         <p className="help">
-                          {other.grade?.charAt(0)}
-                          {other.class_letter} ·{" "}
+                          {classLabel(other.grade, other.class_letter)} ·{" "}
                           {other.last_seen_at
                             ? Date.now() - new Date(other.last_seen_at).getTime() < 300000
                               ? t("friends.online")

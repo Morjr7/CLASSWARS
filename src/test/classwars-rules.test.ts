@@ -14,3 +14,22 @@ describe('ClassWars business rules',()=>{
  it('limits class changes to 30 days except school year rollover',()=>{expect(canChangeClass('2026-12-01',new Date('2026-12-21'))).toBe(false);expect(canChangeClass('2026-12-01',new Date('2027-01-01'))).toBe(true)});
  it('retains school, grade, class, shift and year in class key',()=>{expect(classKey('school-id','8EF','B','manha',2026)).toBe('school-id:8EF:B:manha:2026')});
 });
+
+import { levelFromXp, levelProgress, xpForLevel } from "@/lib/classwars-rules";
+describe("níveis e XP", () => {
+  it("curva de níveis", () => {
+    expect([0, 99, 100, 299, 300, 600].map(levelFromXp)).toEqual([1, 1, 2, 2, 3, 4]);
+    for (let l = 1; l < 60; l++) expect(levelFromXp(xpForLevel(l))).toBe(l);
+    expect(levelProgress(420)).toEqual({ level: 3, current: 120, needed: 300 });
+  });
+});
+
+import { classLabel, formatPhone } from "@/lib/classwars-rules";
+describe("formatação", () => {
+  it("turma e telefone", () => {
+    expect(classLabel("9EF", "A")).toBe("9º A");
+    expect(classLabel("1EM", "B")).toBe("1º EM B");
+    expect(formatPhone("+5511999999999")).toBe("+55 (11) 99999-9999");
+    expect(formatPhone("+351912345678")).toBe("+351912345678");
+  });
+});

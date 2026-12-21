@@ -10,7 +10,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { usePlayer } from "@/hooks/use-player";
 import { useAuth } from "@/hooks/use-auth";
 import { schoolOptions, type School } from "@/lib/classwars-data";
-import { validName, publicName, ageAt } from "@/lib/classwars-rules";
+import { classLabel, validName, publicName, ageAt } from "@/lib/classwars-rules";
 import { PublicHeader } from "@/components/layout/layout";
 import { Avatar, SchoolCrest } from "@/components/brand/brand";
 import { Button, Field, ProgressBar, Sheet, copyCode } from "./ui";
@@ -343,7 +343,7 @@ export function Onboarding() {
                       name={selectedSchool?.name ?? ""}
                       size={70}
                       variant="class"
-                      classLabel={`${grade.charAt(0)}${letter}`}
+                      classLabel={classLabel(grade, letter)}
                     />
                     <p className="help">{selectedSchool?.name}</p>
                   </div>
@@ -375,8 +375,7 @@ export function Onboarding() {
                     <div>
                       <h3>{p.public_name}</h3>
                       <p className="help">
-                        {selectedSchool?.short_name} · {p.grade?.charAt(0)}
-                        {p.class_letter}
+                        {selectedSchool?.short_name} · {classLabel(p.grade, p.class_letter)}
                       </p>
                     </div>
                   </div>
@@ -402,8 +401,7 @@ export function Onboarding() {
                       <span>
                         {selectedSchool?.name}
                         <br />
-                        {p.grade?.charAt(0)}
-                        {p.class_letter} · {t(`onboarding.shifts.${p.shift}`)}
+                        {classLabel(p.grade, p.class_letter)} · {t(`onboarding.shifts.${p.shift}`)}
                       </span>
                     </div>
                     <p className="player-code">{p.user_code}</p>

@@ -59,3 +59,31 @@ export function canChangeClass(last: string, now = new Date()) {
     now.getTime() - new Date(last).getTime() >= 30 * 86400000
   );
 }
+
+// Níveis e XP: o nível L começa com 50·L·(L−1) XP acumulado
+// (NV1 = 0, NV2 = 100, NV3 = 300, NV4 = 600 …). Cada nível pede 100 XP a mais que o anterior.
+export function xpForLevel(level: number) {
+  const l = Math.max(1, Math.floor(level));
+  return 50 * l * (l - 1);
+}
+export function levelFromXp(xp: number) {
+  return Math.max(1, Math.floor((1 + Math.sqrt(1 + Math.max(0, xp) / 12.5)) / 2));
+}
+export function levelProgress(xp: number) {
+  const level = levelFromXp(xp);
+  const start = xpForLevel(level);
+  const next = xpForLevel(level + 1);
+  return { level, current: Math.max(0, xp) - start, needed: next - start };
+}
+
+/** "9EF" + "A" → "9º A"; "1EM" + "B" → "1º EM B" */
+export function classLabel(grade: string | null | undefined, letter: string | null | undefined) {
+  const m = /^(\d)(EF|EM)$/.exec(grade ?? "");
+  const base = m ? (m[2] === "EM" ? `${m[1]}º EM` : `${m[1]}º`) : (grade ?? "");
+  return [base, letter ?? ""].filter(Boolean).join(" ");
+}
+/** "+5511999999999" → "+55 (11) 99999-9999"; outros países ficam como estão */
+export function formatPhone(phone: string | null | undefined) {
+  const m = /^\+55(\d{2})(\d{4,5})(\d{4})$/.exec(phone ?? "");
+  return m ? `+55 (${m[1]}) ${m[2]}-${m[3]}` : (phone ?? "");
+}

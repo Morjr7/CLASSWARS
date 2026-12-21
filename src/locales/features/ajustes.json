@@ -1,0 +1,12 @@
+{
+  "pt-BR": {
+    "settings": {
+      "schoolUnlockedNow": "Você já pode trocar de escola, se precisar."
+    }
+  },
+  "en": {
+    "settings": {
+      "schoolUnlockedNow": "You can change your school now if you need to."
+    }
+  }
+}

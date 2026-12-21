@@ -1,3 +1,4 @@
+import { classLabel, levelProgress } from "@/lib/classwars-rules";
 import { useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -60,6 +61,7 @@ export function Home() {
   const friends = useSuspenseQuery(friendsOptions(p.id)).data;
   const quick = useSuspenseQuery(rankingOptions("student", "geral", "week", "class")).data;
   const schoolRank = useSuspenseQuery(rankingOptions("school", "geral", "day", "city")).data;
+  const progress = levelProgress(p.xp ?? 0);
   const own = schoolRank.find((r) => r.entity_id === p.school_id);
   return (
     <main className="app-main">
@@ -77,17 +79,17 @@ export function Home() {
             {t("home.hello", { name: p.public_name?.split(" ")[0] ?? "" })}
           </h1>
           <p className="muted">
-            {school?.short_name} · {p.grade?.charAt(0)}
-            {p.class_letter} · {t(`onboarding.shifts.${p.shift}`)}
+            {school?.short_name} · {classLabel(p.grade, p.class_letter)} ·{" "}
+            {t(`onboarding.shifts.${p.shift}`)}
           </p>
         </div>
       </div>
       <div style={{ maxWidth: 440, marginBottom: 30 }}>
         <div className="progress-labels">
-          <span>{t("common.level", { level: p.level })}</span>
-          <span>{t("common.xp", { xp: p.xp, max: 100 })}</span>
+          <span>{t("common.level", { level: progress.level })}</span>
+          <span>{t("common.xp", { xp: progress.current, max: progress.needed })}</span>
         </div>
-        <ProgressBar value={p.xp ?? 0} />
+        <ProgressBar value={progress.current} max={progress.needed} />
       </div>
       <div className="app-grid">
         <div className="stack">
