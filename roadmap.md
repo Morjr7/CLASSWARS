@@ -1,4 +1,5 @@
 # ClassWars — tarefas
+- [x] Página pública refeita conforme o Prompt 2: três blocos; conferida em 360, 375, 768, 1280 e 1440px, idiomas, navegação e imagens opcionais com arquivos ausentes e fotos simuladas. Altura 2225px em 1440×900 e 1980px em 375×812. Fotos reais aguardam envio.
 - [x] Corrigir somente os quatro alertas selecionados: leitura anônima dos registros completos bloqueada; projeções públicas e ranking acessíveis; perfil público conferido com dados de teste; 17 testes passaram e nova verificação não detectou os quatro alertas.
 - [x] Identidade visual, componentes reutilizáveis e página pública; conferida no navegador em desktop e 360px.
 - [ ] Verificar login Google e cadastro de oito etapas com uma conta autorizada; implementação presente, teste autenticado depende de acesso.
