@@ -8,6 +8,13 @@
       "when": 1797828675357,
       "tag": "0000_classwars_base",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797855634420,
+      "tag": "0001_protect_competition_records",
+      "breakpoints": true
     }
   ]
 }

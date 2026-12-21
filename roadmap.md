@@ -1,4 +1,5 @@
 # ClassWars — tarefas
+- [x] Corrigir somente os quatro alertas selecionados: leitura anônima dos registros completos bloqueada; projeções públicas e ranking acessíveis; perfil público conferido com dados de teste; 17 testes passaram e nova verificação não detectou os quatro alertas.
 - [x] Identidade visual, componentes reutilizáveis e página pública; conferida no navegador em desktop e 360px.
 - [ ] Verificar login Google e cadastro de oito etapas com uma conta autorizada; implementação presente, teste autenticado depende de acesso.
 - [ ] Verificar telas autenticadas de início, jogos, ranking, perfil, amigos, configurações, suporte e notificações; depende de sessão autorizada.

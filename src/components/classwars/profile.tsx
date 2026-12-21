@@ -80,9 +80,9 @@ function ProfileBody({ player, own = false }: { player: Profile | PublicProfile;
   const [busy, setBusy] = useState(false);
   const { user } = useAuth();
   const id = player.id ?? "";
-  const ratings = useSuspenseQuery(ratingsOptions(id)).data;
-  const medals = useSuspenseQuery(medalsOptions(id)).data;
-  const history = useSuspenseQuery(historyOptions(id)).data;
+  const ratings = useSuspenseQuery(ratingsOptions(id, own)).data;
+  const medals = useSuspenseQuery(medalsOptions(id, own)).data;
+  const history = useSuspenseQuery(historyOptions(id, own)).data;
   return (
     <>
       <PlayerCard player={player} own={own} />

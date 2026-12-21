@@ -33,13 +33,19 @@ export const schoolOptions = (id: string | null) =>
     },
     staleTime: 300_000,
   });
-export const ratingsOptions = (id: string) =>
+export const ratingsOptions = (id: string, own = true) =>
   queryOptions({
-    queryKey: ["ratings", id],
+    queryKey: ["ratings", id, own ? "private" : "public"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("ratings").select("*").eq("user_id", id);
+      if (own) {
+        const { data, error } = await supabase.from("ratings").select("*").eq("user_id", id);
+        if (error) throw error;
+        return data;
+      }
+      const { data, error } = await supabase.from("public_player_ratings")
+        .select("user_id,game_id,rating,games_played,wins,losses,draws,peak_rating").eq("user_id", id);
       if (error) throw error;
-      return data;
+      return data.map((rating) => ({ ...rating, placement_games_left: null }));
     },
   });
 export const friendsOptions = (id: string) =>
@@ -77,23 +83,26 @@ export const notificationOptions = (id: string) =>
       return data;
     },
   });
-export const medalsOptions = (id: string) =>
+export const medalsOptions = (id: string, own = true) =>
   queryOptions({
-    queryKey: ["medals", id],
+    queryKey: ["medals", id, own ? "private" : "public"],
     queryFn: async () => {
-      const [all, own] = await Promise.all([
+      const [all, awarded] = await Promise.all([
         supabase.from("medals").select("*"),
-        supabase.from("user_medals").select("*").eq("user_id", id),
+        own
+          ? supabase.from("user_medals").select("user_id,medal_id,awarded_at").eq("user_id", id)
+          : supabase.from("public_player_medals").select("user_id,medal_id,awarded_at").eq("user_id", id),
       ]);
       if (all.error) throw all.error;
-      if (own.error) throw own.error;
-      return { all: all.data, own: own.data };
+      if (awarded.error) throw awarded.error;
+      return { all: all.data, own: awarded.data };
     },
   });
-export const historyOptions = (id: string) =>
+export const historyOptions = (id: string, own = true) =>
   queryOptions({
-    queryKey: ["history", id],
+    queryKey: ["history", id, own ? "private" : "public"],
     queryFn: async () => {
+      if (!own) return [] as Database["public"]["Tables"]["matches"]["Row"][];
       const { data, error } = await supabase
         .from("matches")
         .select("*")

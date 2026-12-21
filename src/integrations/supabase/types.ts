@@ -1164,6 +1164,156 @@ export type Database = {
       }
     }
     Views: {
+      public_player_medals: {
+        Row: {
+          awarded_at: string | null
+          medal_id: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          awarded_at?: string | null
+          medal_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          awarded_at?: string | null
+          medal_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_medals_medal_id_fkey"
+            columns: ["medal_id"]
+            isOneToOne: false
+            referencedRelation: "medals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_medals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_medals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      public_player_ratings: {
+        Row: {
+          draws: number | null
+          game_id: string | null
+          games_played: number | null
+          losses: number | null
+          peak_rating: number | null
+          rating: number | null
+          user_id: string | null
+          wins: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          draws?: number | null
+          game_id?: string | null
+          games_played?: number | null
+          losses?: number | null
+          peak_rating?: number | null
+          rating?: number | null
+          user_id?: string | null
+          wins?: number | null
+        }
+        Update: {
+          draws?: number | null
+          game_id?: string | null
+          games_played?: number | null
+          losses?: number | null
+          peak_rating?: number | null
+          rating?: number | null
+          user_id?: string | null
+          wins?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ratings_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ratings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ratings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      public_player_titles: {
+        Row: {
+          game_id: string | null
+          id: string | null
+          position: number | null
+          scope: string | null
+          season_key: string | null
+          season_type: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          game_id?: string | null
+          id?: string | null
+          position?: number | null
+          scope?: string | null
+          season_key?: string | null
+          season_type?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          game_id?: string | null
+          id?: string | null
+          position?: number | null
+          scope?: string | null
+          season_key?: string | null
+          season_type?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "titles_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "titles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "titles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       public_profiles: {
         Row: {
           avatar_id: string | null

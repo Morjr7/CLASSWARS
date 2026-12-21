@@ -32,4 +32,5 @@ use the editor.
 ## ClassWars architecture
 - Use the platform-fixed TanStack Start router and Tailwind v4 tokens rather than React Router or a Tailwind config file, because this project's supported runtime requires them.
 - Use Lovable Cloud with owner-only private profiles, separately protected user_roles and public-only profile projections; enforce business mutations in authenticated database functions so browser callers cannot bypass safety rules.
+- Keep full competition records owner-only (matches participant-only); expose public achievements and statistics through allowlisted views inheriting public profile visibility, because internal context and history must not leak through public profiles.
 - Store all interface copy in src/locales and use reusable ClassWars brand/layout components with Phosphor icons, because the product requires a consistent translated identity.
