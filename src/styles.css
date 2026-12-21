@@ -1825,8 +1825,11 @@ textarea:focus-visible {
   }
   .ranking-public {
     padding: 40px 0;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 26px;
+  }
+  .ranking-public > * {
+    min-width: 0;
   }
   .ranking-public h2 {
     font-size: 34px;
@@ -2022,6 +2025,11 @@ textarea:focus-visible {
   .rank-row .flex {
     gap: 9px;
     font-size: 12px;
+    min-width: 0;
+  }
+  .rank-row .flex > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .own-rank {
     bottom: 90px;
