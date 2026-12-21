@@ -25,6 +25,15 @@ export interface OnlineMatchState {
   ratingDelta: number | null;
   opponentConnected: boolean;
   error: string | null;
+  seedHash?: string | null;
+  seedRevealed?: string | null;
+  mode?: "ranked" | "friend" | "bot" | null;
+  turnSeat?: Seat | null;
+  pendingSeats?: Seat[];
+  aborted?: boolean;
+  rematchOffers?: Seat[];
+  rematchMatchId?: string | null;
+  serverOffsetMs?: number;
 }
 
 const UNAVAILABLE = "unavailable";
@@ -88,4 +97,10 @@ export async function createChallenge(gameId: GameId): Promise<{ code: string; u
 export async function acceptChallenge(code: string): Promise<{ matchId: string }> {
   void code;
   throw new Error(UNAVAILABLE);
+}
+
+export function watchChallenge(code: string, onMatched: (matchId: string) => void): () => void {
+  void code;
+  void onMatched;
+  return () => {};
 }

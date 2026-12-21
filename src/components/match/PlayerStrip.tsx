@@ -129,9 +129,7 @@ export function PlayerStrip({
       <div className="ms-who">
         <span className="ms-name">
           {name}
-          {me && (
-            <span className="label" style={{ marginLeft: 8 }}>
-              {t("match.screen.you")}
+
             </span>
           )}
         </span>
@@ -147,6 +145,7 @@ export function PlayerStrip({
             </span>
           ) : (
             <>
+              {me && <span className="lime">{t("match.screen.you")}</span>}
               {player?.schoolName && <span>{player.schoolName}</span>}
               <span className="mono">
                 {player?.rating != null ? player.rating : t("match.screen.noRating")}

@@ -14,7 +14,6 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
-import { Route as SandboxPartidaRouteImport } from './routes/sandbox-partida'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as VerificarRouteImport } from './routes/verificar'
@@ -57,11 +56,6 @@ const FaqRoute = FaqRouteImport.update({
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
   id: '/privacidade',
   path: '/privacidade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SandboxPartidaRoute = SandboxPartidaRouteImport.update({
-  id: '/sandbox-partida',
-  path: '/sandbox-partida',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SobreRoute = SobreRouteImport.update({
@@ -170,7 +164,6 @@ export interface FileRoutesByFullPath {
   '/entrar': typeof EntrarRoute
   '/faq': typeof FaqRoute
   '/privacidade': typeof PrivacidadeRoute
-  '/sandbox-partida': typeof SandboxPartidaRoute
   '/sobre': typeof SobreRoute
   '/termos': typeof TermosRoute
   '/verificar': typeof VerificarRoute
@@ -196,7 +189,6 @@ export interface FileRoutesByTo {
   '/entrar': typeof EntrarRoute
   '/faq': typeof FaqRoute
   '/privacidade': typeof PrivacidadeRoute
-  '/sandbox-partida': typeof SandboxPartidaRoute
   '/sobre': typeof SobreRoute
   '/termos': typeof TermosRoute
   '/verificar': typeof VerificarRoute
@@ -224,7 +216,6 @@ export interface FileRoutesById {
   '/entrar': typeof EntrarRoute
   '/faq': typeof FaqRoute
   '/privacidade': typeof PrivacidadeRoute
-  '/sandbox-partida': typeof SandboxPartidaRoute
   '/sobre': typeof SobreRoute
   '/termos': typeof TermosRoute
   '/verificar': typeof VerificarRoute
@@ -252,7 +243,6 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/faq'
     | '/privacidade'
-    | '/sandbox-partida'
     | '/sobre'
     | '/termos'
     | '/verificar'
@@ -278,7 +268,6 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/faq'
     | '/privacidade'
-    | '/sandbox-partida'
     | '/sobre'
     | '/termos'
     | '/verificar'
@@ -305,7 +294,6 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/faq'
     | '/privacidade'
-    | '/sandbox-partida'
     | '/sobre'
     | '/termos'
     | '/verificar'
@@ -333,7 +321,6 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute
   FaqRoute: typeof FaqRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
-  SandboxPartidaRoute: typeof SandboxPartidaRoute
   SobreRoute: typeof SobreRoute
   TermosRoute: typeof TermosRoute
   VerificarRoute: typeof VerificarRoute
@@ -376,13 +363,6 @@ declare module '@tanstack/react-router' {
       path: '/privacidade'
       fullPath: '/privacidade'
       preLoaderRoute: typeof PrivacidadeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sandbox-partida': {
-      id: '/sandbox-partida'
-      path: '/sandbox-partida'
-      fullPath: '/sandbox-partida'
-      preLoaderRoute: typeof SandboxPartidaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sobre': {
@@ -565,7 +545,6 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   FaqRoute: FaqRoute,
   PrivacidadeRoute: PrivacidadeRoute,
-  SandboxPartidaRoute: SandboxPartidaRoute,
   SobreRoute: SobreRoute,
   TermosRoute: TermosRoute,
   VerificarRoute: VerificarRoute,

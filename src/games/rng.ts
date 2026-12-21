@@ -1,5 +1,5 @@
 // Gerador determinístico a partir de uma semente (string). Mesmo resultado no navegador e no servidor.
-// A semente REAL da partida é criada no servidor com crypto (ver src/server/matches) e só é revelada no fim.
+// A semente REAL da partida é criada no servidor com crypto (ver src/backend/matches) e só é revelada no fim.
 function xmur3(str: string) {
   let h = 1779033703 ^ str.length;
   for (let i = 0; i < str.length; i++) {

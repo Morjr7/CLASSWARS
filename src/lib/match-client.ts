@@ -20,7 +20,7 @@ import {
   resignMatch,
   startBotMatch as startBotMatchFn,
   submitMatchMove,
-} from "@/server/matches/matches.functions";
+} from "@/backend/matches/matches.functions";
 
 export interface MatchPlayer {
   id: string;
