@@ -257,7 +257,6 @@ export type Database = {
       }
       matches: {
         Row: {
-          bot_level: string | null
           created_at: string | null
           ended_at: string | null
           game_id: string | null
@@ -275,21 +274,12 @@ export type Database = {
           player2_id: string | null
           points_p1: number | null
           points_p2: number | null
-          rated: boolean
-          rematch_of: string | null
           result: string | null
-          result_reason: string | null
-          seed_hash: string | null
-          seed_revealed: string | null
           started_at: string | null
-          status: string
-          turn_deadline: string | null
-          version: number
           winner_id: string | null
         }
         ComputedFields: never
         Insert: {
-          bot_level?: string | null
           created_at?: string | null
           ended_at?: string | null
           game_id?: string | null
@@ -307,20 +297,11 @@ export type Database = {
           player2_id?: string | null
           points_p1?: number | null
           points_p2?: number | null
-          rated?: boolean
-          rematch_of?: string | null
           result?: string | null
-          result_reason?: string | null
-          seed_hash?: string | null
-          seed_revealed?: string | null
           started_at?: string | null
-          status?: string
-          turn_deadline?: string | null
-          version?: number
           winner_id?: string | null
         }
         Update: {
-          bot_level?: string | null
           created_at?: string | null
           ended_at?: string | null
           game_id?: string | null
@@ -338,26 +319,11 @@ export type Database = {
           player2_id?: string | null
           points_p1?: number | null
           points_p2?: number | null
-          rated?: boolean
-          rematch_of?: string | null
           result?: string | null
-          result_reason?: string | null
-          seed_hash?: string | null
-          seed_revealed?: string | null
           started_at?: string | null
-          status?: string
-          turn_deadline?: string | null
-          version?: number
           winner_id?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "matches_rematch_of_fkey"
-            columns: ["rematch_of"]
-            isOneToOne: false
-            referencedRelation: "matches"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "matches_game_id_fkey"
             columns: ["game_id"]
@@ -419,322 +385,6 @@ export type Database = {
             columns: ["winner_id"]
             isOneToOne: false
             referencedRelation: "public_profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      match_challenges: {
-        Row: {
-          accepted_by: string | null
-          code: string
-          created_at: string
-          creator_id: string
-          expires_at: string
-          game_id: string
-          match_id: string | null
-          status: string
-        }
-        ComputedFields: never
-        Insert: {
-          accepted_by?: string | null
-          code: string
-          created_at?: string
-          creator_id: string
-          expires_at?: string
-          game_id: string
-          match_id?: string | null
-          status?: string
-        }
-        Update: {
-          accepted_by?: string | null
-          code?: string
-          created_at?: string
-          creator_id?: string
-          expires_at?: string
-          game_id?: string
-          match_id?: string | null
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "match_challenges_accepted_by_fkey"
-            columns: ["accepted_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "match_challenges_creator_id_fkey"
-            columns: ["creator_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "match_challenges_game_id_fkey"
-            columns: ["game_id"]
-            isOneToOne: false
-            referencedRelation: "games"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "match_challenges_match_id_fkey"
-            columns: ["match_id"]
-            isOneToOne: false
-            referencedRelation: "matches"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      match_moves: {
-        Row: {
-          created_at: string
-          id: number
-          kind: string
-          match_id: string
-          move: Json | null
-          seat: number | null
-          version: number
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: number
-          kind?: string
-          match_id: string
-          move?: Json | null
-          seat?: number | null
-          version: number
-        }
-        Update: {
-          created_at?: string
-          id?: number
-          kind?: string
-          match_id?: string
-          move?: Json | null
-          seat?: number | null
-          version?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "match_moves_match_id_fkey"
-            columns: ["match_id"]
-            isOneToOne: false
-            referencedRelation: "matches"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      match_states: {
-        Row: {
-          clock_kind: string
-          clocks_ms: number[] | null
-          created_at: string
-          disconnects: number[]
-          finalized: boolean
-          game_id: string
-          last_seen_at: string[]
-          match_id: string
-          pending_seats: number[]
-          phase_started_at: string
-          rematch_match_id: string | null
-          rematch_offers: number[]
-          seed: string
-          seed_hash: string
-          state: Json
-          turn_deadline: string | null
-          turn_seat: number | null
-          turn_started_at: string
-          updated_at: string
-          version: number
-        }
-        ComputedFields: never
-        Insert: {
-          clock_kind: string
-          clocks_ms?: number[] | null
-          created_at?: string
-          disconnects?: number[]
-          finalized?: boolean
-          game_id: string
-          last_seen_at?: string[]
-          match_id: string
-          pending_seats?: number[]
-          phase_started_at?: string
-          rematch_match_id?: string | null
-          rematch_offers?: number[]
-          seed: string
-          seed_hash: string
-          state: Json
-          turn_deadline?: string | null
-          turn_seat?: number | null
-          turn_started_at?: string
-          updated_at?: string
-          version?: number
-        }
-        Update: {
-          clock_kind?: string
-          clocks_ms?: number[] | null
-          created_at?: string
-          disconnects?: number[]
-          finalized?: boolean
-          game_id?: string
-          last_seen_at?: string[]
-          match_id?: string
-          pending_seats?: number[]
-          phase_started_at?: string
-          rematch_match_id?: string | null
-          rematch_offers?: number[]
-          seed?: string
-          seed_hash?: string
-          state?: Json
-          turn_deadline?: string | null
-          turn_seat?: number | null
-          turn_started_at?: string
-          updated_at?: string
-          version?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "match_states_game_id_fkey"
-            columns: ["game_id"]
-            isOneToOne: false
-            referencedRelation: "games"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "match_states_match_id_fkey"
-            columns: ["match_id"]
-            isOneToOne: true
-            referencedRelation: "matches"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      match_views: {
-        Row: {
-          clocks_ms: number[] | null
-          game_id: string
-          match_id: string
-          mode: string
-          pending_seats: number[]
-          rating_delta: number | null
-          rematch_match_id: string | null
-          rematch_offers: number[]
-          result: Json | null
-          seat: number
-          status: string
-          turn_deadline: string | null
-          turn_seat: number | null
-          updated_at: string
-          user_id: string | null
-          version: number
-          view: Json
-        }
-        ComputedFields: never
-        Insert: {
-          clocks_ms?: number[] | null
-          game_id: string
-          match_id: string
-          mode: string
-          pending_seats?: number[]
-          rating_delta?: number | null
-          rematch_match_id?: string | null
-          rematch_offers?: number[]
-          result?: Json | null
-          seat: number
-          status?: string
-          turn_deadline?: string | null
-          turn_seat?: number | null
-          updated_at?: string
-          user_id?: string | null
-          version?: number
-          view: Json
-        }
-        Update: {
-          clocks_ms?: number[] | null
-          game_id?: string
-          match_id?: string
-          mode?: string
-          pending_seats?: number[]
-          rating_delta?: number | null
-          rematch_match_id?: string | null
-          rematch_offers?: number[]
-          result?: Json | null
-          seat?: number
-          status?: string
-          turn_deadline?: string | null
-          turn_seat?: number | null
-          updated_at?: string
-          user_id?: string | null
-          version?: number
-          view?: Json
-        }
-        Relationships: [
-          {
-            foreignKeyName: "match_views_game_id_fkey"
-            columns: ["game_id"]
-            isOneToOne: false
-            referencedRelation: "games"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "match_views_match_id_fkey"
-            columns: ["match_id"]
-            isOneToOne: false
-            referencedRelation: "matches"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "match_views_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      matchmaking_queue: {
-        Row: {
-          game_id: string
-          joined_at: string
-          last_poll_at: string
-          match_id: string | null
-          matched_at: string | null
-          rating: number
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          game_id: string
-          joined_at?: string
-          last_poll_at?: string
-          match_id?: string | null
-          matched_at?: string | null
-          rating: number
-          user_id: string
-        }
-        Update: {
-          game_id?: string
-          joined_at?: string
-          last_poll_at?: string
-          match_id?: string | null
-          matched_at?: string | null
-          rating?: number
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "matchmaking_queue_game_id_fkey"
-            columns: ["game_id"]
-            isOneToOne: false
-            referencedRelation: "games"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "matchmaking_queue_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1224,13 +874,6 @@ export type Database = {
           network: string | null
           short_name: string | null
           state_code: string | null
-          active?: boolean
-          dependency?: string | null
-          inep_year?: number | null
-          neighborhood?: string | null
-          search_name?: string | null
-          source?: string
-          updated_at?: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1731,51 +1374,6 @@ export type Database = {
       }
     }
     Functions: {
-      admin_find_user: { Args: { _code: string; _include_private?: boolean }; Returns: Json }
-      admin_list_audit: { Args: { _before?: number; _limit?: number }; Returns: Json }
-      admin_list_report_groups: { Args: { _limit?: number; _status?: string }; Returns: Json }
-      admin_list_school_changes: { Args: { _limit?: number; _status?: string }; Returns: Json }
-      admin_list_school_suggestions: { Args: { _limit?: number; _status?: string }; Returns: Json }
-      admin_list_tickets: { Args: { _limit?: number; _status?: string }; Returns: Json }
-      admin_moderate: {
-        Args: { _action: string; _reason: string; _report_ids?: string[]; _user: string }
-        Returns: Json
-      }
-      admin_overview: { Args: never; Returns: Json }
-      admin_reply_ticket: { Args: { _body: string; _status?: string; _ticket: string }; Returns: Json }
-      admin_review_school_change: {
-        Args: { _action: string; _note?: string; _request: string }
-        Returns: Json
-      }
-      admin_review_school_suggestion: {
-        Args: { _action: string; _fields?: Json; _suggestion: string }
-        Returns: Json
-      }
-      admin_ticket_thread: { Args: { _ticket: string }; Returns: Json }
-      admin_update_ticket: { Args: { _notes?: string; _status: string; _ticket: string }; Returns: Json }
-      admin_user_reports: { Args: { _user: string }; Returns: Json }
-      my_staff_role: { Args: never; Returns: string | null }
-      normalize_search: { Args: { t: string }; Returns: string }
-      refresh_my_status: { Args: never; Returns: Json }
-      reply_support_ticket: { Args: { _body: string; _ticket: string }; Returns: undefined }
-      search_cities: {
-        Args: { query: string; state?: string }
-        Returns: {
-          country_code: string | null
-          created_at: string | null
-          ibge_code: string | null
-          id: string
-          name: string
-          search_name: string | null
-          state_code: string | null
-        }[]
-        SetofOptions: {
-          from: "*"
-          to: "cities"
-          isOneToOne: false
-          isSetofReturn: true
-        }
-      }
       block_player: { Args: { target: string }; Returns: undefined }
       delete_my_account: { Args: { confirmation: string }; Returns: undefined }
       friend_action: {
@@ -1806,82 +1404,6 @@ export type Database = {
         Returns: boolean
       }
       make_public_name: { Args: { hide?: boolean; n: string }; Returns: string }
-      match_create: {
-        Args: {
-          p_bot_level: string | null
-          p_clock_kind: string
-          p_clocks: Json | null
-          p_deadline: string | null
-          p_game_id: string
-          p_match_id: string
-          p_mode: string
-          p_pending: Json
-          p_player1: string
-          p_player2: string | null
-          p_rated: boolean
-          p_rematch_of: string | null
-          p_seed: string
-          p_seed_hash: string
-          p_state: Json
-          p_turn_seat: number | null
-          p_view0: Json
-          p_view1: Json
-        }
-        Returns: string
-      }
-      match_commit: {
-        Args: {
-          p_clocks: Json | null
-          p_deadline: string | null
-          p_expected_version: number
-          p_match_id: string
-          p_move: Json | null
-          p_move_kind: string
-          p_move_seat: number | null
-          p_pending: Json
-          p_phase_started_at: string
-          p_result: Json | null
-          p_state: Json
-          p_status: string
-          p_turn_seat: number | null
-          p_turn_started_at: string
-          p_view0: Json
-          p_view1: Json
-        }
-        Returns: number
-      }
-      match_finalize: {
-        Args: {
-          p_count_stats: boolean
-          p_match_id: string
-          p_points0: number | null
-          p_points1: number | null
-          p_r0_after: number | null
-          p_r0_before: number | null
-          p_r1_after: number | null
-          p_r1_before: number | null
-          p_rated: boolean
-          p_reason: string
-          p_result: string | null
-          p_status: string
-          p_winner_seat: number | null
-          p_xp0: number
-          p_xp1: number
-        }
-        Returns: boolean
-      }
-      match_heartbeat: {
-        Args: { p_match: string; p_seat: number }
-        Returns: undefined
-      }
-      match_offer_rematch: {
-        Args: { p_match: string; p_seat: number }
-        Returns: Json
-      }
-      matchmaking_claim: {
-        Args: { p_a: string; p_b: string; p_game: string; p_match: string }
-        Returns: boolean
-      }
       read_notification: { Args: { notification: string }; Returns: undefined }
       report_player: {
         Args: { details: string; reason: string; target: string }
@@ -1947,13 +1469,6 @@ export type Database = {
           network: string | null
           short_name: string | null
           state_code: string | null
-          active?: boolean
-          dependency?: string | null
-          inep_year?: number | null
-          neighborhood?: string | null
-          search_name?: string | null
-          source?: string
-          updated_at?: string | null
         }[]
         SetofOptions: {
           from: "*"
