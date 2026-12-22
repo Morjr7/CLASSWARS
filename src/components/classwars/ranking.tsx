@@ -40,12 +40,12 @@ export function Ranking() {
   );
   const moves = usePositionMoves(`${category}-${game}-${season}-${scope}`, rows);
   return (
-    <main className="app-main">
-      <div className="page-title" style={{ position: "relative" }}>
+    <main className="app-main ranking-page">
+      <div className="page-title ranking-intro" style={{ position: "relative" }}>
         <h1>{t("ranking.title")}</h1>
         <p>{t("ranking.subtitle")}</p>
       </div>
-      <div className="ranking-filters">
+      <div className="ranking-filters ranking-filter-panel">
         <Tabs
           highlight
           value={category}
@@ -101,7 +101,7 @@ export function Ranking() {
           {t("common.example")}
         </div>
       )}
-      <div className="pg-swap" key={`${category}-${game}-${season}-${scope}-${demo ? 1 : 0}`}>
+      <div className="pg-swap ranking-results" key={`${category}-${game}-${season}-${scope}-${demo ? 1 : 0}`}>
         {rows.length ? (
           <>
             <div className="podium podium-anim pg-podium" data-count={Math.min(3, rows.length)}>

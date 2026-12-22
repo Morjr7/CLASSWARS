@@ -1,5 +1,5 @@
 import "./match.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
@@ -141,10 +141,31 @@ export function GameModes({
                   <button
                     key={l}
                     type="button"
+                    id={`gm-level-${l}`}
                     role="radio"
                     aria-checked={level === l}
+                    tabIndex={level === l ? 0 : -1}
                     className="gm-level cw-press"
                     onClick={() => setLevel(l)}
+                    onKeyDown={(event) => {
+                      const current = LEVELS.indexOf(level);
+                      let next = current;
+                      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                        next = (current + 1) % LEVELS.length;
+                      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                        next = (current - 1 + LEVELS.length) % LEVELS.length;
+                      } else if (event.key === "Home") {
+                        next = 0;
+                      } else if (event.key === "End") {
+                        next = LEVELS.length - 1;
+                      } else {
+                        return;
+                      }
+                      event.preventDefault();
+                      const nextLevel = LEVELS[next];
+                      setLevel(nextLevel);
+                      document.getElementById(`gm-level-${nextLevel}`)?.focus();
+                    }}
                   >
                     <span className="gm-bars" aria-hidden="true">
                       {[0, 1, 2].map((b) => (
@@ -207,8 +228,7 @@ function RankedQueue({
   const { join, leave, status, matchId } = mm;
   useEffect(() => {
     if (open && status === "idle") void join();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, status, join]);
   useEffect(() => {
     if (status !== "matched" || !matchId) return;
     const id = setTimeout(
@@ -237,11 +257,16 @@ function RankedQueue({
             <p className="muted">
               {mm.error === "unavailable"
                 ? t("match.queue.unavailable")
-                : t(`online.errors.${mm.error ?? ""}`, { defaultValue: t("match.queue.error") })}
+                : mm.error === "queue_lost"
+                  ? t("match.queue.queueLost")
+                  : t(`online.errors.${mm.error ?? ""}`, { defaultValue: t("match.queue.error") })}
             </p>
             <div className="ch-actions">
               <button type="button" className="btn cw-press" onClick={close}>
                 {t("common.close")}
+              </button>
+              <button type="button" className="btn cw-press" onClick={() => void mm.join()}>
+                {t("match.queue.retry")}
               </button>
               <button type="button" className="btn primary cw-press" onClick={onPlayBot}>
                 <Robot size={16} weight="bold" />
@@ -250,7 +275,7 @@ function RankedQueue({
             </div>
           </>
         ) : mm.status === "matched" ? (
-          <p className="qu-found display">{t("match.queue.found")}</p>
+          <p className="qu-found display" role="status" aria-live="assertive">{t("match.queue.found")}</p>
         ) : (
           <>
             <div className="qu-radar" aria-hidden="true">
@@ -301,37 +326,77 @@ function ChallengeSheet({
   >({ s: "idle" });
   const navigate = useNavigate();
   const [code, setCode] = useState<string | null>(null);
+  const createAttempt = useRef(0);
+  useEffect(() => {
+    // Invalida qualquer criação que ainda esteja aguardando a rede ao fechar/reabrir.
+    createAttempt.current += 1;
+    setCode(null);
+    setState({ s: "idle" });
+    return () => {
+      createAttempt.current += 1;
+    };
+  }, [open]);
   useEffect(() => {
     if (!code || !open) return;
-    return watchChallenge(code, (matchId) => {
-      void navigate({ to: "/partida/$id", params: { id: matchId } });
-    });
+    return watchChallenge(
+      code,
+      (matchId) => void navigate({ to: "/partida/$id", params: { id: matchId } }),
+      () => {
+        setCode(null);
+        setState({ s: "error", msg: "expired" });
+      },
+    );
   }, [code, open, navigate]);
   const create = async () => {
+    const attempt = ++createAttempt.current;
     setState({ s: "busy" });
     try {
-      const { url, code: c } = await createChallenge(gameId);
-      setCode(c);
+      const { url, code: challengeCode } = await createChallenge(gameId);
+      if (attempt !== createAttempt.current) return;
+      setCode(challengeCode);
       setState({ s: "ok", url });
     } catch (e) {
+      if (attempt !== createAttempt.current) return;
       setState({ s: "error", msg: e instanceof Error ? e.message : "error" });
     }
   };
   const gameName = t(`games.${gameId}`);
+  const copyLink = async (url: string) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const field = document.createElement("textarea");
+        field.value = url;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (!copied) throw new Error("clipboard_unavailable");
+      }
+      toast.success(t("match.challenge.copied"));
+    } catch {
+      toast.error(t("common.error"));
+    }
+  };
   const share = async (url: string) => {
-    const text = t("match.challenge.shareText", { game: gameName });
+    const shareText = t("match.challenge.shareText", { game: gameName });
     if (navigator.share) {
       try {
-        await navigator.share({ title: "ClassWars", text, url });
+        await navigator.share({ title: "ClassWars", text: shareText, url });
         return;
-      } catch {
-        // cancelado: cai para copiar
+      } catch (error) {
+        // Fechar o seletor nativo é uma escolha do usuário, não uma falha de compartilhamento.
+        if (error instanceof Error && error.name === "AbortError") return;
       }
     }
     window.open(
-      `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
+      `https://wa.me/?text=${encodeURIComponent(`${shareText} ${url}`)}`,
       "_blank",
-      "noopener",
+      "noopener,noreferrer",
     );
   };
   return (
@@ -355,12 +420,7 @@ function ChallengeSheet({
               <button
                 type="button"
                 className="btn cw-press"
-                onClick={() => {
-                  navigator.clipboard
-                    ?.writeText(state.url)
-                    .then(() => toast.success(t("match.challenge.copied")))
-                    .catch(() => toast.error(t("common.error")));
-                }}
+                onClick={() => void copyLink(state.url)}
               >
                 <Copy size={16} weight="bold" />
                 {t("match.challenge.copyLink")}
@@ -374,7 +434,7 @@ function ChallengeSheet({
                 {t("match.challenge.share")}
               </button>
             </div>
-            <p className="help">{t("match.challenge.waiting")}</p>
+            <p className="help" role="status" aria-live="polite">{t("match.challenge.waiting")}</p>
           </>
         ) : (
           <>
@@ -382,7 +442,9 @@ function ChallengeSheet({
               <p className="muted" role="alert">
                 {state.msg === "unavailable"
                   ? t("match.challenge.unavailable")
-                  : t(`online.errors.${state.msg}`, { defaultValue: t("match.challenge.error") })}
+                  : state.msg === "expired"
+                    ? t("match.challenge.expired")
+                    : t(`online.errors.${state.msg}`, { defaultValue: t("match.challenge.error") })}
               </p>
             )}
             <button

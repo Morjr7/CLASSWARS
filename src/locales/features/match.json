@@ -41,12 +41,14 @@
         "widening": "Ampliando a busca: ±{{range}} de rating",
         "elapsed": "Tempo na fila",
         "cancel": "Cancelar busca",
+        "retry": "Tentar novamente",
         "start": "Entrar na fila",
         "found": "Adversário encontrado",
         "unavailable": "As partidas online estão quase prontas. Enquanto isso, treine contra o computador.",
         "playBot": "Jogar contra o computador",
         "tip": "Dica: você pode sair desta tela. A gente avisa quando achar alguém.",
-        "error": "Não deu para entrar na fila. Tente de novo."
+        "error": "Não deu para entrar na fila. Tente de novo.",
+        "queueLost": "Sua busca foi interrompida. Tente entrar na fila novamente."
       },
       "challenge": {
         "title": "Desafiar amigo",
@@ -58,6 +60,7 @@
         "shareText": "Te desafio no {{game}} do ClassWars. Aceita?",
         "qr": "QR code do desafio",
         "waiting": "Esperando seu amigo entrar…",
+        "expired": "Este convite expirou. Gere um novo link para desafiar seu amigo.",
         "unavailable": "Os desafios online ainda não estão ligados. Volte em breve.",
         "error": "Não deu para criar o desafio. Tente de novo."
       },
@@ -217,12 +220,14 @@
         "widening": "Widening search: ±{{range}} rating",
         "elapsed": "Time in queue",
         "cancel": "Cancel search",
+        "retry": "Try again",
         "start": "Join queue",
         "found": "Opponent found",
         "unavailable": "Online matches are almost ready. Meanwhile, practice against the computer.",
         "playBot": "Play the computer",
         "tip": "Tip: you can leave this screen. We will let you know.",
-        "error": "Could not join the queue. Try again."
+        "error": "Could not join the queue. Try again.",
+        "queueLost": "Your search was interrupted. Join the queue again."
       },
       "challenge": {
         "title": "Challenge a friend",
@@ -234,6 +239,7 @@
         "shareText": "I challenge you to {{game}} on ClassWars. In?",
         "qr": "Challenge QR code",
         "waiting": "Waiting for your friend…",
+        "expired": "This invite expired. Create a new link to challenge your friend.",
         "unavailable": "Online challenges are not live yet. Come back soon.",
         "error": "Could not create the challenge. Try again."
       },
