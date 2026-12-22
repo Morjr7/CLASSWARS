@@ -118,7 +118,7 @@ export function Home() {
                 <p className="label">{t("pages.pickGame")}</p>
                 <h2>{t("nav.play")}</h2>
               </div>
-              <Link to="/jogar" className="ghost">{t("home.rankLink")} <ArrowUpRight size={14} /></Link>
+              <Link to="/jogar" className="ghost" aria-label={t("nav.play")}><ArrowUpRight size={16} /></Link>
             </div>
             <GameGrid />
           </section>
@@ -162,7 +162,7 @@ export function Home() {
           <section className="card home-friends-card">
             <div className="home-section-heading">
               <div>
-                <p className="label">{t("home.friends")}</p>
+                <p className="label">{t("nav.friends")}</p>
                 <h2>{t("home.friends")}</h2>
               </div>
               <UsersThree size={19} />
