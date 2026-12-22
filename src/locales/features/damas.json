@@ -1,0 +1,58 @@
+{
+  "pt-BR": {
+    "damas": {
+      "name": "Damas",
+      "board": "Tabuleiro de damas",
+      "empty": "vazia",
+      "white": "branca",
+      "black": "preta",
+      "man": "peça {{color}}",
+      "king": "dama {{color}}",
+      "square": "{{square}}, {{piece}}",
+      "mustCapture": "Captura obrigatória",
+      "continueCapture": "Continue capturando",
+      "captured": "{{n}} capturadas",
+      "result": { "win": "Vitória", "loss": "Derrota", "draw": "Empate" },
+      "reason": {
+        "no-moves": "Sem lances possíveis",
+        "no-pieces": "Sem peças",
+        "threefold-repetition": "Tripla repetição",
+        "kings-only-20": "20 lances só de damas sem captura",
+        "timeout": "Tempo esgotado",
+        "resign": "Desistência",
+        "disconnect": "Desconexão",
+        "agreement": "Empate combinado"
+      },
+      "stats": { "moves": "Lances", "captures": "Capturas", "kings": "Damas feitas" },
+      "showBoard": "Ver tabuleiro"
+    }
+  },
+  "en": {
+    "damas": {
+      "name": "Checkers",
+      "board": "Checkers board",
+      "empty": "empty",
+      "white": "white",
+      "black": "black",
+      "man": "{{color}} man",
+      "king": "{{color}} king",
+      "square": "{{square}}, {{piece}}",
+      "mustCapture": "Capture is mandatory",
+      "continueCapture": "Keep capturing",
+      "captured": "{{n}} captured",
+      "result": { "win": "Victory", "loss": "Defeat", "draw": "Draw" },
+      "reason": {
+        "no-moves": "No legal moves",
+        "no-pieces": "No pieces left",
+        "threefold-repetition": "Threefold repetition",
+        "kings-only-20": "20 king-only moves without capture",
+        "timeout": "Time out",
+        "resign": "Resignation",
+        "disconnect": "Disconnection",
+        "agreement": "Draw by agreement"
+      },
+      "stats": { "moves": "Moves", "captures": "Captures", "kings": "Kings made" },
+      "showBoard": "View board"
+    }
+  }
+}

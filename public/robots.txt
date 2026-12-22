@@ -1,14 +1,18 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# ClassWars — https://classwars.lovable.app (trocar pelo domínio próprio quando estiver no ar)
 User-agent: *
 Allow: /
+Disallow: /inicio
+Disallow: /jogar
+Disallow: /ranking
+Disallow: /amigos
+Disallow: /perfil
+Disallow: /configuracoes
+Disallow: /notificacoes
+Disallow: /suporte
+Disallow: /cadastro
+Disallow: /dev/
+Disallow: /admin
+Disallow: /desafio/
+Disallow: /u/
+
+Sitemap: https://classwars.lovable.app/sitemap.xml

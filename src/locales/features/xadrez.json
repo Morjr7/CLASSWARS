@@ -1,0 +1,100 @@
+{
+  "pt-BR": {
+    "xadrez": {
+      "name": "Xadrez",
+      "board": "Tabuleiro de xadrez",
+      "empty": "vazia",
+      "white": "branco",
+      "black": "preto",
+      "pieces": {
+        "p": "peão",
+        "n": "cavalo",
+        "b": "bispo",
+        "r": "torre",
+        "q": "dama",
+        "k": "rei"
+      },
+      "square": "{{square}}, {{piece}}",
+      "promotion": "Promover para",
+      "check": "Xeque!",
+      "premove": "Pré-lance",
+      "cancelPremove": "Cancelar pré-lance",
+      "advantage": "+{{n}}",
+      "moves": "Lances",
+      "result": {
+        "win": "Vitória",
+        "loss": "Derrota",
+        "draw": "Empate",
+        "whiteWins": "Brancas vencem",
+        "blackWins": "Pretas vencem"
+      },
+      "reason": {
+        "checkmate": "Xeque-mate",
+        "stalemate": "Afogamento",
+        "insufficient-material": "Material insuficiente",
+        "threefold-repetition": "Tripla repetição",
+        "fifty-moves": "Regra dos 50 lances",
+        "timeout": "Tempo esgotado",
+        "timeout-vs-insufficient-material": "Tempo esgotado sem material para mate",
+        "resign": "Desistência",
+        "disconnect": "Desconexão",
+        "agreement": "Empate combinado"
+      },
+      "stats": {
+        "moves": "Lances",
+        "captures": "Capturas",
+        "checks": "Xeques"
+      },
+      "showBoard": "Ver tabuleiro"
+    }
+  },
+  "en": {
+    "xadrez": {
+      "name": "Chess",
+      "board": "Chess board",
+      "empty": "empty",
+      "white": "white",
+      "black": "black",
+      "pieces": {
+        "p": "pawn",
+        "n": "knight",
+        "b": "bishop",
+        "r": "rook",
+        "q": "queen",
+        "k": "king"
+      },
+      "square": "{{square}}, {{piece}}",
+      "promotion": "Promote to",
+      "check": "Check!",
+      "premove": "Premove",
+      "cancelPremove": "Cancel premove",
+      "advantage": "+{{n}}",
+      "moves": "Moves",
+      "result": {
+        "win": "Victory",
+        "loss": "Defeat",
+        "draw": "Draw",
+        "whiteWins": "White wins",
+        "blackWins": "Black wins"
+      },
+      "reason": {
+        "checkmate": "Checkmate",
+        "stalemate": "Stalemate",
+        "insufficient-material": "Insufficient material",
+        "threefold-repetition": "Threefold repetition",
+        "fifty-moves": "Fifty-move rule",
+        "timeout": "Time out",
+        "timeout-vs-insufficient-material": "Time out vs insufficient material",
+        "resign": "Resignation",
+        "disconnect": "Disconnection",
+        "agreement": "Draw by agreement"
+      },
+      "stats": {
+        "moves": "Moves",
+        "captures": "Captures",
+        "checks": "Checks"
+      },
+      "showBoard": "View board"
+    }
+  }
+}

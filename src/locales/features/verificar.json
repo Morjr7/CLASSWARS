@@ -1,0 +1,32 @@
+{
+  "pt-BR": {
+    "verify": {
+      "title": "Verificar sorteio",
+      "intro": "Nos jogos com sorte (dominó, truco e batalha naval), o embaralhamento sai de uma semente secreta. Antes da partida começar, a gente mostra a impressão digital dessa semente. No fim, revela a semente. Se as duas baterem, ninguém trocou nada no meio do jogo — nem a gente.",
+      "step1": "No começo da partida, copie a impressão digital (aparece no fim da partida também).",
+      "step2": "No fim, copie a semente revelada.",
+      "step3": "Cole as duas aqui. A conta é feita no seu próprio aparelho.",
+      "hash": "Impressão digital (SHA-256)",
+      "seed": "Semente revelada",
+      "computed": "Impressão digital calculada agora",
+      "waiting": "Cole a impressão digital e a semente para conferir.",
+      "ok": "Bateu. O sorteio dessa partida é o mesmo do começo ao fim.",
+      "fail": "Não bateu. Confira se copiou tudo certinho; se continuar diferente, abra um chamado no suporte."
+    }
+  },
+  "en": {
+    "verify": {
+      "title": "Verify the shuffle",
+      "intro": "In games with luck (dominoes, truco and battleship), shuffling comes from a secret seed. Before the match starts we show the seed's fingerprint. At the end we reveal the seed. If both match, nobody changed anything mid-game — not even us.",
+      "step1": "At the start of the match, copy the fingerprint (it also shows at the end).",
+      "step2": "At the end, copy the revealed seed.",
+      "step3": "Paste both here. The math runs on your own device.",
+      "hash": "Fingerprint (SHA-256)",
+      "seed": "Revealed seed",
+      "computed": "Fingerprint computed now",
+      "waiting": "Paste the fingerprint and the seed to check.",
+      "ok": "It matches. This match's shuffle was the same from start to finish.",
+      "fail": "It doesn't match. Check you copied everything; if it still differs, open a support ticket."
+    }
+  }
+}

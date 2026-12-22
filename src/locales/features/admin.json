@@ -1,0 +1,356 @@
+{
+  "pt-BR": {
+    "admin": {
+      "forbidden": "Esta área é só da equipe do ClassWars.",
+      "title": "ADMINISTRAÇÃO",
+      "shortcuts": "Atalhos: teclas 1–{{n}} trocam de aba",
+      "roles": {
+        "admin": "Administrador",
+        "moderator": "Moderador"
+      },
+      "tabs": {
+        "resumo": "Resumo",
+        "escolas": "Escolas sugeridas",
+        "trocas": "Trocas de escola",
+        "denuncias": "Denúncias",
+        "suporte": "Suporte",
+        "usuarios": "Usuários",
+        "auditoria": "Auditoria"
+      },
+      "overview": {
+        "grave_reports": "Denúncias graves",
+        "preventive": "Bloqueios preventivos",
+        "reported_users": "Denunciados",
+        "suggestions": "Escolas sugeridas",
+        "school_changes": "Trocas pedidas",
+        "tickets": "Chamados abertos",
+        "suspended": "Suspensos",
+        "banned": "Banidos",
+        "catalog": "{{schools}} escolas na lista · {{cities}} cidades"
+      },
+      "status": {
+        "pending": "Pendentes",
+        "approved": "Aprovadas",
+        "merged": "Unidas",
+        "rejected": "Recusadas",
+        "all": "Todas",
+        "open": "Abertas",
+        "resolved": "Resolvidas",
+        "dismissed": "Descartadas",
+        "in_review": "Em análise"
+      },
+      "common": {
+        "done": "Feito. Ação registrada na auditoria.",
+        "reason": "Motivo",
+        "noteOptional": "Observação (obrigatória para recusar)",
+        "reasonRequired": "Motivo (obrigatório, fica no histórico)",
+        "removed": "Conta removida",
+        "adult": "18+",
+        "minor": "menor"
+      },
+      "errors": {
+        "forbidden": "Você não tem permissão para isso.",
+        "reason_required": "Escreva o motivo (pelo menos 3 letras).",
+        "already_reviewed": "Outra pessoa da equipe já decidiu este item.",
+        "invalid_school": "Escola inválida ou fora da lista.",
+        "invalid_message": "Mensagem muito curta ou muito longa.",
+        "not_found": "Não encontrado.",
+        "nothing_to_review": "Não há denúncias abertas para descartar.",
+        "not_allowed": "Você não pode fazer isso na própria conta.",
+        "invalid_city": "Cidade inválida.",
+        "generic": "Algo deu errado. Tente de novo."
+      },
+      "schools": {
+        "empty": "Nenhuma sugestão aqui.",
+        "linked_one": "{{count}} aluno ligado",
+        "linked_other": "{{count}} alunos ligados",
+        "similar": "Parecidas na mesma cidade (pode ser a mesma escola)",
+        "mergeThis": "Unir a esta",
+        "approve": "Aprovar",
+        "merge": "Unir a outra",
+        "reject": "Recusar",
+        "name": "Nome completo",
+        "shortName": "Nome curto",
+        "neighborhood": "Bairro",
+        "confirmApprove": "Confirmar e criar escola",
+        "mergeHelp": "Procure a escola certa da lista oficial. Os alunos ligados à sugestão passam para ela.",
+        "rejectHint": "Ex.: escola não encontrada no Censo; nome ofensivo",
+        "confirmReject": "Confirmar recusa"
+      },
+      "changes": {
+        "rule": "Troca livre a cada 6 meses. Antes disso, só com autorização da equipe. Vermelho = muitas trocas no último ano.",
+        "empty": "Nenhum pedido de troca.",
+        "locked": "trava até {{date}}",
+        "history": "{{approved}} aprovadas em 12 meses · {{total}} pedidos",
+        "from": "De",
+        "to": "Para",
+        "invalidTarget": "Escola de destino inativa ou não aprovada.",
+        "changedSince": "O aluno já mudou de escola depois deste pedido.",
+        "approve": "Aprovar troca",
+        "reject": "Recusar"
+      },
+      "reports": {
+        "rule": "Agrupado por denunciado. Peso: conta com mais de 3 dias = 1; conta nova = 0,25; quem já teve 2 denúncias falsas = 0. Escada: advertência → 24 h → 7 dias → banimento.",
+        "empty": "Nenhuma denúncia aqui.",
+        "reporters_one": "{{count}} denunciante",
+        "reporters_other": "{{count}} denunciantes",
+        "weight": "peso {{weight}}",
+        "weightShort": "peso {{weight}}",
+        "noSanctions": "Sem punições anteriores.",
+        "reasonHint": "O que aconteceu e qual prova você viu",
+        "applyNext": "Aplicar próxima: {{step}}",
+        "blockNow": "Bloquear agora",
+        "blockNowHelp": "Casos graves (adulto com menor, pedido de foto, ameaça): conta bloqueada sem prazo até a revisão.",
+        "lift": "Retirar punição",
+        "dismiss": "Descartar (sem provas)",
+        "dismissFalse": "Denúncia falsa",
+        "falseHelp": "Quem denunciou recebe advertência e as próximas denúncias dele valem menos."
+      },
+      "reasons": {
+        "ofensa": "Ofensa",
+        "assedio": "Assédio",
+        "conteudo_sexual": "Conteúdo sexual",
+        "trapaca": "Trapaça",
+        "perfil_falso": "Perfil falso",
+        "outro": "Outro"
+      },
+      "userStatus": {
+        "active": "Ativo",
+        "suspended": "Suspenso",
+        "banned": "Banido",
+        "deleted": "Apagado"
+      },
+      "resolution": {
+        "valid": "procedente",
+        "false": "falsa",
+        "insufficient": "sem provas"
+      },
+      "sanctions": {
+        "warning": "Advertência",
+        "suspend_24h": "Suspensão 24 h",
+        "suspend_7d": "Suspensão 7 dias",
+        "ban": "Banimento",
+        "preventive": "Bloqueio preventivo",
+        "false_report": "Denúncia falsa"
+      },
+      "users": {
+        "code": "Código do usuário",
+        "notFound": "Nenhum usuário com esse código.",
+        "created": "Conta criada",
+        "lastSeen": "Visto por último",
+        "received": "Denúncias recebidas",
+        "made": "Denúncias feitas",
+        "false": "falsas",
+        "fullName": "Nome completo",
+        "birth": "Nascimento",
+        "phone": "Telefone",
+        "email": "E-mail",
+        "logged": "Esta visualização ficou registrada na auditoria.",
+        "showPrivate": "Ver dados privados",
+        "privateHelp": "Só administradores. Cada visualização fica registrada com seu nome."
+      },
+      "support": {
+        "empty": "Nenhum chamado aqui.",
+        "team": "Equipe ClassWars",
+        "reply": "Resposta para o aluno",
+        "send": "Enviar resposta",
+        "onlyStatus": "Só mudar status",
+        "notes": "Anotações internas (o aluno não vê)",
+        "saveNotes": "Salvar anotações"
+      },
+      "audit": {
+        "filter": "Filtrar por ação ou código",
+        "empty": "Nada registrado.",
+        "when": "Quando",
+        "who": "Quem",
+        "action": "Ação",
+        "target": "Alvo",
+        "system": "Automático"
+      }
+    },
+    "notifications": {
+      "school_merged": "Sua escola sugerida já estava na lista: você foi ligado a {{name}}.",
+      "school_rejected": "Sua escola sugerida foi recusada. Você já pode escolher outra em Configurações.",
+      "moderation_warning": "Você recebeu uma advertência da moderação. Releia as regras de convivência.",
+      "moderation_false_report": "Uma denúncia sua foi considerada falsa. Denúncias falsas também são punidas.",
+      "support_reply": "A equipe respondeu seu pedido no suporte."
+    }
+  },
+  "en": {
+    "admin": {
+      "forbidden": "This area is for the ClassWars team only.",
+      "title": "ADMIN",
+      "shortcuts": "Shortcuts: keys 1–{{n}} switch tabs",
+      "roles": {
+        "admin": "Administrator",
+        "moderator": "Moderator"
+      },
+      "tabs": {
+        "resumo": "Overview",
+        "escolas": "Suggested schools",
+        "trocas": "School changes",
+        "denuncias": "Reports",
+        "suporte": "Support",
+        "usuarios": "Users",
+        "auditoria": "Audit"
+      },
+      "overview": {
+        "grave_reports": "Serious reports",
+        "preventive": "Preventive blocks",
+        "reported_users": "Reported players",
+        "suggestions": "Suggested schools",
+        "school_changes": "Change requests",
+        "tickets": "Open tickets",
+        "suspended": "Suspended",
+        "banned": "Banned",
+        "catalog": "{{schools}} schools listed · {{cities}} cities"
+      },
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "merged": "Merged",
+        "rejected": "Rejected",
+        "all": "All",
+        "open": "Open",
+        "resolved": "Resolved",
+        "dismissed": "Dismissed",
+        "in_review": "In review"
+      },
+      "common": {
+        "done": "Done. Action recorded in the audit log.",
+        "reason": "Reason",
+        "noteOptional": "Note (required to reject)",
+        "reasonRequired": "Reason (required, kept in history)",
+        "removed": "Removed account",
+        "adult": "18+",
+        "minor": "minor"
+      },
+      "errors": {
+        "forbidden": "You don't have permission for this.",
+        "reason_required": "Write a reason (at least 3 letters).",
+        "already_reviewed": "Someone on the team already decided this.",
+        "invalid_school": "Invalid school.",
+        "invalid_message": "Message too short or too long.",
+        "not_found": "Not found.",
+        "nothing_to_review": "No open reports to dismiss.",
+        "not_allowed": "You can't do this to your own account.",
+        "invalid_city": "Invalid city.",
+        "generic": "Something went wrong. Try again."
+      },
+      "schools": {
+        "empty": "No suggestions here.",
+        "linked_one": "{{count}} student linked",
+        "linked_other": "{{count}} students linked",
+        "similar": "Similar schools in the same city",
+        "mergeThis": "Merge into this",
+        "approve": "Approve",
+        "merge": "Merge into another",
+        "reject": "Reject",
+        "name": "Full name",
+        "shortName": "Short name",
+        "neighborhood": "Neighborhood",
+        "confirmApprove": "Confirm and create school",
+        "mergeHelp": "Find the right school in the official list. Linked students move to it.",
+        "rejectHint": "E.g. school not found in the census",
+        "confirmReject": "Confirm rejection"
+      },
+      "changes": {
+        "rule": "Free change every 6 months. Earlier only with team approval. Red = many changes in the last year.",
+        "empty": "No change requests.",
+        "locked": "locked until {{date}}",
+        "history": "{{approved}} approved in 12 months · {{total}} requests",
+        "from": "From",
+        "to": "To",
+        "invalidTarget": "Target school inactive or not approved.",
+        "changedSince": "The student already changed school after this request.",
+        "approve": "Approve change",
+        "reject": "Reject"
+      },
+      "reports": {
+        "rule": "Grouped by reported player. Weight: account older than 3 days = 1; new = 0.25; 2+ false reports = 0. Ladder: warning → 24 h → 7 days → ban.",
+        "empty": "No reports here.",
+        "reporters_one": "{{count}} reporter",
+        "reporters_other": "{{count}} reporters",
+        "weight": "weight {{weight}}",
+        "weightShort": "weight {{weight}}",
+        "noSanctions": "No previous sanctions.",
+        "reasonHint": "What happened and what evidence you saw",
+        "applyNext": "Apply next: {{step}}",
+        "blockNow": "Block now",
+        "blockNowHelp": "Serious cases: account blocked with no end date until review.",
+        "lift": "Lift sanction",
+        "dismiss": "Dismiss (no evidence)",
+        "dismissFalse": "False report",
+        "falseHelp": "Reporters get a warning and their next reports weigh less."
+      },
+      "reasons": {
+        "ofensa": "Offense",
+        "assedio": "Harassment",
+        "conteudo_sexual": "Sexual content",
+        "trapaca": "Cheating",
+        "perfil_falso": "Fake profile",
+        "outro": "Other"
+      },
+      "userStatus": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "banned": "Banned",
+        "deleted": "Deleted"
+      },
+      "resolution": {
+        "valid": "valid",
+        "false": "false",
+        "insufficient": "no evidence"
+      },
+      "sanctions": {
+        "warning": "Warning",
+        "suspend_24h": "24 h suspension",
+        "suspend_7d": "7-day suspension",
+        "ban": "Ban",
+        "preventive": "Preventive block",
+        "false_report": "False report"
+      },
+      "users": {
+        "code": "User code",
+        "notFound": "No user with this code.",
+        "created": "Created",
+        "lastSeen": "Last seen",
+        "received": "Reports received",
+        "made": "Reports made",
+        "false": "false",
+        "fullName": "Full name",
+        "birth": "Birth date",
+        "phone": "Phone",
+        "email": "Email",
+        "logged": "This view was recorded in the audit log.",
+        "showPrivate": "Show private data",
+        "privateHelp": "Admins only. Each view is recorded with your name."
+      },
+      "support": {
+        "empty": "No tickets here.",
+        "team": "ClassWars team",
+        "reply": "Reply to the student",
+        "send": "Send reply",
+        "onlyStatus": "Only change status",
+        "notes": "Internal notes (student can't see)",
+        "saveNotes": "Save notes"
+      },
+      "audit": {
+        "filter": "Filter by action or code",
+        "empty": "Nothing recorded.",
+        "when": "When",
+        "who": "Who",
+        "action": "Action",
+        "target": "Target",
+        "system": "Automatic"
+      }
+    },
+    "notifications": {
+      "school_merged": "Your suggested school was already listed: you were linked to {{name}}.",
+      "school_rejected": "Your suggested school was rejected. You can pick another one in Settings.",
+      "moderation_warning": "You received a warning from moderation.",
+      "moderation_false_report": "One of your reports was considered false. False reports are also punished.",
+      "support_reply": "The team replied to your support request."
+    }
+  }
+}

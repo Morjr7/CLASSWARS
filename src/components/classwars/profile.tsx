@@ -1,3 +1,4 @@
+import { classLabel, levelProgress } from "@/lib/classwars-rules";
 import { useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -31,6 +32,7 @@ export function PlayerCard({
   const { t } = useTranslation();
   const school = useSuspenseQuery(schoolOptions(player.school_id)).data;
   const xp = "xp" in player ? player.xp : 0;
+  const progress = levelProgress(xp ?? 0);
   return (
     <section className="card player-card">
       <p className="label" style={{ marginBottom: 20 }}>
@@ -59,17 +61,16 @@ export function PlayerCard({
         <div style={{ textAlign: "left" }}>
           <strong>{school?.short_name ?? school?.name}</strong>
           <p className="help">
-            {player.grade?.charAt(0)}
-            {player.class_letter} · {t(`onboarding.shifts.${player.shift}`)}
+            {classLabel(player.grade, player.class_letter)} · {t(`onboarding.shifts.${player.shift}`)}
           </p>
           {school && !school.approved && <span className="badge">{t("common.pending")}</span>}
         </div>
       </div>
       <div className="progress-labels">
-        <span>{t("common.level", { level: player.level })}</span>
-        {own && <span>{t("common.xp", { xp, max: 100 })}</span>}
+        <span>{t("common.level", { level: own ? progress.level : player.level })}</span>
+        {own && <span>{t("common.xp", { xp: progress.current, max: progress.needed })}</span>}
       </div>
-      {own && <ProgressBar value={xp ?? 0} />}
+      {own && <ProgressBar value={progress.current} max={progress.needed} />}
     </section>
   );
 }

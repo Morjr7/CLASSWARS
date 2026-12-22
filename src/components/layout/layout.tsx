@@ -10,65 +10,128 @@ import {
   Gear,
   SignOut,
   Lifebuoy,
-  Globe,
 } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
 import { Logo, Avatar } from "@/components/brand/brand";
-import { ThemeSwitch } from "@/components/classwars/ui";
+import { ThemeSwitch, useLocalTheme } from "@/components/layout/ThemeSwitch";
+import { PixelBurst } from "@/components/layout/motion";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-export function PublicHeader() {
+/** Páginas abertas a todos: sem cabeçalho do app e sem desvio obrigatório para o cadastro. */
+const PUBLIC_PATHS = ["/", "/entrar", "/termos", "/privacidade", "/sobre", "/faq", "/verificar"];
+const PUBLIC_PREFIXES = ["/u/", "/desafio/"];
+export function isPublicPath(pathname: string) {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return PUBLIC_PATHS.includes(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
+}
+/** Caminho interno para onde o usuário volta depois do login (ex.: /desafio/ABC123). */
+const RETURN_KEY = "classwars-return-to";
+export function safeReturnPath(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  // Só caminhos internos: começa com "/" mas não com "//" nem "/\\" (evita redirecionamento aberto).
+  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return null;
+  if ([...value].some((c) => c.charCodeAt(0) < 32) || value.length > 300) return null;
+  return value;
+}
+export function saveReturnPath(value: unknown) {
+  const path = safeReturnPath(value);
+  try {
+    if (path) sessionStorage.setItem(RETURN_KEY, path);
+  } catch {
+    /* sem armazenamento: o usuário cai no início */
+  }
+}
+function takeReturnPath() {
+  try {
+    const path = safeReturnPath(sessionStorage.getItem(RETURN_KEY));
+    sessionStorage.removeItem(RETURN_KEY);
+    return path;
+  } catch {
+    return null;
+  }
+}
+export function PublicHeader({ minimal = false }: { minimal?: boolean }) {
   const { t } = useTranslation();
+  const [light, setLight] = useLocalTheme();
+  const { pathname } = useLocation();
+  const { user, refresh } = useAuth();
+  const query = useQueryClient();
+  const navigate = useNavigate();
   return (
-    <header className="site-header">
-      <div className="wrap between">
-        <div className="flex">
-          <Link to="/" aria-label={t("brand")}>
-            <Logo />
-          </Link>
-          <span className="header-note">{t("landing.footerTag")}</span>
-        </div>
-        <div className="flex">
-          <Link to="/entrar" className="ghost">
-            {t("common.enter")}
-          </Link>
-          <Link to="/entrar" className="btn primary">
-            {t("common.create")}
-          </Link>
-        </div>
-      </div>
+    <header className="cw-public-header">
+      <Link to="/" aria-label={t("site.home")} className="cw-header-logo">
+        <Logo />
+      </Link>
+      <nav aria-label={t("site.header.nav")} className="cw-header-actions">
+        <ThemeSwitch light={light} onChange={setLight} />
+        {user ? (
+          <button
+            type="button"
+            className="btn cw-header-enter"
+            onClick={async () => {
+              await supabase.auth.signOut();
+              query.clear();
+              await refresh();
+              await navigate({ to: "/" });
+            }}
+          >
+            {t("site.header.logout")}
+          </button>
+        ) : (
+          !minimal &&
+          pathname !== "/entrar" && (
+            <Link to="/entrar" className="btn cw-header-enter" data-burst>
+              {t("common.enter")}
+            </Link>
+          )
+        )}
+      </nav>
     </header>
   );
 }
 export function Footer() {
   const { t, i18n } = useTranslation();
+  const english = i18n.language.startsWith("en");
   return (
-    <footer className="footer">
-      <div className="wrap">
-        <div className="footer-top">
-          <Link to="/">
+    <footer className="cw-footer">
+      <div className="cw-footer-row">
+        <div className="cw-footer-brand">
+          <Link to="/" aria-label={t("site.home")}>
             <Logo />
           </Link>
-          <div className="footer-links">
-            <Link to="/termos">{t("legal.terms")}</Link>
-            <Link to="/privacidade">{t("legal.privacy")}</Link>
-            <Link to="/suporte">{t("nav.support")}</Link>
-          </div>
+          <span>{t("site.footer.rights", { year: 2026 })}</span>
         </div>
-        <div className="footer-bottom">
-          <p>{t("landing.disclaimer")}</p>
-          <span>{t("landing.rights", { year: new Date().getFullYear() })}</span>
-          <button
-            className="language flex"
-            onClick={() => i18n.changeLanguage(i18n.language === "en" ? "pt-BR" : "en")}
-          >
-            <Globe size={15} />
-            {i18n.language === "en" ? t("settings.en") : t("settings.pt")}
-          </button>
-        </div>
+        <nav aria-label={t("site.footer.nav")} className="cw-footer-links">
+          <Link to="/sobre">{t("site.footer.about")}</Link>
+          <Link to="/faq">{t("site.footer.faq")}</Link>
+          <Link to="/termos">{t("site.footer.terms")}</Link>
+          <Link to="/privacidade">{t("site.footer.privacy")}</Link>
+          <Link to="/verificar">{t("site.footer.verify")}</Link>
+          <Link to="/sobre" hash="contato">
+            {t("site.footer.contact")}
+          </Link>
+        </nav>
+        <button
+          type="button"
+          className="cw-footer-language"
+          aria-label={t("site.footer.language")}
+          onClick={() => {
+            const next = english ? "pt-BR" : "en";
+            document.documentElement.lang = next;
+            void i18n.changeLanguage(next);
+          }}
+        >
+          <span aria-hidden="true" className={english ? "" : "on"}>
+            PT
+          </span>
+          <span aria-hidden="true" className={english ? "on" : ""}>
+            EN
+          </span>
+        </button>
       </div>
+      <p className="cw-footer-note">{t("site.footer.note")}</p>
     </footer>
   );
 }
@@ -87,11 +150,14 @@ export function AppHeader() {
     { to: "/amigos" as const, label: t("nav.friends"), icon: UsersThree },
     { to: "/perfil" as const, label: t("nav.profile"), icon: null },
   ];
-  async function theme() {
+  async function theme(light: boolean) {
     if (!profile) return;
-    const next = profile.theme === "light" ? "dark" : "light";
+    const next = light ? "light" : "dark";
+    // Aplica na hora (a animação não espera o servidor); se falhar, volta.
+    document.documentElement.dataset["theme"] = next;
     const { error } = await supabase.rpc("update_settings", { fields: { theme: next } });
     if (error) {
+      document.documentElement.dataset["theme"] = profile.theme === "light" ? "light" : "dark";
       toast.error(t("common.error"));
       return;
     }
@@ -128,16 +194,18 @@ export function AppHeader() {
                     }
                   />
                 )}
-                {Icon ? (
-                  <Icon size={20} weight={active ? "fill" : "bold"} />
-                ) : (
-                  <Avatar
-                    id={profile?.avatar_id ?? "avatar-01"}
-                    name={profile?.public_name ?? ""}
-                    size={24}
-                  />
-                )}
-                <span>{item.label}</span>
+                <span className="nav-icon" data-avatar={Icon ? undefined : true}>
+                  {Icon ? (
+                    <Icon size={20} weight={active ? "fill" : "bold"} />
+                  ) : (
+                    <Avatar
+                      id={profile?.avatar_id ?? "avatar-01"}
+                      name={profile?.public_name ?? ""}
+                      size={24}
+                    />
+                  )}
+                </span>
+                <span className="nav-label">{item.label}</span>
                 {active && <motion.span className="nav-indicator" layoutId="main-indicator" />}
               </Link>
             );
@@ -172,7 +240,7 @@ export function AppHeader() {
             </Link>
             <div className="between" style={{ padding: 10 }}>
               <span>{t("settings.appearance")}</span>
-              <ThemeSwitch light={profile?.theme === "light"} onChange={() => void theme()} />
+              <ThemeSwitch light={profile?.theme === "light"} onChange={(v) => void theme(v)} />
             </div>
             <button
               className="ghost"
@@ -206,27 +274,38 @@ export function AuthRedirect() {
     if (
       !profile.onboarding_completed &&
       pathname !== "/cadastro" &&
-      pathname !== "/termos" &&
-      pathname !== "/privacidade"
+      (pathname === "/" || pathname === "/entrar" || !isPublicPath(pathname))
     )
       void navigate({ to: "/cadastro" });
-    else if (profile.onboarding_completed && ["/", "/entrar", "/cadastro"].includes(pathname))
-      void navigate({ to: "/inicio" });
+    else if (profile.onboarding_completed && ["/", "/entrar", "/cadastro"].includes(pathname)) {
+      const back = takeReturnPath();
+      if (back) void navigate({ href: back });
+      else void navigate({ to: "/inicio" });
+    }
   }, [user, profile, ready, pathname, navigate]);
   return null;
 }
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const { profile } = useAuth();
-  const app =
-    profile?.onboarding_completed &&
-    !["/", "/entrar", "/termos", "/privacidade"].includes(pathname) &&
-    !pathname.startsWith("/u/");
+  const app = profile?.onboarding_completed && !isPublicPath(pathname);
+  // Modo partida: some a barra de baixo para o tabuleiro/mesa usar a tela toda.
+  const inMatch = /^\/jogar\/[^/]+\/computador/.test(pathname) || pathname.startsWith("/partida/");
+  useEffect(() => {
+    document.documentElement.dataset["inMatch"] = inMatch ? "1" : "0";
+  }, [inMatch]);
   return (
     <>
+      <a href="#conteudo" className="cw-skip-link">
+        {t("site.skip")}
+      </a>
       <AuthRedirect />
+      <PixelBurst />
       {app ? <AppHeader /> : null}
-      {children}
+      <div id="conteudo" tabIndex={-1} className="cw-content-anchor">
+        {children}
+      </div>
     </>
   );
 }

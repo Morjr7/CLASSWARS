@@ -1,0 +1,298 @@
+{
+  "pt-BR": {
+    "truco": {
+      "name": {
+        "truco-paulista": "Truco paulista",
+        "truco-mineiro": "Truco mineiro"
+      },
+      "you": "Você",
+      "opponent": "Adversário",
+      "youShort": "VOCÊ",
+      "oppShort": "ADV.",
+      "handNo": "Mão {{n}}",
+      "starter": "É mão",
+      "stake": "Vale",
+      "points_one": "{{count}} ponto",
+      "points_other": "{{count}} pontos",
+      "tentos": "Tentos",
+      "target": "até {{n}}",
+      "rounds": "Rodadas",
+      "roundN": "{{n}}ª",
+      "roundWon": "Você ganhou a {{n}}ª rodada",
+      "roundLost": "Adversário ganhou a {{n}}ª rodada",
+      "tie": {
+        "truco-paulista": "Cangou",
+        "truco-mineiro": "Melou"
+      },
+      "vira": "Vira",
+      "manilha": "Manilha",
+      "manilhas": "Manilhas",
+      "manilhaOf": "Manilha: {{rank}}",
+      "manilhaName": {
+        "zap": "Zap",
+        "copas": "Copas",
+        "espadilha": "Espadilha",
+        "espadas": "Espadas",
+        "picafumo": "Pica-fumo"
+      },
+      "call": {
+        "1": "Truco!",
+        "2": "Seis!",
+        "3": "Nove!",
+        "4": "Doze!"
+      },
+      "callShort": {
+        "1": "Truco",
+        "2": "Seis",
+        "3": "Nove",
+        "4": "Doze"
+      },
+      "calledBy": {
+        "me": "Você pediu",
+        "opp": "Adversário pediu"
+      },
+      "action": {
+        "raise": "{{call}}",
+        "raiseHint": "Pedir {{call}} (vale {{value}})",
+        "accept": "Aceitar",
+        "acceptHint": "Aceitar valendo {{value}}",
+        "run": "Correr",
+        "runHint": "Correr (adversário ganha {{value}})",
+        "raiseBack": "Aumentar: {{call}}",
+        "cover": "Encobrir",
+        "coverOn": "Próxima carta vai coberta",
+        "playHand": "Jogar",
+        "playCard": "Jogar {{card}}",
+        "playCovered": "Jogar {{card}} encoberta",
+        "playHidden": "Jogar a carta {{n}} (no escuro)",
+        "playHandHint": "Jogar a mão valendo {{value}}"
+      },
+      "status": {
+        "yourTurn": "Sua vez",
+        "oppTurn": "Vez do adversário",
+        "respond": "{{call}} Valendo {{value}}. E aí?",
+        "waiting": "Esperando a resposta…",
+        "oppThinking": "Adversário pensando…",
+        "oppDeciding": "Adversário decidindo a {{name}}…",
+        "over": "Fim de jogo",
+        "youDecide": "{{name}}: você decide"
+      },
+      "last": {
+        "11": "Mão de onze",
+        "10": "Mão de dez",
+        "decide": "Olhe suas cartas: jogar valendo {{stake}} ou correr (adversário ganha {{base}}). Nesta mão ninguém pede truco.",
+        "playing": "Valendo {{stake}} · sem truco"
+      },
+      "iron": {
+        "title": "Mão de ferro",
+        "text": "Os dois na {{name}}: todo mundo joga no escuro, sem ver as cartas."
+      },
+      "handEnd": {
+        "won": "Você levou",
+        "lost": "Adversário levou",
+        "plus": "+{{n}}",
+        "youRan": "Você correu",
+        "oppRan": "Adversário correu",
+        "allTied": "Empatou as três: ninguém pontua"
+      },
+      "result": {
+        "win": "Vitória!",
+        "lose": "Derrota",
+        "draw": "Empate",
+        "score": "{{a}} a {{b}}",
+        "reason": {
+          "points": "Chegou a 12 tentos",
+          "timeout": "Tempo esgotado",
+          "resign": "Desistência",
+          "disconnect": "Conexão perdida"
+        }
+      },
+      "timeouts": "Tempo esgotado {{n}} de {{max}}",
+      "yourHand": "Sua mão",
+      "oppHand_one": "Adversário com {{count}} carta",
+      "oppHand_other": "Adversário com {{count}} cartas",
+      "table": "Mesa",
+      "card": {
+        "label": "{{rank}} de {{suit}}",
+        "hidden": "Carta escondida",
+        "covered": "Carta encoberta",
+        "rank": {
+          "4": "4",
+          "5": "5",
+          "6": "6",
+          "7": "7",
+          "Q": "Dama",
+          "J": "Valete",
+          "K": "Rei",
+          "A": "Ás",
+          "2": "2",
+          "3": "3"
+        },
+        "suit": {
+          "o": "ouros",
+          "e": "espadas",
+          "c": "copas",
+          "p": "paus"
+        }
+      },
+      "phrases": {
+        "vem": "Vem!",
+        "medo": "Tá com medo?",
+        "desce": "Desce!",
+        "trucoMarreco": "Truco, marreco!",
+        "peseis": "Pede seis que eu vou!",
+        "correNao": "Corre não!",
+        "boa": "Boa jogada!",
+        "deNovo": "Bora de novo!"
+      }
+    }
+  },
+  "en": {
+    "truco": {
+      "name": {
+        "truco-paulista": "Truco (São Paulo)",
+        "truco-mineiro": "Truco (Minas)"
+      },
+      "you": "You",
+      "opponent": "Opponent",
+      "youShort": "YOU",
+      "oppShort": "OPP.",
+      "handNo": "Hand {{n}}",
+      "starter": "Leads",
+      "stake": "Worth",
+      "points_one": "{{count}} point",
+      "points_other": "{{count}} points",
+      "tentos": "Score",
+      "target": "to {{n}}",
+      "rounds": "Tricks",
+      "roundN": "#{{n}}",
+      "roundWon": "You won trick {{n}}",
+      "roundLost": "Opponent won trick {{n}}",
+      "tie": {
+        "truco-paulista": "Tie",
+        "truco-mineiro": "Tie"
+      },
+      "vira": "Turn-up",
+      "manilha": "Trump",
+      "manilhas": "Trumps",
+      "manilhaOf": "Trump: {{rank}}",
+      "manilhaName": {
+        "zap": "Zap",
+        "copas": "Hearts",
+        "espadilha": "Espadilha",
+        "espadas": "Spades",
+        "picafumo": "Pica-fumo"
+      },
+      "call": {
+        "1": "Truco!",
+        "2": "Six!",
+        "3": "Nine!",
+        "4": "Twelve!"
+      },
+      "callShort": {
+        "1": "Truco",
+        "2": "Six",
+        "3": "Nine",
+        "4": "Twelve"
+      },
+      "calledBy": {
+        "me": "You called",
+        "opp": "Opponent called"
+      },
+      "action": {
+        "raise": "{{call}}",
+        "raiseHint": "Call {{call}} (worth {{value}})",
+        "accept": "Accept",
+        "acceptHint": "Accept for {{value}}",
+        "run": "Fold",
+        "runHint": "Fold (opponent gets {{value}})",
+        "raiseBack": "Raise: {{call}}",
+        "cover": "Face down",
+        "coverOn": "Next card goes face down",
+        "playHand": "Play",
+        "playCard": "Play {{card}}",
+        "playCovered": "Play {{card}} face down",
+        "playHidden": "Play card {{n}} (blind)",
+        "playHandHint": "Play the hand for {{value}}"
+      },
+      "status": {
+        "yourTurn": "Your turn",
+        "oppTurn": "Opponent's turn",
+        "respond": "{{call}} Worth {{value}}. Your call?",
+        "waiting": "Waiting for an answer…",
+        "oppThinking": "Opponent is thinking…",
+        "oppDeciding": "Opponent is deciding the {{name}}…",
+        "over": "Game over",
+        "youDecide": "{{name}}: your call"
+      },
+      "last": {
+        "11": "Hand of eleven",
+        "10": "Hand of ten",
+        "decide": "Check your cards: play for {{stake}} or fold (opponent gets {{base}}). No truco calls this hand.",
+        "playing": "Worth {{stake}} · no calls"
+      },
+      "iron": {
+        "title": "Iron hand",
+        "text": "Both on the {{name}}: everyone plays blind."
+      },
+      "handEnd": {
+        "won": "You took it",
+        "lost": "Opponent took it",
+        "plus": "+{{n}}",
+        "youRan": "You folded",
+        "oppRan": "Opponent folded",
+        "allTied": "All three tied: no points"
+      },
+      "result": {
+        "win": "Victory!",
+        "lose": "Defeat",
+        "draw": "Draw",
+        "score": "{{a}} to {{b}}",
+        "reason": {
+          "points": "Reached 12 points",
+          "timeout": "Time ran out",
+          "resign": "Resigned",
+          "disconnect": "Connection lost"
+        }
+      },
+      "timeouts": "Timeout {{n}} of {{max}}",
+      "yourHand": "Your hand",
+      "oppHand_one": "Opponent holds {{count}} card",
+      "oppHand_other": "Opponent holds {{count}} cards",
+      "table": "Table",
+      "card": {
+        "label": "{{rank}} of {{suit}}",
+        "hidden": "Hidden card",
+        "covered": "Face-down card",
+        "rank": {
+          "4": "4",
+          "5": "5",
+          "6": "6",
+          "7": "7",
+          "Q": "Queen",
+          "J": "Jack",
+          "K": "King",
+          "A": "Ace",
+          "2": "2",
+          "3": "3"
+        },
+        "suit": {
+          "o": "diamonds",
+          "e": "spades",
+          "c": "hearts",
+          "p": "clubs"
+        }
+      },
+      "phrases": {
+        "vem": "Bring it!",
+        "medo": "Scared?",
+        "desce": "Show it!",
+        "trucoMarreco": "Truco, buddy!",
+        "peseis": "Call six, I'm in!",
+        "correNao": "Don't fold!",
+        "boa": "Nice play!",
+        "deNovo": "Again!"
+      }
+    }
+  }
+}

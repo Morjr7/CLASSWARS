@@ -1,0 +1,4 @@
+{
+  "pt-BR": { "sound": { "turnOff": "Desligar som", "turnOn": "Ligar som", "label": "Som e vibração" } },
+  "en": { "sound": { "turnOff": "Mute sounds", "turnOn": "Turn sounds on", "label": "Sound and vibration" } }
+}

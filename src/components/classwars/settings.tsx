@@ -12,7 +12,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { Avatar } from "@/components/brand/brand";
 import { Button, ThemeSwitch, Toggle, Field, Sheet } from "./ui";
 import { SchoolSearch, ChoiceGroup } from "./school-search";
-import { canChangeClass } from "@/lib/classwars-rules";
+import { canChangeClass, classLabel, formatPhone } from "@/lib/classwars-rules";
 export function Settings() {
   const { t, i18n } = useTranslation();
   const p = usePlayer();
@@ -122,7 +122,7 @@ export function Settings() {
         <div className="setting-row">
           <span>{t("onboarding.phone")}</span>
           <button className="ghost" onClick={() => setEdit("phone")}>
-            {p.phone}
+            {formatPhone(p.phone)}
           </button>
         </div>
         <div className="setting-row">
@@ -135,11 +135,11 @@ export function Settings() {
           <div>
             <span>{school?.name}</span>
             <p className="help">
-              {t("settings.schoolUnlock", {
-                date: p.school_locked_until
-                  ? new Date(p.school_locked_until).toLocaleDateString("pt-BR")
-                  : "",
-              })}
+              {schoolLocked && p.school_locked_until
+                ? t("settings.schoolUnlock", {
+                    date: new Date(p.school_locked_until).toLocaleDateString("pt-BR"),
+                  })
+                : t("settings.schoolUnlockedNow")}
             </p>
           </div>
           {schoolLocked ? (
@@ -155,8 +155,7 @@ export function Settings() {
         <div className="setting-row">
           <div>
             <span>
-              {p.grade?.charAt(0)}
-              {p.class_letter} · {t(`onboarding.shifts.${p.shift}`)}
+              {classLabel(p.grade, p.class_letter)} · {t(`onboarding.shifts.${p.shift}`)}
             </span>
             <p className="help">{t("settings.classLock")}</p>
           </div>
@@ -284,10 +283,13 @@ export function Settings() {
               />
               <ChoiceGroup
                 label={t("onboarding.class")}
-                values={Array.from({ length: 26 }, (_, i) => ({
-                  value: String.fromCharCode(65 + i),
-                  label: String.fromCharCode(65 + i),
-                }))}
+                values={[
+                  ...Array.from({ length: 20 }, (_, i) => ({
+                    value: String.fromCharCode(65 + i),
+                    label: String.fromCharCode(65 + i),
+                  })),
+                  { value: "U", label: t("onboarding.unique") },
+                ]}
                 value={letter}
                 onChange={setLetter}
               />

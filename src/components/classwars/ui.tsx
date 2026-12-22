@@ -1,3 +1,4 @@
+import { ThemeSwitch as NewThemeSwitch } from "@/components/layout/ThemeSwitch";
 import { useId, useState, useEffect, type ReactNode, type ButtonHTMLAttributes } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -245,38 +246,11 @@ export function Toggle({
     </button>
   );
 }
+/** Mantido por compatibilidade: usa o interruptor novo, com animação de pixels. */
 export function ThemeSwitch({ light, onChange }: { light: boolean; onChange: () => void }) {
-  const { t } = useTranslation();
-  const [pixels, setPixels] = useState(false);
-  useEffect(() => {
-    if (!pixels) return;
-    const timer = setTimeout(() => setPixels(false), 430);
-    return () => clearTimeout(timer);
-  }, [pixels]);
-  return (
-    <button
-      className="theme-switch"
-      role="switch"
-      aria-checked={light}
-      aria-label={t("settings.theme")}
-      onClick={() => {
-        setPixels(true);
-        onChange();
-      }}
-    >
-      <span className="theme-knob">
-        {light ? <Sun size={19} weight="bold" /> : <Moon size={19} weight="bold" />}
-      </span>
-      {pixels && (
-        <span className="pixels">
-          {Array.from({ length: 64 }, (_, i) => (
-            <i key={i} style={{ animationDelay: `${(i % 8) * 6}ms` }} />
-          ))}
-        </span>
-      )}
-    </button>
-  );
+  return <NewThemeSwitch light={light} onChange={() => onChange()} />;
 }
+
 export function Loading() {
   const { t } = useTranslation();
   return (

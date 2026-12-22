@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
@@ -10,7 +10,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { usePlayer } from "@/hooks/use-player";
 import { useAuth } from "@/hooks/use-auth";
 import { schoolOptions, type School } from "@/lib/classwars-data";
-import { validName, publicName, ageAt } from "@/lib/classwars-rules";
+import { classLabel, validName, publicName, ageAt } from "@/lib/classwars-rules";
 import { PublicHeader } from "@/components/layout/layout";
 import { Avatar, SchoolCrest } from "@/components/brand/brand";
 import { Button, Field, ProgressBar, Sheet, copyCode } from "./ui";
@@ -47,15 +47,30 @@ export function Onboarding() {
   const reference = useSuspenseQuery({
     queryKey: ["reference"],
     queryFn: async () => {
-      const [states, cities] = await Promise.all([
-        supabase.from("states").select("*").order("name"),
-        supabase.from("cities").select("*").order("name"),
-      ]);
+      const states = await supabase.from("states").select("*").order("name");
       if (states.error) throw states.error;
-      if (cities.error) throw cities.error;
-      return { states: states.data, cities: cities.data };
+      return { states: states.data };
     },
   }).data;
+  // Cidades só do estado escolhido: com os 5.570 municípios o Supabase cortaria em 1.000 linhas.
+  // O maior estado (MG) tem 853, então cabe numa consulta.
+  const citiesQuery = useQuery({
+    queryKey: ["cities", state],
+    enabled: !!state,
+    staleTime: 3_600_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("cities")
+        .select("id,name,state_code")
+        .eq("state_code", state)
+        .order("name")
+        .range(0, 1999);
+      if (error) throw error;
+      return data;
+    },
+  });
+  const fold = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+  const cityMatches = (citiesQuery.data ?? []).filter((c) => fold(c.name).includes(fold(cityQuery)));
   const currentSchool = useSuspenseQuery(schoolOptions(p.school_id)).data;
   const selectedSchool = school ?? currentSchool;
   async function save(fields: Json, next = true) {
@@ -267,19 +282,20 @@ export function Onboarding() {
                       </Field>
                       <ChoiceGroup
                         label={t("common.city")}
-                        values={reference.cities
-                          .filter(
-                            (c) =>
-                              c.state_code === state &&
-                              c.name.toLocaleLowerCase().includes(cityQuery.toLocaleLowerCase()),
-                          )
-                          .map((c) => ({ value: c.id, label: c.name }))}
+                        values={[
+                          // mostra no máximo 40 opções; a cidade já escolhida sempre aparece
+                          ...cityMatches.filter((c) => c.id === city),
+                          ...cityMatches.filter((c) => c.id !== city).slice(0, 40),
+                        ].map((c) => ({ value: c.id, label: c.name }))}
                         value={city}
                         onChange={setCity}
                       />
                     </>
                   )}
-                  <p className="help">{t("onboarding.referenceNote")}</p>
+                  {state && citiesQuery.isLoading && <p className="help">{t("common.loading")}</p>}
+                  {state && cityMatches.length > 41 && (
+                    <p className="help">{t("onboarding.cityTypeMore")}</p>
+                  )}
                 </>
               )}
               {step === 5 && (
@@ -289,6 +305,7 @@ export function Onboarding() {
                     stateCode={state || p.state_code}
                     selectedId={selectedSchool?.id ?? null}
                     onSelect={setSchool}
+                    onMissing={() => setSuggest(true)}
                   />
                   {selectedSchool && (
                     <div className="card flex">
@@ -319,7 +336,8 @@ export function Onboarding() {
                   <ChoiceGroup
                     label={t("onboarding.class")}
                     values={[
-                      ...Array.from({ length: 26 }, (_, i) => ({
+                      // A–T (20 turmas); "U" fica reservado para "turma única" (o banco aceita só uma letra)
+                      ...Array.from({ length: 20 }, (_, i) => ({
                         value: String.fromCharCode(65 + i),
                         label: String.fromCharCode(65 + i),
                       })),
@@ -343,7 +361,7 @@ export function Onboarding() {
                       name={selectedSchool?.name ?? ""}
                       size={70}
                       variant="class"
-                      classLabel={`${grade.charAt(0)}${letter}`}
+                      classLabel={classLabel(grade, letter)}
                     />
                     <p className="help">{selectedSchool?.name}</p>
                   </div>
@@ -375,8 +393,7 @@ export function Onboarding() {
                     <div>
                       <h3>{p.public_name}</h3>
                       <p className="help">
-                        {selectedSchool?.short_name} · {p.grade?.charAt(0)}
-                        {p.class_letter}
+                        {selectedSchool?.short_name} · {classLabel(p.grade, p.class_letter)}
                       </p>
                     </div>
                   </div>
@@ -402,8 +419,7 @@ export function Onboarding() {
                       <span>
                         {selectedSchool?.name}
                         <br />
-                        {p.grade?.charAt(0)}
-                        {p.class_letter} · {t(`onboarding.shifts.${p.shift}`)}
+                        {classLabel(p.grade, p.class_letter)} · {t(`onboarding.shifts.${p.shift}`)}
                       </span>
                     </div>
                     <p className="player-code">{p.user_code}</p>

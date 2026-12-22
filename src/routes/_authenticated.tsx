@@ -7,7 +7,15 @@ export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location, context }) => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/entrar" });
-    const profile = await context.queryClient.ensureQueryData(profileOptions(data.user.id));
+    let profile = await context.queryClient.ensureQueryData(profileOptions(data.user.id));
+    if (profile.status !== "active" && !profile.blocked_underage) {
+      // Suspensão vencida: pede ao banco para reativar antes de deslogar (função da migração 0004;
+      // se ainda não foi aplicada, o erro é ignorado e vale o comportamento antigo).
+      const refreshed = await supabase.rpc("refresh_my_status");
+      if (!refreshed.error) {
+        profile = await context.queryClient.fetchQuery({ ...profileOptions(data.user.id), staleTime: 0 });
+      }
+    }
     if (profile.blocked_underage || profile.status !== "active") {
       await supabase.auth.signOut();
       throw redirect({ to: "/entrar" });

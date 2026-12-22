@@ -1,0 +1,124 @@
+{
+  "pt-BR": {
+    "batalhaNaval": {
+      "name": "Batalha naval",
+      "ships": {
+        "porta-avioes": "Porta-aviões",
+        "encouracado": "Encouraçado",
+        "cruzador": "Cruzador",
+        "submarino": "Submarino",
+        "destroier": "Destróier"
+      },
+      "board": {
+        "setupTitle": "Posicione sua frota",
+        "setupHint": "Escolha um navio e toque na grade. Navios não podem se encostar, nem na diagonal.",
+        "rotate": "Girar",
+        "random": "Aleatório",
+        "clear": "Limpar",
+        "confirm": "Confirmar frota",
+        "waitingOpponent": "Frota pronta. Esperando o adversário posicionar…",
+        "opponentReady": "Adversário já posicionou",
+        "myFleet": "Minha frota",
+        "myShots": "Meus tiros",
+        "yourTurn": "Sua vez: atire",
+        "opponentTurn": "Vez do adversário",
+        "cell": "Casa {{cell}}",
+        "cellMiss": "Casa {{cell}}: água",
+        "cellHit": "Casa {{cell}}: acerto",
+        "cellSunk": "Casa {{cell}}: navio afundado",
+        "cellShip": "Casa {{cell}}: {{ship}}",
+        "fireAt": "Atirar em {{cell}}",
+        "placeAt": "Colocar {{ship}} em {{cell}}",
+        "miss": "Água",
+        "hit": "Acertou!",
+        "sunk": "Afundou o {{ship}}!",
+        "theyMiss": "O adversário errou",
+        "theyHit": "Você foi atingido!",
+        "theySunk": "Afundaram seu {{ship}}",
+        "afloat": "Flutuando",
+        "sunkLabel": "Afundado",
+        "enemyFleet": "Frota inimiga",
+        "shotsCount": "{{n}} tiros",
+        "accuracy": "{{n}}% de acerto",
+        "selected": "{{ship}} selecionado",
+        "horizontal": "Horizontal",
+        "vertical": "Vertical",
+        "errors": {
+          "touching": "Encostou em outro navio",
+          "overlap": "Em cima de outro navio",
+          "out-of-bounds": "Saiu da grade"
+        },
+        "win": "Vitória",
+        "loss": "Derrota",
+        "timeouts": "Tempo esgotado {{n}} de 3",
+        "reasons": {
+          "fleet-sunk": "Frota inteira afundada",
+          "timeout": "Tempo esgotado",
+          "resign": "Desistência",
+          "disconnect": "Desconexão"
+        }
+      }
+    }
+  },
+  "en": {
+    "batalhaNaval": {
+      "name": "Battleship",
+      "ships": {
+        "porta-avioes": "Carrier",
+        "encouracado": "Battleship",
+        "cruzador": "Cruiser",
+        "submarino": "Submarine",
+        "destroier": "Destroyer"
+      },
+      "board": {
+        "setupTitle": "Place your fleet",
+        "setupHint": "Pick a ship and tap the grid. Ships can't touch, not even diagonally.",
+        "rotate": "Rotate",
+        "random": "Random",
+        "clear": "Clear",
+        "confirm": "Confirm fleet",
+        "waitingOpponent": "Fleet ready. Waiting for the opponent…",
+        "opponentReady": "Opponent is ready",
+        "myFleet": "My fleet",
+        "myShots": "My shots",
+        "yourTurn": "Your turn: fire",
+        "opponentTurn": "Opponent's turn",
+        "cell": "Cell {{cell}}",
+        "cellMiss": "Cell {{cell}}: miss",
+        "cellHit": "Cell {{cell}}: hit",
+        "cellSunk": "Cell {{cell}}: sunk ship",
+        "cellShip": "Cell {{cell}}: {{ship}}",
+        "fireAt": "Fire at {{cell}}",
+        "placeAt": "Place {{ship}} at {{cell}}",
+        "miss": "Miss",
+        "hit": "Hit!",
+        "sunk": "You sank the {{ship}}!",
+        "theyMiss": "Opponent missed",
+        "theyHit": "You were hit!",
+        "theySunk": "They sank your {{ship}}",
+        "afloat": "Afloat",
+        "sunkLabel": "Sunk",
+        "enemyFleet": "Enemy fleet",
+        "shotsCount": "{{n}} shots",
+        "accuracy": "{{n}}% accuracy",
+        "selected": "{{ship}} selected",
+        "horizontal": "Horizontal",
+        "vertical": "Vertical",
+        "errors": {
+          "touching": "Touches another ship",
+          "overlap": "Overlaps another ship",
+          "out-of-bounds": "Off the grid"
+        },
+        "win": "Victory",
+        "loss": "Defeat",
+        "timeouts": "Timed out {{n}} of 3",
+        "reasons": {
+          "fleet-sunk": "Whole fleet sunk",
+          "timeout": "Time ran out",
+          "resign": "Resigned",
+          "disconnect": "Disconnected"
+        }
+      }
+    }
+  }
+}

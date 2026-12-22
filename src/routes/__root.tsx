@@ -14,19 +14,35 @@ import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 import "@/lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
-import { AppShell, ConnectionNotice } from "@/components/layout/layout";
+import { AppShell, ConnectionNotice, PublicHeader, Footer } from "@/components/layout/layout";
+import { SegmentDigit } from "@/components/landing/scoreboard";
 import { Loading, Button } from "@/components/classwars/ui";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 function NotFound() {
   const { t } = useTranslation();
   return (
-    <main className="app-main stack">
-      <h1>404</h1>
-      <p>{t("common.noResults")}</p>
-      <Link to="/" className="btn">
-        {t("nav.home")}
-      </Link>
-    </main>
+    <div className="cw-public">
+      <PublicHeader />
+      <main className="cw-lost">
+        <p className="cw-page-kicker">{t("site.notFound.kicker")}</p>
+        <div className="cw-lost-code" aria-hidden="true">
+          <SegmentDigit char="4" />
+          <SegmentDigit char="0" />
+          <SegmentDigit char="4" />
+        </div>
+        <h1>{t("site.notFound.title")}</h1>
+        <p>{t("site.notFound.text")}</p>
+        <div className="cw-lost-actions">
+          <Link to="/" className="btn primary" data-burst>
+            {t("site.notFound.home")}
+          </Link>
+          <Link to="/faq" className="btn">
+            {t("site.notFound.faq")}
+          </Link>
+        </div>
+      </main>
+      <Footer />
+    </div>
   );
 }
 function ErrorPage({ error, reset }: ErrorComponentProps) {
@@ -36,20 +52,30 @@ function ErrorPage({ error, reset }: ErrorComponentProps) {
     reportLovableError(error, { boundary: "classwars-root" });
   }, [error]);
   return (
-    <main className="app-main stack">
-      <h1>{t("common.error")}</h1>
-      <Button
-        onClick={() => {
-          void router.invalidate();
-          reset();
-        }}
-      >
-        {t("common.retry")}
-      </Button>
-      <Link to="/">{t("nav.home")}</Link>
+    <main className="cw-lost" role="alert">
+      <p className="cw-page-kicker">{t("site.error.kicker")}</p>
+      <h1>{t("site.error.title")}</h1>
+      <p>{t("site.error.text")}</p>
+      <div className="cw-lost-actions">
+        <Button
+          variant="primary"
+          onClick={() => {
+            void router.invalidate();
+            reset();
+          }}
+        >
+          {t("site.error.retry")}
+        </Button>
+        <Link to="/" className="btn">
+          {t("site.error.home")}
+        </Link>
+      </div>
     </main>
   );
 }
+// Aplica o tema salvo antes da primeira pintura (evita piscar escuro para quem usa o claro).
+const THEME_BOOT =
+  "try{var t=localStorage.getItem('classwars-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}";
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -61,7 +87,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Competições de jogos de tabuleiro e cartas entre alunos, turmas e escolas.",
       },
       { property: "og:title", content: "ClassWars — Sua escola contra todas" },
-      { property: "og:description", content: "Sua turma. Seu time. Sua vez." },
+      {
+        property: "og:description",
+        content:
+          "Sua escola contra todas. Xadrez, damas, dominó, batalha naval e truco valendo ponto pra sua escola.",
+      },
+      { property: "og:image", content: "https://classwars.lovable.app/og.png" },
+      { name: "color-scheme", content: "dark light" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0A0A0A" },
@@ -75,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75,800;75,900;100,400;100,500;100,600;100,700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75,800;75,900;100,400;100,500;100,600;100,700&family=JetBrains+Mono:wght@400;700&display=swap",
       },
     ],
   }),
@@ -86,8 +118,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         <HeadContent />
       </head>
       <body>

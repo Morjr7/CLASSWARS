@@ -1,0 +1,38 @@
+{
+  "pt-BR": {
+    "escolas": {
+      "search": {
+        "placeholder": "Nome da escola, bairro ou código INEP",
+        "tooShort": "Digite pelo menos 3 letras.",
+        "empty": "Não achamos “{{query}}”.",
+        "tryState": "Tente ligar “buscar no estado todo” — às vezes a escola está cadastrada em outra cidade.",
+        "missing": "Não achei minha escola",
+        "hint": "Pode digitar sem acento e as palavras em qualquer ordem. Ex.: “joao silva estadual”."
+      },
+      "network": {
+        "federal": "Federal",
+        "estadual": "Estadual",
+        "municipal": "Municipal",
+        "privada": "Particular"
+      }
+    }
+  },
+  "en": {
+    "escolas": {
+      "search": {
+        "placeholder": "School name, neighborhood or INEP code",
+        "tooShort": "Type at least 3 letters.",
+        "empty": "We couldn't find “{{query}}”.",
+        "tryState": "Try turning on “search the whole state”.",
+        "missing": "I can't find my school",
+        "hint": "No accents needed, words in any order."
+      },
+      "network": {
+        "federal": "Federal",
+        "estadual": "State",
+        "municipal": "Municipal",
+        "privada": "Private"
+      }
+    }
+  }
+}

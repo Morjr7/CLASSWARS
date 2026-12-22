@@ -1,0 +1,18 @@
+{
+  "pt-BR": {
+    "settings": {
+      "schoolUnlockedNow": "Você já pode trocar de escola, se precisar."
+    },
+    "onboarding": {
+      "cityTypeMore": "Não achou? Digite o começo do nome da sua cidade."
+    }
+  },
+  "en": {
+    "settings": {
+      "schoolUnlockedNow": "You can change your school now if you need to."
+    },
+    "onboarding": {
+      "cityTypeMore": "Can't see it? Type the start of your city's name."
+    }
+  }
+}
