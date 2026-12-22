@@ -62,8 +62,7 @@
         "prev": "Lance anterior",
         "next": "Próximo lance",
         "last": "Último lance"
-      },
-      "boardTheme": "Tabuleiro de madeira"
+      }
     }
   },
   "en": {
@@ -129,8 +128,7 @@
         "prev": "Previous move",
         "next": "Next move",
         "last": "Last move"
-      },
-      "boardTheme": "Wooden board"
+      }
     }
   }
 }
