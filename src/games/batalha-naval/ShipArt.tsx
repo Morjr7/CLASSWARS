@@ -65,7 +65,7 @@ export function ShipSvg({ id, len, dir, kind }: { id: ShipId; len: number; dir: 
       : kind === "preview"
         ? { stroke: "#c8f135", fill: "rgba(200,241,53,.12)", deck: "#c8f135" }
         : kind === "sunk"
-          ? { stroke: "#e0453c", fill: "#1a1a1a", deck: "#3a3a3a" }
+          ? { stroke: "#5a5a5a", fill: "#000", deck: "#000" }
           : kind === "sel"
             ? { stroke: "#c8f135", fill: "#262626", deck: "#c8f135" }
             : { stroke: "#f4f2ec", fill: "#262626", deck: "#8a8a8a" };
@@ -73,11 +73,8 @@ export function ShipSvg({ id, len, dir, kind }: { id: ShipId; len: number; dir: 
   const vh = dir === "h" ? U : L;
   return (
     <svg viewBox={`0 0 ${vw} ${vh}`} width="100%" height="100%" aria-hidden="true" style={{ display: "block", overflow: "visible" }}>
-      <g transform={dir === "v" ? `translate(${U} 0) rotate(90)` : undefined} strokeDasharray={kind === "preview" ? "3 2" : undefined}>
+      <g transform={dir === "v" ? `translate(${U} 0) rotate(90)` : undefined} strokeDasharray={kind === "preview" || kind === "bad" ? "3 2" : undefined}>
         <Hull id={id} len={len} {...pal} />
-        {kind === "sunk" && (
-          <path d={`M4 4 L${L - 4} 16 M4 16 L${L - 4} 4`} stroke="#e0453c" strokeWidth={1.2} opacity={0.6} />
-        )}
       </g>
     </svg>
   );

@@ -1,5 +1,6 @@
 // Tabuleiro de xadrez do ClassWars: clicar ou arrastar, pré-lance, setas/círculos com o botão direito,
-// animação da peça deslizando, explosão na captura, xeque pulsando, promoção e tela de fim de jogo.
+// animação da peça deslizando (200ms, como o Lichess), peça comida a 50% durante o lance, xeque pulsando,
+// promoção, revisão de lances (◀ ▶), dois conjuntos de peças e tela de fim de jogo.
 import { Chess } from "chess.js";
 import {
   useEffect,
@@ -9,9 +10,17 @@ import {
   useState,
   type KeyboardEvent,
   type PointerEvent,
+  type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowsClockwise, X } from "@phosphor-icons/react";
+import {
+  ArrowsClockwise,
+  CaretDoubleLeft,
+  CaretDoubleRight,
+  CaretLeft,
+  CaretRight,
+  X,
+} from "@phosphor-icons/react";
 import type { BoardProps } from "../types";
 import {
   fastMoves,
@@ -25,11 +34,27 @@ import {
   type ChessView,
   type PromotionPiece,
 } from "./engine";
-import { PieceSvg } from "./pieces";
+import { PieceSvg, PIECE_SETS, type PieceSet } from "./pieces";
 import { BOARD_CSS } from "./boardCss";
 
 const FILES = "abcdefgh";
-type Arrow = { from: string; to: string };
+/** Pincel das setas e círculos: limão (padrão) ou branco (Shift/Alt + botão direito). */
+type Brush = "lime" | "white";
+type Arrow = { from: string; to: string; brush: Brush };
+type Mark = { sq: string; brush: Brush };
+/** Tempo do deslize da peça (Lichess: 200ms, cubic in-out). */
+const MOVE_MS = 200;
+const MOVE_EASE = "cubic-bezier(.65,0,.35,1)";
+const SET_KEY = "cw.xadrez.pieces";
+
+function readPieceSet(): PieceSet {
+  try {
+    const v = window.localStorage.getItem(SET_KEY);
+    return v === "figurinha" ? "figurinha" : "clube";
+  } catch {
+    return "clube";
+  }
+}
 
 const reducedMotion = () =>
   typeof window !== "undefined" &&
@@ -56,12 +81,25 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
   const flipped = (seat === 1) !== userFlip;
   const boardRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [drag, setDrag] = useState<{ from: string; x: number; y: number; moved: boolean } | null>(
-    null,
-  );
+  const [drag, setDrag] = useState<{
+    from: string;
+    x: number;
+    y: number;
+    sx: number;
+    sy: number;
+    moved: boolean;
+    /** já estava selecionada: soltar sem arrastar tira a seleção (tocar-tocar) */
+    wasSel: boolean;
+    touch: boolean;
+  } | null>(null);
+  const [pieceSet, setPieceSet] = useState<PieceSet>(readPieceSet);
+  const [setSwap, setSetSwap] = useState(0);
+  /** lance em revisão (null = ao vivo); 0 = posição inicial */
+  const [reviewPly, setReviewPly] = useState<number | null>(null);
+  const [rightCur, setRightCur] = useState<string | null>(null);
   const [promo, setPromo] = useState<{ from: string; to: string } | null>(null);
   const [premove, setPremove] = useState<ChessMove | null>(null);
-  const [circles, setCircles] = useState<string[]>([]);
+  const [circles, setCircles] = useState<Mark[]>([]);
   const [arrows, setArrows] = useState<Arrow[]>([]);
   const [focusSq, setFocusSq] = useState<string>(myColor === "w" ? "e2" : "e7");
   const [endOpen, setEndOpen] = useState(true);
@@ -69,7 +107,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
   const [intro, setIntro] = useState(() => view.history.length === 0 && !view.result);
   useEffect(() => {
     if (!intro) return;
-    const id = window.setTimeout(() => setIntro(false), 1500);
+    const id = window.setTimeout(() => setIntro(false), 650);
     return () => window.clearTimeout(id);
   }, [intro]);
   // fim: as peças de quem perdeu tombam
@@ -81,26 +119,43 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
           : "w"
         : myColor
       : null;
-  const rightStart = useRef<string | null>(null);
-  const skipAnim = useRef<string | null>(null);
-  const prevLen = useRef(view.history.length);
+  const rightStart = useRef<{ sq: string; brush: Brush } | null>(null);
+  /** tamanho do histórico em que o lance foi arrastado e solto: encaixa na hora, sem deslizar */
+  const dropped = useRef<number | null>(null);
+
+  const liveLen = view.history.length;
+  const shownLen = reviewPly === null ? liveLen : Math.min(reviewPly, liveLen);
+  const reviewing = shownLen !== liveLen;
+  const prevLen = useRef(shownLen);
+  const fen = reviewing
+    ? shownLen === 0
+      ? view.startFen
+      : (view.history[shownLen - 1]?.fen ?? view.fen)
+    : view.fen;
+  const instant = dropped.current === shownLen && !reviewing;
+  // chegou lance novo: volta para o ao vivo
+  useEffect(() => setReviewPly(null), [liveLen]);
 
   const over = !!view.result;
   const premoveMode = !canAct && !over;
-  const pieces = useMemo(() => piecesFromFen(view.fen), [view.fen]);
+  const pieces = useMemo(() => piecesFromFen(fen), [fen]);
   const pieceAt = useMemo(() => new Map(pieces.map((p) => [p.square, p])), [pieces]);
   const legal = useMemo(
     () =>
-      over ? [] : canAct ? movesFor(view.fen, myColor, false) : movesFor(view.fen, myColor, true),
-    [view.fen, canAct, over, myColor],
+      over || reviewing
+        ? []
+        : canAct
+          ? movesFor(view.fen, myColor, false)
+          : movesFor(view.fen, myColor, true),
+    [view.fen, canAct, over, myColor, reviewing],
   );
-  const last = view.history[view.history.length - 1];
-  const inCheck = useMemo(() => isInCheck(view.fen), [view.fen]);
-  const sideToMove: ChessColor = view.fen.split(" ")[1] === "b" ? "b" : "w";
+  const last = shownLen > 0 ? view.history[shownLen - 1] : undefined;
+  const inCheck = useMemo(() => isInCheck(fen), [fen]);
+  const sideToMove: ChessColor = fen.split(" ")[1] === "b" ? "b" : "w";
   const checkSq = inCheck
     ? pieces.find((p) => p.type === "k" && p.color === sideToMove)?.square
     : undefined;
-  const material = useMemo(() => materialSummary(view.fen), [view.fen]);
+  const material = useMemo(() => materialSummary(fen), [fen]);
   const targets = useMemo(
     () => new Set(selected ? legal.filter((m) => m.from === selected).map((m) => m.to) : []),
     [legal, selected],
@@ -132,58 +187,85 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
     return fromDisplay(c, r);
   };
 
-  // animação da peça deslizando (FLIP com Web Animations)
+  // animação da peça deslizando (FLIP com Web Animations): 200ms, cubic in-out, sem pulo.
+  // Ao soltar uma peça arrastada não há deslize (encaixa na hora); voltar na revisão desliza ao contrário.
   useLayoutEffect(() => {
-    const len = view.history.length;
-    const grew = len === prevLen.current + 1;
+    const len = shownLen;
+    const prev = prevLen.current;
     prevLen.current = len;
-    if (!grew || !last || reducedMotion()) return;
-    if (skipAnim.current === last.to) {
-      skipAnim.current = null;
-      return;
-    }
-    const slide = (from: string, to: string) => {
-      const el = boardRef.current?.querySelector<HTMLElement>(`[data-piece="${to}"]`);
+    const forward = len === prev + 1;
+    const back = len === prev - 1;
+    if ((!forward && !back) || reducedMotion()) return;
+    const board = boardRef.current;
+    if (!board) return;
+    const slide = (from: string, to: string, settle: boolean) => {
+      const el = board.querySelector<HTMLElement>(`[data-piece="${to}"]`);
       if (!el || typeof el.animate !== "function") return;
       const a = toDisplay(from);
       const b = toDisplay(to);
-      el.animate(
+      el.style.zIndex = "5";
+      const anim = el.animate(
         [
-          { transform: `translate(${(a.c - b.c) * 100}%, ${(a.r - b.r) * 100}%) scale(1)` },
-          {
-            transform: `translate(${(a.c - b.c) * 45}%, ${(a.r - b.r) * 45 - 10}%) scale(1.14)`,
-            offset: 0.55,
-          },
-          { transform: "translate(0,0) scale(1.08,.86)", offset: 0.86 },
-          { transform: "translate(0,0) scale(1)" },
+          { transform: `translate(${(a.c - b.c) * 100}%, ${(a.r - b.r) * 100}%)` },
+          { transform: "translate(0,0)" },
         ],
-        { duration: 300, easing: "cubic-bezier(.3,.8,.3,1)" },
+        { duration: MOVE_MS, easing: MOVE_EASE },
       );
+      anim.onfinish = anim.oncancel = () => {
+        el.style.zIndex = "";
+      };
+      // pouso: achata 90ms e volta (squash & stretch curto)
+      const fx = el.querySelector<HTMLElement>(".cwx-fx");
+      if (settle && fx && typeof fx.animate === "function")
+        fx.animate(
+          [
+            { transform: "scale(1)" },
+            { transform: "scale(1.1,.9)", offset: 0.4 },
+            { transform: "scale(1)" },
+          ],
+          { duration: 150, delay: MOVE_MS - 20, easing: "cubic-bezier(.3,.7,.4,1)" },
+        );
     };
-    slide(last.from, last.to);
-    if (last.check && boardRef.current && typeof boardRef.current.animate === "function") {
-      const mate = /#$/.test(last.san);
-      boardRef.current.animate(
-        mate
-          ? [{ transform: "scale(1)" }, { transform: "scale(1.035) rotate(-.6deg)" }, { transform: "scale(1)" }]
-          : [
-              { transform: "translateX(0)" },
-              { transform: "translateX(-6px) rotate(-.5deg)" },
-              { transform: "translateX(5px) rotate(.4deg)" },
-              { transform: "translateX(-3px)" },
-              { transform: "translateX(0)" },
-            ],
-        { duration: mate ? 1400 : 380, delay: 220, easing: "ease-in-out" },
-      );
+    if (back) {
+      const undone = view.history[len];
+      if (!undone) return;
+      slide(undone.to, undone.from, false);
+      if (undone.castle) {
+        const rank = undone.color === "w" ? "1" : "8";
+        if (undone.castle === "k") slide(`f${rank}`, `h${rank}`, false);
+        else slide(`d${rank}`, `a${rank}`, false);
+      }
+      return;
     }
-    if (last.captured || last.check) navigator.vibrate?.(last.check ? [20, 40, 20] : 25);
+    if (!last) return;
+    const isDrop = dropped.current === len;
+    if (!isDrop) slide(last.from, last.to, !!last.captured || !!last.check);
     if (last.castle) {
       const rank = last.color === "w" ? "1" : "8";
-      if (last.castle === "k") slide(`h${rank}`, `f${rank}`);
-      else slide(`a${rank}`, `d${rank}`);
+      if (last.castle === "k") slide(`h${rank}`, `f${rank}`, false);
+      else slide(`a${rank}`, `d${rank}`, false);
     }
+    if (reviewing) return;
+    const hit = isDrop ? 0 : MOVE_MS;
+    if (last.check && typeof board.animate === "function") {
+      const mate = /#$/.test(last.san);
+      // tremor curto com decaimento (xeque 4px; mate 6px e 200ms, como pede o catálogo)
+      const a = mate ? 6 : 4;
+      board.animate(
+        [
+          { transform: "translate(0,0)" },
+          { transform: `translate(${-a}px,${a * 0.3}px) rotate(-.4deg)` },
+          { transform: `translate(${a * 0.6}px,${-a * 0.2}px) rotate(.3deg)` },
+          { transform: `translate(${-a * 0.25}px,0)` },
+          { transform: "translate(0,0)" },
+        ],
+        { duration: mate ? 200 : 260, delay: hit, easing: "ease-out" },
+      );
+    }
+    if (last.captured || last.check)
+      window.setTimeout(() => navigator.vibrate?.(last.check ? [20, 40, 20] : 18), hit);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view.history.length]);
+  }, [shownLen]);
 
   // executa o pré-lance quando chega a nossa vez
   useEffect(() => {
@@ -211,12 +293,16 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
       setPromo({ from, to });
       return true;
     }
-    if (dragged) skipAnim.current = to;
+    dropped.current = dragged ? liveLen + 1 : null;
     onMove({ from, to });
     return true;
   };
 
   const activate = (sq: string, dragged = false) => {
+    if (reviewing) {
+      setReviewPly(null);
+      return;
+    }
     if (over || promo) return;
     if (selected && selected !== sq && targets.has(sq)) {
       attempt(selected, sq, dragged);
@@ -235,12 +321,19 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
     const sq = squareFromPoint(e.clientX, e.clientY);
     if (!sq) return;
     if (e.button === 2) {
-      rightStart.current = sq;
+      rightStart.current = { sq, brush: e.shiftKey || e.altKey ? "white" : "lime" };
+      setRightCur(sq);
+      setSelected(null);
       return;
     }
     if (e.button !== 0) return;
     setCircles([]);
     setArrows([]);
+    if (reviewing) {
+      // tocar no tabuleiro durante a revisão volta para a posição ao vivo
+      setReviewPly(null);
+      return;
+    }
     if (over || promo) return;
     if (selected && targets.has(sq)) {
       attempt(selected, sq, false);
@@ -249,23 +342,56 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
     const p = pieceAt.get(sq);
     if (p && p.color === myColor) {
       const rect = boardRef.current!.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
       setSelected(sq);
       setFocusSq(sq);
-      setDrag({ from: sq, x: e.clientX - rect.left, y: e.clientY - rect.top, moved: false });
+      setDrag({
+        from: sq,
+        x,
+        y,
+        sx: x,
+        sy: y,
+        moved: false,
+        wasSel: selected === sq,
+        touch: e.pointerType === "touch",
+      });
       boardRef.current?.setPointerCapture?.(e.pointerId);
       return;
     }
+    // casa vazia ou peça do outro: limpa seleção e cancela o pré-lance (queixa nº 1 no celular)
     setSelected(null);
     setPremove(null);
   };
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (rightStart.current) {
+      const sq = squareFromPoint(e.clientX, e.clientY);
+      if (sq !== rightCur) setRightCur(sq);
+      return;
+    }
     if (!drag) return;
     const rect = boardRef.current!.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    const moved = drag.moved || Math.hypot(x - drag.x, y - drag.y) > 4;
+    // Lichess: o arraste só começa depois de 3px (no toque, 6px, para o tocar-tocar não virar arraste)
+    const moved = drag.moved || Math.hypot(x - drag.sx, y - drag.sy) > (drag.touch ? 6 : 3);
     setDrag({ ...drag, x, y, moved });
+  };
+
+  /** Soltou fora de um destino: a peça volta voando para a casa de origem (160ms). */
+  const snapBack = (from: string, x: number, y: number) => {
+    const board = boardRef.current;
+    const el = board?.querySelector<HTMLElement>(`[data-piece="${from}"]`);
+    if (!board || !el || typeof el.animate !== "function" || reducedMotion()) return;
+    const cell = board.clientWidth / 8 || 1;
+    const o = toDisplay(from);
+    const dx = (x - (o.c + 0.5) * cell) / cell;
+    const dy = (y - (o.r + 0.5) * cell) / cell;
+    el.animate(
+      [{ transform: `translate(${dx * 100}%, ${dy * 100}%)` }, { transform: "translate(0,0)" }],
+      { duration: 160, easing: "cubic-bezier(.2,.8,.2,1)" },
+    );
   };
 
   const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
@@ -273,23 +399,34 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
     if (e.button === 2) {
       const start = rightStart.current;
       rightStart.current = null;
+      setRightCur(null);
       if (!start || !sq) return;
-      if (start === sq)
-        setCircles((c) => (c.includes(sq) ? c.filter((x) => x !== sq) : [...c, sq]));
+      const brush = start.brush;
+      if (start.sq === sq)
+        setCircles((c) =>
+          c.some((m) => m.sq === sq && m.brush === brush)
+            ? c.filter((m) => m.sq !== sq)
+            : [...c.filter((m) => m.sq !== sq), { sq, brush }],
+        );
       else
         setArrows((a) =>
-          a.some((x) => x.from === start && x.to === sq)
-            ? a.filter((x) => !(x.from === start && x.to === sq))
-            : [...a, { from: start, to: sq }],
+          a.some((x) => x.from === start.sq && x.to === sq && x.brush === brush)
+            ? a.filter((x) => !(x.from === start.sq && x.to === sq))
+            : [...a.filter((x) => !(x.from === start.sq && x.to === sq)), { from: start.sq, to: sq, brush }],
         );
       return;
     }
     if (!drag) return;
     const d = drag;
     setDrag(null);
-    if (d.moved && sq && sq !== d.from) {
-      if (!attempt(d.from, sq, true)) setSelected(null);
+    if (!d.moved) {
+      // tocar-tocar: tocar de novo na peça já escolhida tira a seleção
+      if (d.wasSel && sq === d.from) setSelected(null);
+      return;
     }
+    if (sq && sq !== d.from && attempt(d.from, sq, true)) return;
+    setSelected(null);
+    snapBack(d.from, d.x, d.y);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, sq: string) => {
@@ -320,6 +457,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
 
   const choosePromo = (p: PromotionPiece) => {
     if (!promo) return;
+    dropped.current = null;
     onMove({ from: promo.from, to: promo.to, promotion: p });
     setPromo(null);
   };
@@ -345,25 +483,72 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
     : null;
   const premoveSquares = premove ? [premove.from, premove.to] : [];
 
+  const changeSet = () => {
+    const next = PIECE_SETS[(PIECE_SETS.indexOf(pieceSet) + 1) % PIECE_SETS.length]!;
+    setPieceSet(next);
+    setSetSwap((n) => n + 1);
+    try {
+      window.localStorage.setItem(SET_KEY, next);
+    } catch {
+      /* sem armazenamento: vale só nesta partida */
+    }
+  };
+  const goTo = (ply: number) => {
+    const n = Math.max(0, Math.min(liveLen, ply));
+    setSelected(null);
+    setReviewPly(n === liveLen ? null : n);
+  };
+  // atraso dos efeitos de impacto: esperam a peça chegar (zero quando a peça foi solta arrastando)
+  const hitDelay = `${instant || reducedMotion() ? 0 : MOVE_MS - 10}ms`;
+  const rightPreview =
+    rightStart.current && rightCur && rightCur !== rightStart.current.sq
+      ? { from: rightStart.current.sq, to: rightCur, brush: rightStart.current.brush }
+      : null;
+  const drawn: (Arrow & { preview?: boolean })[] = rightPreview
+    ? [...arrows, { ...rightPreview, preview: true }]
+    : arrows;
+
   return (
-    <div className="cwx-root" onContextMenu={(e) => e.preventDefault()}>
+    <div
+      className={[
+        "cwx-root",
+        `cwx-set-${pieceSet}`,
+        reviewing ? "cwx-reviewing" : "",
+        canAct && !over ? "cwx-myturn" : "",
+      ].join(" ")}
+      onContextMenu={(e) => e.preventDefault()}
+    >
       <style>{BOARD_CSS}</style>
-      <CapturedRow pieces={capturedBy(oppColor)} color={myColor} lead={lead(oppColor)} />
+      <CapturedRow
+        pieces={capturedBy(oppColor)}
+        color={myColor}
+        lead={lead(oppColor)}
+        set={pieceSet}
+      />
       <div
         ref={boardRef}
-        className={view.result?.reason === "checkmate" ? "cwx-board cwx-mate" : "cwx-board"}
+        className={
+          (view.result?.reason === "checkmate" && !reviewing ? "cwx-board cwx-mate" : "cwx-board") +
+          (instant ? " cwx-instant" : "")
+        }
+        style={{ ["--hit" as string]: hitDelay }}
         role="grid"
         aria-label={t("xadrez.board")}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={() => setDrag(null)}
+        onPointerCancel={() => {
+          setDrag(null);
+          rightStart.current = null;
+          setRightCur(null);
+        }}
       >
         {Array.from({ length: 64 }, (_, i) => {
           const c = i % 8;
           const r = Math.floor(i / 8);
           const sq = fromDisplay(c, r);
           const dark = (FILES.indexOf(sq[0] as string) + Number(sq[1])) % 2 === 1;
+          const own = pieceAt.get(sq)?.color === myColor && !over && !reviewing;
           const cls = [
             "cwx-sq",
             dark ? "cwx-dark" : "cwx-light",
@@ -371,6 +556,8 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
             selected === sq ? "cwx-sel" : "",
             premoveSquares.includes(sq) ? "cwx-pre" : "",
             checkSq === sq ? "cwx-check" : "",
+            targets.has(sq) ? "cwx-target" : "",
+            own ? "cwx-own" : "",
             drag?.moved &&
             squareFromPointCache(drag, boardRef.current, fromDisplay) === sq &&
             targets.has(sq)
@@ -390,7 +577,8 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
               onKeyDown={(e) => onKeyDown(e, sq)}
               onFocus={() => setFocusSq(sq)}
             >
-              {c === 0 && <span className="cwx-rank">{sq[1]}</span>}
+              {/* coordenadas por dentro das casas, como no Lichess: números à direita, letras embaixo */}
+              {c === 7 && <span className="cwx-rank">{sq[1]}</span>}
               {r === 7 && <span className="cwx-file">{sq[0]}</span>}
               {targets.has(sq) && (
                 <span
@@ -398,16 +586,28 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
                   style={{ animationDelay: `${waveDelay(selected, sq)}ms` }}
                 />
               )}
-              {circles.includes(sq) && <span className="cwx-circle" />}
+              {circles.map((m) =>
+                m.sq === sq ? (
+                  <span key={m.brush} className={`cwx-circle cwx-brush-${m.brush}`} />
+                ) : null,
+              )}
             </button>
           );
         })}
 
+        {checkSq && (
+          <div
+            key={`chk-ring-${shownLen}`}
+            className="cwx-check-ring"
+            style={posStyle(toDisplay(checkSq))}
+            aria-hidden="true"
+          />
+        )}
+
         {pieces.map((p) => {
           const { c, r } = toDisplay(p.square);
           const dragging = drag?.moved && drag.from === p.square;
-          const animKey =
-            last && last.to === p.square ? `${p.square}:${view.history.length}` : p.square;
+          const animKey = last && last.to === p.square ? `${p.square}:${shownLen}` : p.square;
           return (
             <div
               key={animKey}
@@ -418,66 +618,84 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
                 selected === p.square && !dragging ? "cwx-lifted" : "",
                 last?.promotion && last.to === p.square ? "cwx-promoted" : "",
                 intro ? "cwx-intro" : "",
-                loserColor === p.color ? (p.type === "k" ? "cwx-topple cwx-topple-k" : "cwx-topple") : "",
+                loserColor === p.color && !reviewing
+                  ? p.type === "k"
+                    ? "cwx-topple cwx-topple-k"
+                    : "cwx-topple"
+                  : "",
               ].join(" ")}
               style={{
                 left: `${c * 12.5}%`,
                 top: `${r * 12.5}%`,
                 ["--d" as string]: intro
-                  ? `${r * 70 + c * 22}ms`
+                  ? `${(flipped ? 7 - r : r) * 26 + c * 4}ms`
                   : loserColor === p.color
-                    ? `${p.type === "k" ? 0 : 250 + ((c * 3 + r * 5) % 9) * 60}ms`
+                    ? `${p.type === "k" ? 0 : 200 + ((c * 3 + r * 5) % 9) * 40}ms`
                     : undefined,
                 ["--rot" as string]: (c + r) % 2 ? "-84deg" : "84deg",
               }}
             >
               <span className="cwx-fx">
-                <PieceSvg type={p.type} color={p.color} className="cwx-svg" />
+                <span key={setSwap} className={setSwap ? "cwx-swap" : "cwx-swapless"}>
+                  <PieceSvg type={p.type} color={p.color} set={pieceSet} className="cwx-svg" />
+                </span>
               </span>
             </div>
           );
         })}
 
-        {last && !intro && (
+        {last && !intro && !instant && (
           <div
-            key={`trail-${view.history.length}`}
+            key={`trail-${shownLen}`}
             className="cwx-trail"
             style={trailStyle(toDisplay(last.from), toDisplay(last.to))}
           />
         )}
 
-        {captureSq && last?.captured && (
+        {/* Lichess: a peça comida fica a 50% enquanto a outra chega e depois some encolhendo */}
+        {captureSq && last?.captured && !reviewing && (
           <div
-            key={`fly-${view.history.length}`}
-            className="cwx-flyout"
-            style={{
-              ...posStyle(toDisplay(captureSq)),
-              ["--fx" as string]: toDisplay(captureSq).c < 4 ? "-160%" : "160%",
-            }}
+            key={`fade-${shownLen}`}
+            className="cwx-fading"
+            style={posStyle(toDisplay(captureSq))}
+            aria-hidden="true"
           >
             <PieceSvg
               type={last.captured}
               color={last.color === "w" ? "b" : "w"}
+              set={pieceSet}
               className="cwx-svg"
             />
           </div>
         )}
 
-        {captureSq && (
+        {captureSq && !reviewing && (
           <div
-            key={`burst-${view.history.length}`}
+            key={`burst-${shownLen}`}
             className="cwx-burst"
             style={posStyle(toDisplay(captureSq))}
+            aria-hidden="true"
           >
             {Array.from({ length: 8 }, (_, k) => (
-              <i key={k} style={{ ["--a" as string]: `${k * 45}deg` }} />
+              <i key={k} style={{ ["--a" as string]: `${k * 45 + 22}deg` }} />
             ))}
           </div>
         )}
 
-        {last?.promotion && (
+        {last?.captured && captureSq && !reviewing && (
           <div
-            key={`promo-fx-${view.history.length}`}
+            key={`pts-${shownLen}`}
+            className={last.color === myColor ? "cwx-points" : "cwx-points cwx-points-opp"}
+            style={posStyle(toDisplay(captureSq))}
+            aria-hidden="true"
+          >
+            +{PIECE_POINTS[last.captured]}
+          </div>
+        )}
+
+        {last?.promotion && !reviewing && (
+          <div
+            key={`promo-fx-${shownLen}`}
             className="cwx-promo-burst"
             style={posStyle(toDisplay(last.to))}
             aria-hidden="true"
@@ -488,25 +706,25 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
           </div>
         )}
 
-        {last?.castle && (
+        {last?.castle && !reviewing && (
           <div
-            key={`castle-${view.history.length}`}
+            key={`castle-${shownLen}`}
             className="cwx-check-badge cwx-castle-badge"
             style={posStyle(toDisplay(last.to))}
             aria-hidden="true"
           >
-            {t("xadrez.castle")}
+            <span>{t("xadrez.castle")}</span>
           </div>
         )}
 
-        {checkSq && (
+        {checkSq && !reviewing && (
           <div
-            key={`chk-${view.history.length}`}
+            key={`chk-${shownLen}`}
             className="cwx-check-badge"
             style={posStyle(toDisplay(checkSq))}
             aria-live="polite"
           >
-            {t("xadrez.check")}
+            <span>{t("xadrez.check")}</span>
           </div>
         )}
 
@@ -515,6 +733,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
             <PieceSvg
               type={pieceAt.get(drag.from)!.type}
               color={pieceAt.get(drag.from)!.color}
+              set={pieceSet}
               className="cwx-svg"
             />
           </div>
@@ -522,33 +741,58 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
 
         <svg className="cwx-arrows" viewBox="0 0 8 8" aria-hidden="true">
           <defs>
-            <marker
-              id="cwx-head"
-              markerWidth="4"
-              markerHeight="4"
-              refX="2.2"
-              refY="2"
-              orient="auto"
-            >
-              <path d="M0,0 L4,2 L0,4 Z" fill="var(--lime)" />
-            </marker>
+            {(["lime", "white"] as Brush[]).map((b) => (
+              <marker
+                key={b}
+                id={`cwx-head-${b}`}
+                markerWidth="4"
+                markerHeight="4"
+                refX="2.05"
+                refY="2"
+                orient="auto"
+                markerUnits="strokeWidth"
+              >
+                <path
+                  d="M0,0 L4,2 L0,4 Z"
+                  fill={b === "lime" ? "var(--lime)" : "#fff"}
+                  stroke="#0a0a0a"
+                  strokeWidth={0.35}
+                  strokeLinejoin="round"
+                />
+              </marker>
+            ))}
           </defs>
-          {arrows.map((a) => {
-            const s = toDisplay(a.from);
-            const e = toDisplay(a.to);
+          {drawn.map((a) => {
+            const s0 = toDisplay(a.from);
+            const e0 = toDisplay(a.to);
+            const dx = e0.c - s0.c;
+            const dy = e0.r - s0.r;
+            const len = Math.hypot(dx, dy) || 1;
+            // recua a ponta para a cabeça da seta terminar no centro da casa
+            const x2 = e0.c + 0.5 - (dx / len) * 0.32;
+            const y2 = e0.r + 0.5 - (dy / len) * 0.32;
+            const common = {
+              x1: s0.c + 0.5,
+              y1: s0.r + 0.5,
+              x2,
+              y2,
+              strokeLinecap: "round" as const,
+            };
             return (
-              <line
-                key={`${a.from}${a.to}`}
-                x1={s.c + 0.5}
-                y1={s.r + 0.5}
-                x2={e.c + 0.5}
-                y2={e.r + 0.5}
-                stroke="var(--lime)"
-                strokeWidth={0.16}
-                strokeOpacity={0.85}
-                markerEnd="url(#cwx-head)"
-                className="cwx-arrow"
-              />
+              <g
+                key={`${a.from}${a.to}${a.preview ? "p" : ""}`}
+                className={a.preview ? "cwx-arrow cwx-arrow-preview" : "cwx-arrow"}
+              >
+                <line {...common} stroke="#0a0a0a" strokeWidth={0.2} />
+                <line
+                  {...common}
+                  stroke={a.brush === "lime" ? "var(--lime)" : "#fff"}
+                  strokeWidth={0.15}
+                  markerEnd={`url(#cwx-head-${a.brush})`}
+                  pathLength={1}
+                  className="cwx-arrow-line"
+                />
+              </g>
             );
           })}
         </svg>
@@ -566,56 +810,81 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
                   key={p}
                   type="button"
                   className="cwx-promo-btn"
-                  style={{ animationDelay: `${k * 55}ms`, ["--k" as string]: k }}
+                  style={{ animationDelay: `${k * 40}ms`, ["--k" as string]: k }}
                   aria-label={`${t("xadrez.promotion")} ${t(`xadrez.pieces.${p}`)}`}
                   autoFocus={k === 0}
                   onClick={() => choosePromo(p)}
                 >
-                  <PieceSvg type={p} color={myColor} className="cwx-svg" />
+                  <PieceSvg type={p} color={myColor} set={pieceSet} className="cwx-svg" />
                 </button>
               ))}
             </div>
             <button
               type="button"
               className="cwx-promo-cancel"
-              aria-label="x"
+              aria-label={t("xadrez.cancel")}
               onClick={() => setPromo(null)}
             />
           </div>
         )}
 
-        {view.result && endOpen && (
+        {reviewing && (
+          <button type="button" className="cwx-review-pill" onClick={() => setReviewPly(null)}>
+            {t("xadrez.reviewing", { n: shownLen })}
+            <span>{t("xadrez.backLive")}</span>
+          </button>
+        )}
+
+        {view.result && endOpen && !reviewing && (
           <EndOverlay view={view} myColor={myColor} seat={seat} onClose={() => setEndOpen(false)} />
         )}
       </div>
       <div className="cwx-bar">
-        <CapturedRow pieces={capturedBy(myColor)} color={oppColor} lead={lead(myColor)} />
-        <button
-          type="button"
-          className="cwx-tool"
-          aria-label={t("xadrez.flip")}
-          title={t("xadrez.flip")}
-          aria-pressed={userFlip}
-          onClick={() => {
-            setUserFlip((f) => !f);
-            setFlipSpin((n) => n + 1);
-            setSelected(null);
-            const el = boardRef.current;
-            if (el && typeof el.animate === "function" && !reducedMotion())
-              el.animate(
-                [
-                  { transform: "perspective(900px) rotateX(0) scale(1)" },
-                  { transform: "perspective(900px) rotateX(18deg) scale(.9)", opacity: 0.55 },
-                  { transform: "perspective(900px) rotateX(0) scale(1)" },
-                ],
-                { duration: 380, easing: "cubic-bezier(.3,.8,.3,1)" },
-              );
-          }}
-        >
-          <span key={flipSpin} className={flipSpin ? "cwx-tool-ico cwx-spin" : "cwx-tool-ico"}>
-            <ArrowsClockwise size={18} weight="bold" aria-hidden="true" />
-          </span>
-        </button>
+        <CapturedRow
+          pieces={capturedBy(myColor)}
+          color={oppColor}
+          lead={lead(myColor)}
+          set={pieceSet}
+        />
+        <div className="cwx-tools">
+          <button
+            type="button"
+            className="cwx-tool"
+            aria-label={t("xadrez.pieceSet", { name: t(`xadrez.sets.${pieceSet}`) })}
+            title={t("xadrez.pieceSet", { name: t(`xadrez.sets.${pieceSet}`) })}
+            onClick={changeSet}
+          >
+            <span key={setSwap} className={setSwap ? "cwx-tool-ico cwx-hop" : "cwx-tool-ico"}>
+              <PieceSvg type="n" color="w" set={pieceSet} className="cwx-tool-piece" />
+            </span>
+          </button>
+          <button
+            type="button"
+            className="cwx-tool"
+            aria-label={t("xadrez.flip")}
+            title={t("xadrez.flip")}
+            aria-pressed={userFlip}
+            onClick={() => {
+              setUserFlip((f) => !f);
+              setFlipSpin((n) => n + 1);
+              setSelected(null);
+              const el = boardRef.current;
+              if (el && typeof el.animate === "function" && !reducedMotion())
+                el.animate(
+                  [
+                    { transform: "perspective(900px) rotateX(0) scale(1)" },
+                    { transform: "perspective(900px) rotateX(14deg) scale(.94)", opacity: 0.6 },
+                    { transform: "perspective(900px) rotateX(0) scale(1)" },
+                  ],
+                  { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" },
+                );
+            }}
+          >
+            <span key={flipSpin} className={flipSpin ? "cwx-tool-ico cwx-spin" : "cwx-tool-ico"}>
+              <ArrowsClockwise size={18} weight="bold" aria-hidden="true" />
+            </span>
+          </button>
+        </div>
       </div>
       {premove && (
         <button
@@ -624,14 +893,37 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
           aria-label={t("xadrez.cancelPremove")}
           onClick={() => setPremove(null)}
         >
-          {t("xadrez.premove")} {premove.from}→{premove.to}
+          <span className="cwx-premove-tag">{t("xadrez.premove")}</span>
+          {pieceAt.get(premove.from) && (
+            <PieceSvg
+              type={pieceAt.get(premove.from)!.type}
+              color={myColor}
+              set={pieceSet}
+              className="cwx-chip-piece"
+            />
+          )}
+          {premove.to}
           <X size={14} weight="bold" aria-hidden="true" />
         </button>
       )}
-      <MoveStrip view={view} label={t("xadrez.moves")} />
+      <MoveList
+        view={view}
+        shown={shownLen}
+        onGo={goTo}
+        set={pieceSet}
+        labels={{
+          list: t("xadrez.moves"),
+          first: t("xadrez.nav.first"),
+          prev: t("xadrez.nav.prev"),
+          next: t("xadrez.nav.next"),
+          last: t("xadrez.nav.last"),
+        }}
+      />
     </div>
   );
 }
+
+const PIECE_POINTS: Record<ChessPieceType, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
 /** Atraso da "onda" de casas possíveis, a partir da peça escolhida. */
 function waveDelay(from: string | null, to: string) {
@@ -677,56 +969,133 @@ function CapturedRow({
   pieces,
   color,
   lead,
+  set,
 }: {
   pieces: ChessPieceType[];
   color: ChessColor;
   lead: number;
+  set: PieceSet;
 }) {
   const { t } = useTranslation();
+  // agrupado por tipo e empilhado (como Lichess/chess.com): peões, cavalos, bispos, torres, dama
+  const order: ChessPieceType[] = ["p", "n", "b", "r", "q"];
+  const groups = order
+    .map((type) => ({ type, n: pieces.filter((p) => p === type).length }))
+    .filter((g) => g.n > 0);
   return (
-    <div className="cwx-captured">
-      {pieces.map((p, i) => (
-        <span
-          key={`${p}${i}`}
-          className="cwx-cap"
-          style={{ animationDelay: `${Math.min(i, 6) * 20}ms` }}
-        >
-          <PieceSvg type={p} color={color} className="cwx-svg" />
+    <div className="cwx-captured" aria-label={t("xadrez.captured")}>
+      {groups.map((g) => (
+        <span key={g.type} className="cwx-cap-group">
+          {Array.from({ length: g.n }, (_, i) => (
+            <span key={i} className="cwx-cap">
+              <PieceSvg type={g.type} color={color} set={set} className="cwx-svg" />
+            </span>
+          ))}
         </span>
       ))}
-      {lead > 0 && <span key={lead} className="cwx-lead">{t("xadrez.advantage", { n: lead })}</span>}
+      {lead > 0 && (
+        <span key={lead} className="cwx-lead">
+          {t("xadrez.advantage", { n: lead })}
+        </span>
+      )}
     </div>
   );
 }
 
-function MoveStrip({ view, label }: { view: ChessView; label: string }) {
+/** Histórico estilo Lichess: pares numerados, lance atual em limão, clique para rever e ◀ ▶. */
+function MoveList({
+  view,
+  shown,
+  onGo,
+  set,
+  labels,
+}: {
+  view: ChessView;
+  shown: number;
+  onGo: (ply: number) => void;
+  set: PieceSet;
+  labels: { list: string; first: string; prev: string; next: string; last: string };
+}) {
   const ref = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (el) el.scrollLeft = el.scrollWidth;
-  }, [view.history.length]);
+    if (!el) return;
+    const cur = el.querySelector<HTMLElement>("[data-cur='1']");
+    if (!cur) {
+      el.scrollLeft = shown === 0 ? 0 : el.scrollWidth;
+      return;
+    }
+    el.scrollLeft = cur.offsetLeft - el.clientWidth / 2 + cur.offsetWidth / 2;
+  }, [shown, view.history.length]);
   const blackFirst = view.startFen.split(" ")[1] === "b";
   const startNo = Number(view.startFen.split(" ")[5] ?? "1") || 1;
+  const total = view.history.length;
+  // monta pares [branco, preto]
+  const rows: { no: number; w?: number; b?: number }[] = [];
+  view.history.forEach((_, i) => {
+    const ply = i + (blackFirst ? 1 : 0);
+    const no = startNo + Math.floor(ply / 2);
+    if (ply % 2 === 0 || rows.length === 0) rows.push({ no });
+    const row = rows[rows.length - 1]!;
+    if (ply % 2 === 0) row.w = i;
+    else row.b = i;
+  });
+  const cell = (i: number | undefined, side: "w" | "b") => {
+    if (i === undefined)
+      return (
+        <span className="cwx-mv cwx-mv-empty" aria-hidden="true">
+          …
+        </span>
+      );
+    const h = view.history[i]!;
+    const cur = i + 1 === shown;
+    const fig = h.piece !== "p" && /^[NBRQK]/.test(h.san);
+    return (
+      <button
+        type="button"
+        data-cur={cur ? "1" : undefined}
+        className={[
+          "cwx-mv",
+          cur ? "cwx-mv-cur" : "",
+          i === total - 1 ? "cwx-mv-new" : "",
+          h.check ? "cwx-mv-check" : "",
+        ].join(" ")}
+        aria-current={cur ? "step" : undefined}
+        onClick={() => onGo(i + 1)}
+      >
+        {fig && <PieceSvg type={h.piece} color={side} set={set} className="cwx-mv-fig" />}
+        {fig ? h.san.slice(1) : h.san}
+      </button>
+    );
+  };
+  const nav = (label: string, to: number, icon: ReactNode, disabled: boolean, live = false) => (
+    <button
+      type="button"
+      className={live ? "cwx-nav cwx-nav-live" : "cwx-nav"}
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={() => onGo(to)}
+    >
+      {icon}
+    </button>
+  );
   return (
-    <ol ref={ref} className="cwx-moves" aria-label={label}>
-      {view.history.map((h, i) => {
-        const ply = i + (blackFirst ? 1 : 0);
-        const showNo = ply % 2 === 0 || i === 0;
-        return (
-          <li
-            key={i}
-            className={i === view.history.length - 1 ? "cwx-move cwx-move-last" : "cwx-move"}
-          >
-            {showNo && (
-              <span className="cwx-move-no">
-                {startNo + Math.floor(ply / 2)}.{ply % 2 === 1 ? ".." : ""}
-              </span>
-            )}
-            {h.san}
+    <div className="cwx-history">
+      {nav(labels.first, 0, <CaretDoubleLeft size={14} weight="bold" />, shown === 0)}
+      {nav(labels.prev, shown - 1, <CaretLeft size={14} weight="bold" />, shown === 0)}
+      <ol ref={ref} className="cwx-moves" aria-label={labels.list}>
+        {rows.map((r) => (
+          <li key={r.no} className="cwx-pair">
+            <span className="cwx-move-no">{r.no}.</span>
+            {cell(r.w, "w")}
+            {r.b !== undefined || r.w === undefined ? cell(r.b, "b") : null}
           </li>
-        );
-      })}
-    </ol>
+        ))}
+      </ol>
+      {nav(labels.next, shown + 1, <CaretRight size={14} weight="bold" />, shown >= total)}
+      {nav(labels.last, total, <CaretDoubleRight size={14} weight="bold" />, shown >= total, shown < total)}
+    </div>
   );
 }
 
@@ -759,10 +1128,16 @@ function EndOverlay({
     >
       {outcome === "win" && (
         <div className="cwx-confetti" aria-hidden="true">
-          {Array.from({ length: 18 }, (_, i) => (
+          {Array.from({ length: 30 }, (_, i) => (
             <i
               key={i}
-              style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 6) * 70}ms` }}
+              style={{
+                left: `${(i * 37 + 7) % 100}%`,
+                animationDelay: `${(i % 8) * 45}ms`,
+                animationDuration: `${1300 + ((i * 53) % 5) * 80}ms`,
+                ["--dx" as string]: `${((i * 29) % 9) - 4}vmin`,
+                ["--r" as string]: `${(i % 2 ? 1 : -1) * (360 + ((i * 47) % 4) * 120)}deg`,
+              }}
             />
           ))}
         </div>

@@ -5,34 +5,35 @@ const STAR =
 const SPRING = "cubic-bezier(.3,1.6,.5,1)";
 
 export const DAMAS_CSS = `
-.cwd-root{width:100%;max-width:min(92vw,620px);margin:0 auto;display:flex;flex-direction:column;gap:8px;user-select:none;-webkit-user-select:none;overflow-x:clip}
+@media (min-width:900px) and (orientation:landscape){.cwd-root{max-width:min(100cqw,max(300px,calc(100cqh - 124px)))!important}}
+.cwd-root{width:100%;max-width:min(100cqw,620px,max(220px,calc(100cqh - 124px)));margin:0 auto;display:flex;flex-direction:column;gap:8px;user-select:none;-webkit-user-select:none;overflow-x:clip}
 .cwd-board{position:relative;width:100%;aspect-ratio:1/1;touch-action:none;border:3px solid #0a0a0a;border-radius:6px;box-shadow:0 0 0 2px var(--border-strong),0 8px 0 0 #0a0a0a;will-change:transform}
 .cwd-squares{position:absolute;inset:0;overflow:hidden;border-radius:3px}
 .cwd-sq{position:absolute;width:12.5%;height:12.5%;border:0;padding:0;margin:0;outline:none;transition:background-color .15s;-webkit-tap-highlight-color:transparent}
 .cwd-sq:disabled{opacity:1;cursor:default}
-.cwd-light{background-color:#ebe9df}
-.cwd-dark{background-color:#5a5a55}
+.cwd-light{background-color:#f2f2ee}
+.cwd-dark{background-color:#3d3d3a;box-shadow:inset 0 0 0 1px #0000002e}
 .cwd-board:after{content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;z-index:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");background-size:120px;opacity:.16;mix-blend-mode:multiply}
 .cwd-sq:focus-visible{box-shadow:inset 0 0 0 3px var(--lime);z-index:3}
-.cwd-last.cwd-dark{background-color:#7f9440}
+.cwd-last.cwd-dark{background-color:#667731}.cwd-last-to.cwd-dark{background-color:#80962f}
 .cwd-sel{box-shadow:inset 0 0 0 4px var(--lime)}
 .cwd-must.cwd-dark{background-color:#636b45}
-.cwd-board-intro .cwd-sq{animation:cwd-sqin .42s ${SPRING} both;animation-delay:var(--d,0ms)}
+.cwd-board-intro .cwd-sq{animation:cwd-sqin .32s ${SPRING} both;animation-delay:var(--d,0ms)}
 .cwd-rank,.cwd-file{position:absolute;font:800 clamp(8px,2.2vw,11px)/1 "JetBrains Mono",monospace;pointer-events:none;text-transform:uppercase;z-index:2}
 .cwd-rank{top:4%;left:5%}.cwd-file{bottom:4%;right:6%}
 .cwd-light .cwd-rank,.cwd-light .cwd-file{color:#6f6f6a}.cwd-dark .cwd-rank,.cwd-dark .cwd-file{color:#e4e4de}
 
 /* casas possíveis: pingos que nascem em onda a partir da peça */
-.cwd-dot{position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;border-radius:50%;background:#0a0a0a77;animation:cwd-dotin .38s cubic-bezier(.3,1.9,.5,1) both;pointer-events:none}
+.cwd-dot{position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;border-radius:50%;background:#0a0a0a77;animation:cwd-dotin .26s cubic-bezier(.3,1.9,.5,1) both;pointer-events:none}
 .cwd-dot-cap{background:var(--lime);box-shadow:0 0 0 3px #0a0a0a}
 .cwd-dot-cap:after{content:"";position:absolute;inset:-45%;border-radius:50%;border:2px solid var(--lime);animation:cwd-dotring 1.1s ease-out .3s infinite both}
-.cwd-ripple{position:absolute;inset:8%;border-radius:50%;border:3px solid var(--lime);pointer-events:none;z-index:3;animation:cwd-ripple .65s ease-out both}
-.cwd-ripple:after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #0a0a0a;animation:cwd-ripple .65s ease-out .12s both}
+.cwd-ripple{position:absolute;inset:8%;border-radius:50%;border:3px solid var(--lime);pointer-events:none;z-index:3;animation:cwd-ripple .4s ease-out both}
+.cwd-ripple:after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #0a0a0a;animation:cwd-ripple .4s ease-out .12s both}
 
 /* captura obrigatória: anel limão pulsando nas peças que precisam capturar + mira nas vítimas */
-.cwd-ring{position:absolute;inset:1%;border-radius:50%;border:3px solid var(--lime);pointer-events:none;animation:cwd-ringpulse .85s ease-in-out infinite alternate}
+.cwd-ring{position:absolute;inset:1%;border-radius:50%;border:3px solid var(--lime);pointer-events:none;animation:cwd-ringpulse .6s ease-in-out infinite alternate}
 .cwd-target{position:absolute;inset:2%;z-index:4;pointer-events:none;animation:cwd-targetpulse .7s ease-in-out infinite alternate}
-.cwd-target i{position:absolute;inset:0;border-radius:50%;border:3px dashed #ff4d3d;animation:cwd-spin 2.8s linear infinite}
+.cwd-target i{position:absolute;inset:0;border-radius:50%;border:3px dashed #f2f2ee;animation:cwd-spin 2.8s linear infinite}
 .cwd-x{position:absolute;inset:30%;pointer-events:none;z-index:5;animation:cwd-xin .3s ${SPRING} both}
 .cwd-x:before,.cwd-x:after{content:"";position:absolute;left:45%;top:-10%;width:10%;height:120%;background:#ff4d3d;border-radius:2px;transform:rotate(45deg)}
 .cwd-x:after{transform:rotate(-45deg)}
@@ -43,10 +44,20 @@ export const DAMAS_CSS = `
 .cwd-shadow{position:absolute;left:13%;right:9%;top:17%;bottom:5%;border-radius:50%;background:#000;opacity:.3;transition:transform .3s ${SPRING},opacity .3s}
 .cwd-svg{width:100%;height:100%;display:block;padding:7%;overflow:visible;transform-origin:50% 85%}
 .cwd-fx{position:absolute;inset:0;display:block}
-.cwd-intro .cwd-fx{animation:cwd-land .46s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--d,0ms)}
+.cwd-intro .cwd-fx{animation:cwd-land .4s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--d,0ms)}
 .cwd-intro .cwd-shadow{animation:cwd-shadowin .46s ease-out both;animation-delay:var(--d,0ms)}
-.cwd-ghost{opacity:.3}
-.cwd-lifted .cwd-svg{animation:cwd-lift .46s cubic-bezier(.3,1.4,.5,1) both,cwd-bob 1.3s ease-in-out .46s infinite alternate}
+.cwd-ghost,.cwd-pending{opacity:.3;transition:opacity .12s}
+.cwd-mustp .cwd-svg{animation:cwd-mustp .6s ease-in-out infinite alternate}
+.cwd-path{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;animation:cwd-fade .18s ease-out both}
+.cwd-path-under{stroke:#0a0a0a;stroke-width:12;fill:none;stroke-linecap:round}
+.cwd-path-line{stroke:var(--lime);stroke-width:6;fill:none;stroke-linecap:round}
+.cwd-path-next .cwd-path-line{stroke-dasharray:8 6}
+.cwd-path-next .cwd-path-under{opacity:.55}
+.cwd-path-stop{fill:var(--lime);stroke:#0a0a0a;stroke-width:3}
+.cwd-path-end{animation:cwd-pop .22s cubic-bezier(.34,1.56,.64,1) both}
+.cwd-hint-nope{animation:cwd-nope .16s ease-out both!important}
+.cwd-shine{position:absolute;inset:4%;border-radius:50%;border:6px solid var(--lime);opacity:0;animation:cwd-shine .3s ease-out both;animation-delay:calc(var(--delay,0ms) + var(--crown,250ms))}
+.cwd-lifted .cwd-svg{animation:cwd-lift .22s cubic-bezier(.3,1.4,.5,1) both,cwd-bob 1.3s ease-in-out .22s infinite alternate}
 .cwd-lifted .cwd-shadow{transform:translate(5%,8%) scale(.74);opacity:.16}
 .cwd-topple .cwd-fx{animation:cwd-topple .8s cubic-bezier(.5,0,.7,1.3) both;animation-delay:var(--d,0ms)}
 .cwd-topple .cwd-shadow{animation:cwd-fadeout .8s ease-in both;animation-delay:var(--d,0ms)}
@@ -54,13 +65,13 @@ export const DAMAS_CSS = `
 .cwd-shrug .cwd-fx{animation:cwd-shrug .7s ease-in-out 2 both;animation-delay:var(--d,0ms)}
 
 /* coroação: coroa cai do alto e quica, peça dá um pulo, faíscas e selo DAMA! */
-.cwd-crowned .cwd-crown{transform-box:fill-box;transform-origin:50% 100%;animation:cwd-crownfall .75s cubic-bezier(.3,1.1,.5,1) both;animation-delay:calc(var(--delay,0ms) + 100ms)}
-.cwd-crowned .cwd-fx{animation:cwd-kingpop .5s ${SPRING} both;animation-delay:calc(var(--delay,0ms) + 480ms)}
+.cwd-crowned .cwd-crown,.cwd-crowned .cwd-kbase{transform-box:fill-box;transform-origin:50% 50%;animation:cwd-pop .26s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--delay,0ms) + var(--crown,250ms))}
+.cwd-crowned .cwd-fx{animation:cwd-kingspin .5s cubic-bezier(.65,0,.35,1) both;animation-delay:var(--delay,0ms)}
 .cwd-sparks{z-index:9}
-.cwd-sparks i{position:absolute;left:44%;top:35%;width:12%;height:30%;background:var(--lime);border:1.5px solid #0a0a0a;border-radius:2px;opacity:0;transform:rotate(var(--a));animation:cwd-spark 1s cubic-bezier(.15,.8,.3,1) both;animation-delay:calc(var(--delay,0ms) + 420ms)}
+.cwd-sparks i{position:absolute;left:44%;top:35%;width:12%;height:30%;background:var(--lime);border:1.5px solid #0a0a0a;border-radius:2px;opacity:0;transform:rotate(var(--a));animation:cwd-spark .52s cubic-bezier(.15,.8,.3,1) both;animation-delay:calc(var(--delay,0ms) + var(--crown,250ms))}
 .cwd-sparks i:nth-child(odd){height:20%;background:#fff}
-.cwd-shockring{position:absolute;inset:6%;border-radius:50%;border:5px solid var(--lime);box-shadow:0 0 0 2px #0a0a0a;opacity:0;animation:cwd-bigshock .65s ease-out both;animation-delay:calc(var(--delay,0ms) + 420ms)}
-.cwd-kingtag{position:absolute;left:50%;bottom:92%;white-space:nowrap;font:900 clamp(12px,3.4vw,18px)/1 "Archivo",sans-serif;text-transform:uppercase;letter-spacing:.04em;background:var(--lime);color:var(--on-lime);border:2px solid #0a0a0a;border-radius:6px;padding:4px 8px;box-shadow:3px 3px 0 #0a0a0a;opacity:0;animation:cwd-tag 1.4s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--delay,0ms) + 520ms)}
+.cwd-shockring{position:absolute;inset:6%;border-radius:50%;border:5px solid var(--lime);box-shadow:0 0 0 2px #0a0a0a;opacity:0;animation:cwd-bigshock .45s ease-out both;animation-delay:calc(var(--delay,0ms) + var(--crown,250ms))}
+.cwd-kingtag{position:absolute;left:50%;bottom:92%;white-space:nowrap;font:900 clamp(12px,3.4vw,18px)/1 "Archivo",sans-serif;text-transform:uppercase;letter-spacing:.04em;background:var(--lime);color:var(--on-lime);border:2px solid #0a0a0a;border-radius:6px;padding:4px 8px;box-shadow:3px 3px 0 #0a0a0a;opacity:0;animation:cwd-tag .9s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--delay,0ms) + var(--crown,250ms))}
 
 /* dama voando: ecos limão atrás dela */
 .cwd-trail{z-index:2;opacity:0;transform-origin:50% 78%;will-change:transform,opacity}
@@ -87,7 +98,7 @@ export const DAMAS_CSS = `
 .cwd-drag-shadow{position:absolute;left:20%;right:4%;top:44%;bottom:-20%;border-radius:50%;background:#000;opacity:.22}
 .cwd-drag-body{position:absolute;inset:0;transform:scale(1.24) rotate(-4deg)}
 
-.cwd-hint{align-self:center;font:800 12px/1.2 "Archivo",sans-serif;text-transform:uppercase;letter-spacing:.06em;background:var(--lime);color:var(--on-lime);border:2px solid #0a0a0a;padding:5px 14px;border-radius:999px;animation:cwd-wiggle .5s ease-out both,cwd-hintpulse .9s ease-in-out .5s infinite alternate}
+.cwd-hint{align-self:center;font:800 12px/1.2 "Archivo",sans-serif;text-transform:uppercase;letter-spacing:.06em;background:var(--lime);color:var(--on-lime);border:2px solid #0a0a0a;padding:5px 14px;border-radius:999px;animation:cwd-wiggle .5s ease-out both,cwd-hintpulse 1.2s ease-in-out .5s infinite alternate}
 
 /* COMBO x2 / x3!: estrela limão atrás, cada um maior */
 .cwd-combo{position:absolute;left:50%;top:40%;z-index:12;pointer-events:none;transform:translate(-50%,-50%) scale(var(--s,1))}
@@ -129,7 +140,7 @@ export const DAMAS_CSS = `
 @keyframes cwd-dotin{0%{transform:scale(0);opacity:0}60%{transform:scale(1.45);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes cwd-dotring{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.5);opacity:0}}
 @keyframes cwd-ripple{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.7);opacity:0}}
-@keyframes cwd-ringpulse{from{transform:scale(.86);opacity:.35}to{transform:scale(1.07);opacity:1}}
+@keyframes cwd-ringpulse{from{transform:scale(.94);opacity:.5}to{transform:scale(1.04);opacity:1}}
 @keyframes cwd-targetpulse{from{transform:scale(.9);opacity:.55}to{transform:scale(1.06);opacity:1}}
 @keyframes cwd-spin{to{transform:rotate(360deg)}}
 @keyframes cwd-xin{from{transform:scale(2.2) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
@@ -148,7 +159,7 @@ export const DAMAS_CSS = `
 @keyframes cwd-cheer{0%{transform:none}35%{transform:translateY(-26%) scale(.92,1.1)}65%{transform:translateY(0) scale(1.14,.86)}100%{transform:none}}
 @keyframes cwd-shrug{0%,100%{transform:none}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 @keyframes cwd-wiggle{0%{transform:scale(.6)}50%{transform:scale(1.1) rotate(-2deg)}100%{transform:none}}
-@keyframes cwd-hintpulse{from{transform:none}to{transform:scale(1.06)}}
+@keyframes cwd-hintpulse{from{transform:none}to{transform:scale(1.04)}}
 @keyframes cwd-slam{0%{transform:scale(2.2) rotate(-6deg);opacity:0}60%{transform:scale(.94) rotate(1deg);opacity:1}100%{transform:none}}
 @keyframes cwd-rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 @keyframes cwd-letter{from{transform:translateY(-90%) scale(.3) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
@@ -161,9 +172,13 @@ export const DAMAS_CSS = `
 @keyframes cwd-combo{0%{transform:scale(.2) rotate(-14deg);opacity:0}16%{transform:scale(1.45) rotate(5deg);opacity:1}30%{transform:scale(.94) rotate(-3deg);opacity:1}42%{transform:scale(1.08) rotate(-1deg)}75%{transform:scale(1);opacity:1}100%{transform:translateY(-45%) scale(.9);opacity:0}}
 @keyframes cwd-fall{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--sway,0px),900%) rotate(560deg);opacity:.2}}
 @keyframes cwd-btnring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.18,1.4);opacity:0}}
+@keyframes cwd-mustp{from{transform:none}to{transform:scale(1.05)}}
+@keyframes cwd-nope{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes cwd-shine{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.9);opacity:0}}
+@keyframes cwd-kingspin{0%{transform:perspective(400px) rotateY(0)}50%{transform:perspective(400px) rotateY(180deg) scale(1.15)}100%{transform:perspective(400px) rotateY(360deg)}}
 @media (prefers-reduced-motion: reduce){
   .cwd-root *,.cwd-root *:before,.cwd-root *:after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition:none!important}
-  .cwd-confetti,.cwd-combo,.cwd-sparks,.cwd-victim,.cwd-hit,.cwd-trail,.cwd-ripple,.cwd-kingtag{display:none}
+  .cwd-confetti,.cwd-combo,.cwd-sparks,.cwd-path-end,.cwd-victim,.cwd-hit,.cwd-trail,.cwd-ripple,.cwd-kingtag{display:none}
   .cwd-target i{animation:none}
 }
 `;

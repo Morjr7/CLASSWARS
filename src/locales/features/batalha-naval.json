@@ -63,7 +63,9 @@
         "theySunkSub": "Seu {{ship}}",
         "revealed": "Frota inimiga revelada",
         "enemyLeft": "Restam {{n}} de {{total}} navios inimigos",
-        "mineLeft": "{{n}} de {{total}} navios seus flutuando"
+        "mineLeft": "{{n}} de {{total}} navios seus flutuando",
+        "enemyAiming": "Inimigo mirando…",
+        "streak": "{{n}}× seguidos"
       }
     }
   },
@@ -131,7 +133,9 @@
         "theySunkSub": "Your {{ship}}",
         "revealed": "Enemy fleet revealed",
         "enemyLeft": "{{n}} of {{total}} enemy ships left",
-        "mineLeft": "{{n}} of {{total}} of your ships afloat"
+        "mineLeft": "{{n}} of {{total}} of your ships afloat",
+        "enemyAiming": "Enemy aiming…",
+        "streak": "{{n}}× in a row"
       }
     }
   }

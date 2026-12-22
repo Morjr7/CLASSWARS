@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Toaster } from "sonner";
+import { MotionConfig } from "framer-motion";
 import appCss from "../styles.css?url";
 import "@/lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -138,12 +139,14 @@ function Root() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <MotionConfig reducedMotion="user">
         <AppShell>
           <ConnectionNotice />
           <Suspense fallback={<Loading />}>
             <Outlet />
           </Suspense>
         </AppShell>
+        </MotionConfig>
         <Toaster toastOptions={{ className: "toast" }} position="bottom-right" />
       </AuthProvider>
     </QueryClientProvider>

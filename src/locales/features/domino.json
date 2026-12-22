@@ -65,7 +65,10 @@
         },
         "bang": "Bateu!",
         "locked": "Trancou!",
-        "double": "Carroça!"
+        "double": "Carroça!",
+        "tipsOn": "Dicas ligadas",
+        "tipsOff": "Dicas desligadas",
+        "tipsToggle": "Mostrar dicas de pedras jogáveis"
       }
     }
   },
@@ -135,7 +138,10 @@
         },
         "bang": "Domino!",
         "locked": "Locked!",
-        "double": "Double!"
+        "double": "Double!",
+        "tipsOn": "Hints on",
+        "tipsOff": "Hints off",
+        "tipsToggle": "Show playable tile hints"
       }
     }
   }

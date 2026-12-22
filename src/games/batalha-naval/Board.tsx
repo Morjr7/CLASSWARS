@@ -36,9 +36,16 @@ const CSS = `
 .bn-pill.on{background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
 .bn-pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
 .bn-boards{display:flex;flex-direction:column;gap:14px}
-@media (min-width:760px){.bn-boards{flex-direction:row;align-items:flex-start}.bn-boards>.bn-main{flex:1.3}.bn-boards>.bn-side{flex:1}}
-.bn-side .bn-gridwrap{max-width:300px}
-@media (min-width:760px){.bn-side .bn-gridwrap{max-width:none}}
+@media (min-width:760px){.bn-boards{flex-direction:row;align-items:flex-start}.bn-boards>.bn-main{flex:1}.bn-boards>.bn-side{flex:.72}}
+@media (max-width:759px){
+  .bn-boards>.bn-side{display:grid;grid-template-columns:40% 1fr;grid-template-areas:"grid title" "grid count" "grid tm";column-gap:10px;align-items:start}
+  .bn-boards>.bn-side>.bn-gridwrap{grid-area:grid;grid-template-columns:1fr;grid-template-rows:auto;gap:0}
+  .bn-boards>.bn-side .bn-cols,.bn-boards>.bn-side .bn-rows,.bn-boards>.bn-side>.bn-gridwrap>span:first-child{display:none}
+  .bn-boards>.bn-side>.bn-gridwrap>.bn-grid{grid-column:1}
+  .bn-boards>.bn-side>.bn-title{grid-area:title;flex-direction:column;align-items:flex-start}
+  .bn-boards>.bn-side>.bn-count{grid-area:count}
+  .bn-boards>.bn-side>.bn-hint{grid-area:tm}
+}
 .bn-title{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:18px}
 .bn-gridwrap{position:relative;width:100%;display:grid;grid-template-columns:18px 1fr;grid-template-rows:16px auto;gap:3px}
 .bn-cols,.bn-rows{display:grid;font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--text-3);text-align:center}
@@ -73,11 +80,10 @@ const CSS = `
 .bn-radar{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .bn-radar .rg{position:absolute;left:50%;top:50%;border:1px solid color-mix(in srgb,var(--lime) 24%,transparent);border-radius:50%;transform:translate(-50%,-50%)}
 .bn-radar .ax{position:absolute;background:color-mix(in srgb,var(--lime) 16%,transparent)}
-.bn-sweep{position:absolute;left:-50%;top:-50%;width:200%;height:200%;animation:bn-spin 3.4s linear infinite;will-change:transform}
+.bn-sweep{position:absolute;left:-50%;top:-50%;width:200%;height:200%;animation:bn-spin 2.4s linear infinite;will-change:transform}
 .bn-sweep i{position:absolute;inset:0;background:var(--lime)}
-.bn-sweep i:nth-child(1){clip-path:polygon(50% 50%,50% 0,45% 0);opacity:.26}
-.bn-sweep i:nth-child(2){clip-path:polygon(50% 50%,50% 0,37% 0);opacity:.12}
-.bn-sweep i:nth-child(3){clip-path:polygon(50% 50%,50% 0,24% 0);opacity:.06}
+.bn-sweep i:nth-child(1){clip-path:polygon(50% 50%,50% 0,30% 0);opacity:.18}
+.bn-sweep i:nth-child(n+2){display:none}
 .bn-sweep b{position:absolute;left:50%;top:0;width:2px;margin-left:-1px;height:50%;background:var(--lime);opacity:.9}
 @keyframes bn-spin{to{transform:rotate(360deg)}}
 .bn-rping{position:absolute;left:50%;top:50%;width:24%;height:24%;margin:-12% 0 0 -12%;border:1.5px solid var(--lime);border-radius:50%;opacity:0;animation:bn-rping 2.6s ease-out infinite;will-change:transform,opacity}
@@ -115,18 +121,19 @@ const CSS = `
 .bn-fx{position:absolute;width:10%;height:10%;pointer-events:none;z-index:6}
 .bn-fx>*{position:absolute;pointer-events:none}
 .bn-c{left:30%;top:30%;width:40%;height:40%;border-radius:50%}
-.bn-flash{left:20%;top:20%;width:60%;height:60%;border-radius:50%;background:#fff}
-.bn-shock{left:10%;top:10%;width:80%;height:80%;border-radius:50%;border:2px solid ${FIRE}}
+.bn-flash{left:0;top:0;width:100%;height:100%;background:#fff}
+.bn-shock{left:10%;top:10%;width:80%;height:80%;border-radius:50%;border:2px solid var(--danger)}
+.bn-star{left:-10%;top:-10%;width:120%;height:120%}
 .bn-spark{left:50%;top:50%;width:2px;height:34%;margin:-17% 0 0 -1px;border-radius:2px}
-.bn-debris{left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;background:#1c1c1c;border:1px solid var(--text-2)}
+.bn-debris{left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border:1px solid var(--text-2)}
 .bn-smoke{left:25%;top:25%;width:50%;height:50%;border-radius:50%;background:var(--text-3)}
-.bn-ring{left:15%;top:15%;width:70%;height:70%;border:2px solid color-mix(in srgb,var(--text) 70%,transparent);border-radius:50%}
+.bn-ring{left:0;top:0;width:100%;height:100%;border:2px solid #fff;border-radius:50%}
 .bn-drop{left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--text)}
 .bn-foam{left:25%;top:25%;width:50%;height:50%;border-radius:50%;background:color-mix(in srgb,var(--text) 80%,transparent)}
 
 /* marcas fixas */
 .bn-mark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}
-.bn-miss{width:22%;height:22%;border-radius:50%;background:var(--text-3);box-shadow:0 0 0 3px color-mix(in srgb,var(--text-3) 25%,transparent)}
+.bn-miss{width:24%;height:24%;border-radius:50%;background:var(--text)}
 .bn-hit{width:60%;height:60%;position:relative;z-index:1}
 .bn-flame{position:absolute;right:12%;top:10%;width:26%;height:30%;border-radius:50% 50% 45% 45%;background:${FIRE};transform-origin:50% 100%;animation:bn-flick .42s ease-in-out infinite alternate;will-change:transform,opacity}
 .bn-flame::after{content:"";position:absolute;left:28%;top:38%;width:44%;height:50%;border-radius:50%;background:${SPARK}}
@@ -139,15 +146,22 @@ const CSS = `
 
 /* barra, botões e contadores */
 .bn-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.bn-btn{position:relative;min-height:44px;border-radius:var(--r-md);border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 0 var(--border-strong)}
+.bn-btn{position:relative;min-height:47px;border:0;background:transparent;padding:0 0 3px;color:var(--text);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12px;cursor:pointer}
+.bn-btn .edge{position:absolute;left:0;right:0;bottom:0;top:3px;border-radius:var(--r-md);background:var(--border-strong)}
+.bn-btn .face{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:var(--r-md);border:1px solid var(--border-strong);background:var(--surface-1);transform:translateY(-1px);transition:transform 600ms cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.bn-btn:hover:not(:disabled) .face{transform:translateY(-3px);transition:transform 250ms cubic-bezier(.3,1.5,.5,1)}
+.bn-btn:active:not(:disabled) .face{transform:translateY(2px);transition:transform 34ms}
+.bn-btn:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:var(--r-md)}
 .bn-btn:disabled{opacity:.42;cursor:not-allowed}
 .bn-btn .ic{display:inline-flex;font-size:17px}
-.bn-btn.primary{background:var(--lime);border-color:var(--lime);color:var(--on-lime);box-shadow:0 4px 0 var(--lime-depth);padding:0 18px}
+.bn-btn.primary .edge{background:var(--lime-depth)}
+.bn-btn.primary .face{background:var(--lime);border-color:var(--lime);color:var(--on-lime);padding:0 18px}
+@media (prefers-reduced-motion: reduce){.bn-btn .face{transition:none!important}}
 .bn-btn.primary.ready::after{content:"";position:absolute;inset:-5px;border:2px solid var(--lime);border-radius:calc(var(--r-md) + 4px);opacity:0;animation:bn-glow 1.5s ease-out infinite;pointer-events:none}
 @keyframes bn-glow{0%{transform:scale(.96);opacity:.8}100%{transform:scale(1.12);opacity:0}}
 .bn-shinebox{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
-.bn-shine{position:absolute;top:-20%;left:0;width:28%;height:140%;background:#fff;opacity:.35;transform:translateX(-150%) skewX(-20deg);animation:bn-shine 2.4s ease-in-out infinite}
-@keyframes bn-shine{0%,55%{transform:translateX(-150%) skewX(-20deg)}100%{transform:translateX(420%) skewX(-20deg)}}
+.bn-shine{position:absolute;top:-20%;left:0;width:28%;height:140%;background:#fff;opacity:.35;transform:translateX(-150%) skewX(-20deg);animation:bn-shine 4s ease-in-out infinite}
+@keyframes bn-shine{0%,82%{transform:translateX(-150%) skewX(-20deg)}100%{transform:translateX(420%) skewX(-20deg)}}
 .bn-ships{display:flex;flex-wrap:wrap;gap:6px}
 .bn-chip{position:relative;min-height:40px;border-radius:var(--r-md);border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:0 10px;display:inline-flex;align-items:center;gap:8px;overflow:hidden}
 .bn-chip[aria-pressed="true"]{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
@@ -168,6 +182,12 @@ const CSS = `
 .bn-rays{position:absolute;left:50%;top:40%;width:0;height:0;z-index:-1}
 .bn-rays i{position:absolute;left:-3px;bottom:0;width:6px;height:clamp(70px,20vw,140px);background:var(--lime);transform-origin:50% 100%;border-radius:3px}
 .bn-sunkbn.them .bn-rays i{background:${FIRE}}
+.bn-stamp{position:absolute;left:50%;top:46%;z-index:10;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;background:#000;border:3px solid var(--lime);border-radius:6px;padding:6px 16px;color:#fff;white-space:nowrap}
+.bn-stamp b{font-family:"Archivo",sans-serif;font-stretch:75%;font-weight:900;text-transform:uppercase;font-size:clamp(28px,9vw,52px);line-height:1;color:var(--lime-text)}
+.bn-stamp small{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.bn-stamp.them{border-color:var(--danger)}
+.bn-stamp.them b{color:#fff}
+.bn-stamp.compact b{font-size:clamp(20px,6vw,34px)}
 .bn-count{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .bn-countlbl{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
 .bn-num{position:relative;display:inline-flex;justify-content:center;overflow:hidden;height:26px;min-width:18px;font-family:"Archivo",sans-serif;font-stretch:75%;font-weight:900;font-size:26px;line-height:26px;color:var(--text)}
@@ -189,7 +209,7 @@ kbd.bn-kbd{font:800 10px "JetBrains Mono",monospace;border:1px solid var(--borde
 const other = (s: Seat): Seat => (s === 0 ? 1 : 0);
 const cellIdx = (x: number, y: number) => y * GRID + x;
 const ELASTIC = { type: "spring", stiffness: 520, damping: 11, mass: 0.7 } as const;
-const WRECK = { opacity: 0.45, rotate: -5, scale: 0.88, y: 2 };
+const WRECK = { opacity: 0.92, rotate: 8, scale: 0.96, y: 6 };
 
 type ShipKind = "mine" | "sunk" | "bad" | "preview" | "sel" | "ghost" | "enemy";
 interface GridShip {
@@ -214,8 +234,11 @@ function HitMark() {
   return (
     <svg viewBox="0 0 20 20" className="bn-hit" aria-hidden="true">
       <path
-        d="M3 3h3v3H3zM14 3h3v3h-3zM6 6h3v3H6zM11 6h3v3h-3zM8.5 8.5h3v3h-3zM6 11h3v3H6zM11 11h3v3h-3zM3 14h3v3H3zM14 14h3v3h-3z"
-        fill="var(--danger)"
+        d="M4 4 16 16M16 4 4 16"
+        stroke="var(--danger)"
+        strokeWidth={4}
+        strokeLinecap="round"
+        fill="none"
       />
     </svg>
   );
@@ -283,16 +306,8 @@ function ShipPiece({
     } else if (kind === "sunk" && sinking) {
       const o0 = sinkReveal ? 0 : 1;
       init = { opacity: o0, rotate: 0, scale: 1, y: 0 };
-      anim = {
-        opacity: [o0, 1, 1, WRECK.opacity],
-        rotate: [0, 0, -3, WRECK.rotate - 4, WRECK.rotate],
-        scale: [1, 1, 0.97, WRECK.scale],
-        y: [0, 0, 1, WRECK.y],
-      };
-      tr = {
-        default: { duration: 2, delay: 0.42, ease: "easeInOut", times: [0, 0.06, 0.4, 1] },
-        rotate: { duration: 2, delay: 0.42, ease: "easeInOut", times: [0, 0.06, 0.3, 0.75, 1] },
-      };
+      anim = { ...WRECK, opacity: [o0, 1, WRECK.opacity] };
+      tr = { duration: 0.7, delay: 0.12, ease: [0.2, 0.8, 0.2, 1] };
     }
   }
   const bob = !reduced && (kind === "mine" || kind === "sel" || kind === "enemy");
@@ -331,7 +346,6 @@ function ShipPiece({
           transition={{ duration: 0.8, delay, ease: "easeOut" }}
         />
       )}
-      {!reduced && sinking && <SinkFx size={size} dir={p.dir} />}
       <motion.div
         key={kind === "bad" ? `b${idx}` : "in"}
         className="bn-shipin"
@@ -432,7 +446,7 @@ function Projectile({
     shx.push(`${sx * r * 100}%`);
     shy.push(`${sy * r * 100}%`);
   }
-  const tr = { duration: 0.34, ease: "linear" as const };
+  const tr = { duration: 0.45, ease: "linear" as const };
   const style = { left: `${shot.x * 10}%`, top: `${shot.y * 10}%` };
   return (
     <>
@@ -471,149 +485,66 @@ function Projectile({
   );
 }
 
-/** Explosão: clarão, bolas de fogo, onda de choque, faíscas, pedaços e fumaça. */
+/** Acerto: pausa de 80ms, flash branco (60ms), estrela vermelha (0→1.2→1 em 260ms) e 6 estilhaços. */
 function Blast({ big }: { big: boolean }) {
-  const k = big ? 1.45 : 1;
-  const nSparks = big ? 16 : 11;
-  const sparks = Array.from({ length: nSparks }, (_, i) => {
-    const ang = (i / nSparks) * Math.PI * 2 + (i % 3) * 0.21;
-    const d = (32 + (i % 4) * 11) * k;
-    return { ang, d };
-  });
-  const debris = Array.from({ length: big ? 9 : 5 }, (_, i) => {
-    const dir = i % 2 ? 1 : -1;
-    return { dx: dir * (14 + ((i * 7) % 22)) * k, up: (22 + ((i * 11) % 18)) * k, rot: dir * (260 + i * 70) };
-  });
-  const balls = [
-    { dx: 0, dy: 0, s: 2.3, c: FIRE },
-    { dx: -9, dy: -6, s: 1.6, c: "var(--danger)" },
-    { dx: 10, dy: -3, s: 1.7, c: SPARK },
-    { dx: 3, dy: 9, s: 1.4, c: "var(--danger)" },
-    ...(big
-      ? [
-          { dx: -14, dy: 8, s: 1.5, c: FIRE },
-          { dx: 15, dy: 10, s: 1.3, c: "var(--danger)" },
-        ]
-      : []),
-  ];
+  const H = 0.08;
   return (
     <>
       <motion.span
-        className="bn-shock"
-        initial={{ scale: 0.2, opacity: 0.95 }}
-        animate={{ scale: 3.4 * k, opacity: 0 }}
-        transition={{ duration: 0.55, ease: "easeOut" }}
+        className="bn-flash"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0, 1, 0] }}
+        transition={{ duration: 0.06, delay: H }}
       />
-      {balls.map((b, i) => (
-        <motion.span
-          key={`b${i}`}
-          className="bn-c"
-          style={{ background: b.c }}
-          initial={{ scale: 0, x: 0, y: 0, opacity: 1 }}
-          animate={{
-            scale: [0, b.s * k, b.s * k * 1.12],
-            x: b.dx * k,
-            y: [0, b.dy * k, b.dy * k - 6],
-            opacity: [1, 1, 0],
-          }}
-          transition={{ duration: 0.6, delay: i * 0.035, ease: "easeOut", times: [0, 0.35, 1] }}
-        />
-      ))}
+      <motion.svg
+        viewBox="-10 -10 20 20"
+        className="bn-star"
+        initial={{ scale: 0, opacity: 1 }}
+        animate={{ scale: [0, 1.2, 1], opacity: [1, 1, 0] }}
+        transition={{
+          scale: { duration: 0.26, delay: H, times: [0, 0.6, 1] },
+          opacity: { duration: 0.6, delay: H, times: [0, 0.7, 1] },
+        }}
+      >
+        <path d="M0-10 2.4-4 9-6 4.6-1 10 3 3.4 3.6 3 10-1-4.6 1 4.6-3 10-3.4 3.6-10 3-4.6-1-9-6-2.4-4Z" fill="var(--danger)" stroke="#000" strokeWidth={1} />
+      </motion.svg>
       {big && (
         <motion.span
-          className="bn-c"
-          style={{ background: FIRE }}
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: [0, 3.2, 3.4], opacity: [1, 1, 0] }}
-          transition={{ duration: 0.55, delay: 0.26, times: [0, 0.4, 1] }}
+          className="bn-shock"
+          initial={{ scale: 0.2, opacity: 1 }}
+          animate={{ scale: 2.6, opacity: 0 }}
+          transition={{ duration: 0.46, delay: H, ease: "easeOut" }}
         />
       )}
-      <motion.span
-        className="bn-flash"
-        initial={{ scale: 0.2, opacity: 1 }}
-        animate={{ scale: 2.4 * k, opacity: 0 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
-      />
-      {sparks.map((s, i) => (
-        <motion.span
-          key={`s${i}`}
-          className="bn-spark"
-          style={{
-            rotate: (s.ang * 180) / Math.PI + 90,
-            background: i % 3 === 0 ? "#fff" : SPARK,
-          }}
-          initial={{ x: 0, y: 0, opacity: 1, scaleY: 1.2 }}
-          animate={{ x: Math.cos(s.ang) * s.d, y: Math.sin(s.ang) * s.d, opacity: 0, scaleY: 0.25 }}
-          transition={{ duration: 0.42 + (i % 3) * 0.08, ease: [0.1, 0.8, 0.3, 1] }}
-        />
-      ))}
-      {debris.map((d, i) => (
-        <motion.span
-          key={`d${i}`}
-          className="bn-debris"
-          initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
-          animate={{
-            x: [0, d.dx * 0.6, d.dx],
-            y: [0, -d.up, 14],
-            rotate: d.rot,
-            opacity: [1, 1, 0],
-          }}
-          transition={{ duration: 0.85, ease: "linear", times: [0, 0.4, 1] }}
-        />
-      ))}
-      {Array.from({ length: big ? 7 : 4 }, (_, i) => (
-        <motion.span
-          key={`m${i}`}
-          className="bn-smoke"
-          initial={{ x: 0, y: 0, scale: 0.3, opacity: 0 }}
-          animate={{
-            x: ((i % 3) - 1) * 7 * k,
-            y: -22 - i * 8 * k,
-            scale: 1.3 + i * 0.22 * k,
-            opacity: [0, 0.6, 0],
-          }}
-          transition={{ duration: 1.35, delay: 0.14 + i * 0.1, ease: "easeOut" }}
-        />
-      ))}
+      {Array.from({ length: 6 }, (_, i) => {
+        const ang = (i / 6) * Math.PI * 2 + 0.3;
+        const d = 20 + (i % 3) * 5;
+        return (
+          <motion.span
+            key={i}
+            className="bn-debris"
+            style={{ background: i % 2 ? "#fff" : "#000" }}
+            initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
+            animate={{ x: Math.cos(ang) * d, y: Math.sin(ang) * d, rotate: 220, opacity: 0 }}
+            transition={{ duration: 0.45, delay: H, ease: [0.1, 0.8, 0.3, 1] }}
+          />
+        );
+      })}
     </>
   );
 }
 
-/** Splash na água: coluna de espuma, gotas e ondas concêntricas. */
+/** Água: dois anéis brancos (500ms, defasagem 120ms); depois fica um ponto branco. */
 function Splash() {
   return (
     <>
-      <motion.span
-        className="bn-foam"
-        initial={{ scale: 0, opacity: 0.9 }}
-        animate={{ scale: [0, 1.4, 0.6], opacity: [0.9, 0.7, 0] }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-      />
-      {Array.from({ length: 11 }, (_, i) => {
-        const a = -Math.PI / 2 + ((i - 5) / 5) * 1.2;
-        const d = 10 + (i % 3) * 7;
-        return (
-          <motion.span
-            key={`d${i}`}
-            className="bn-drop"
-            initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-            animate={{
-              x: [0, Math.cos(a) * d, Math.cos(a) * d * 1.5],
-              y: [0, Math.sin(a) * (d + 14), 10],
-              opacity: [1, 1, 0],
-              scale: [1, 1.2, 0.6],
-            }}
-            transition={{ duration: 0.7, ease: "easeOut", times: [0, 0.45, 1] }}
-          />
-        );
-      })}
-      {[0, 0.11, 0.24, 0.4].map((d, i) => (
+      {[0, 0.12].map((d) => (
         <motion.span
-          key={`r${d}`}
+          key={d}
           className="bn-ring"
-          initial={{ scale: 0.2, opacity: 0.95 }}
-          animate={{ scale: 2 + i * 0.45, opacity: 0 }}
-          transition={{ duration: 0.8, delay: d, ease: "easeOut" }}
+          initial={{ scale: 0.2, opacity: 1 }}
+          animate={{ scale: 1.6, opacity: 0 }}
+          transition={{ duration: 0.5, delay: d, ease: [0.2, 0.8, 0.2, 1] }}
         />
       ))}
     </>
@@ -628,7 +559,6 @@ function Radar() {
       ))}
       <span className="ax" style={{ left: "50%", top: 0, bottom: 0, width: 1 }} />
       <span className="ax" style={{ top: "50%", left: 0, right: 0, height: 1 }} />
-      <span className="bn-rping" />
       <div className="bn-sweep">
         <i />
         <i />
@@ -673,22 +603,22 @@ function ReticleView({ r, reduced }: { r: Reticle; reduced: boolean }) {
         transition={spring}
       >
         <motion.span
-          key={r.locked ? "lk" : "free"}
+          key={r.locked ? "lk" : `${r.x}-${r.y}`}
           className="bn-retin"
-          initial={r.locked && !reduced ? { scale: 1.8, rotate: 45 } : false}
+          initial={reduced ? false : r.locked ? { scale: 1.8, rotate: 45 } : { scale: 1.3 }}
           animate={
             reduced
               ? { scale: 1 }
               : r.locked
                 ? { scale: [1.8, 0.74, 0.88], rotate: [45, 0, 0] }
-                : { scale: [1, 1.1, 1], rotate: 0 }
+                : { scale: 1, rotate: 0 }
           }
           transition={
             reduced
               ? { duration: 0 }
               : r.locked
                 ? { duration: 0.22, ease: "easeOut" }
-                : { duration: 1.1, repeat: Infinity, ease: "easeInOut" }
+                : { duration: 0.12, ease: "easeOut" }
           }
         >
           <i className="c c1" />
@@ -825,7 +755,6 @@ function Grid({
         onMouseLeave={() => onHover?.(null, null)}
       >
         {sweep && !reduced && <Radar />}
-        {scan && !reduced && <div className="bn-scan" aria-hidden="true" />}
         {flashKey !== undefined && !reduced && (
           <motion.span
             key={`tf${flashKey}`}
@@ -910,16 +839,10 @@ function Grid({
                       className="bn-miss"
                       initial={isFresh && !reduced ? { scale: 0, opacity: 0 } : false}
                       animate={{ scale: 1, opacity: 1 }}
-                      transition={{ type: "spring", stiffness: 500, damping: 12, delay: 0.25 }}
+                      transition={{ type: "spring", stiffness: 420, damping: 14, delay: 0.4 }}
                     />
                   ) : (
                     <>
-                      {!wreck && !reduced && (
-                        <>
-                          <span className="bn-flame" style={{ animationDelay: `${-(i % 7) * 0.13}s` }} />
-                          <span className="bn-wisp" style={{ animationDelay: `${-(i % 5) * 0.37}s` }} />
-                        </>
-                      )}
                       <motion.span
                         style={{
                           display: "flex",
@@ -929,10 +852,10 @@ function Grid({
                           justifyContent: "center",
                         }}
                         initial={
-                          isFresh && !reduced ? { scale: 2.8, rotate: 60, opacity: 0 } : false
+                          isFresh && !reduced ? { scale: 1.6, opacity: 0 } : false
                         }
                         animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                        transition={{ type: "spring", stiffness: 600, damping: 13, delay: 0.08 }}
+                        transition={{ type: "spring", stiffness: 520, damping: 18, delay: 0.34 }}
                       >
                         <HitMark />
                       </motion.span>
@@ -1007,6 +930,7 @@ function FleetRow({ sunk, reduced }: { sunk: Set<ShipId>; reduced: boolean }) {
   );
 }
 
+/** Carimbo "AFUNDOU!": preto, borda limão (vermelha quando é o seu navio), −8°, cai de 2→1 em 300ms. */
 function SunkBanner({
   word,
   ship,
@@ -1020,60 +944,18 @@ function SunkBanner({
   compact?: boolean;
   reduced: boolean;
 }) {
-  const delay = reduced ? 0 : 0.36;
   return (
     <motion.div
-      className={`bn-sunkbn${mine ? "" : " them"}${compact ? " compact" : ""}`}
+      className={`bn-stamp${mine ? "" : " them"}${compact ? " compact" : ""}`}
       role="status"
       style={{ x: "-50%", y: "-50%" }}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: reduced ? 1 : 0.7, transition: { duration: 0.2 } }}
-      transition={{ delay, duration: 0.05 }}
+      initial={reduced ? { opacity: 0, rotate: -8 } : { opacity: 0, scale: 2, rotate: -8 }}
+      animate={{ opacity: 1, scale: 1, rotate: -8 }}
+      exit={{ opacity: 0, transition: { duration: 0.18 } }}
+      transition={reduced ? { duration: 0 } : { duration: 0.3, delay: 0.2, ease: [0.5, 0, 0.75, 0] }}
     >
-      <span className="sr-only">
-        {word} {ship}
-      </span>
-      {!reduced && (
-        <span className="bn-rays" aria-hidden="true">
-          {Array.from({ length: 12 }, (_, i) => (
-            <motion.i
-              key={i}
-              style={{ rotate: i * 30 + 15 }}
-              initial={{ scaleY: 0, opacity: 0 }}
-              animate={{ scaleY: [0, 1, 0.5], opacity: [0, 1, 0] }}
-              transition={{ duration: 0.75, delay: delay + 0.05, ease: "easeOut" }}
-            />
-          ))}
-        </span>
-      )}
-      <span className="big" aria-hidden="true">
-        {Array.from(word).map((c, i) => (
-          <motion.span
-            key={i}
-            initial={reduced ? false : { scale: 0, y: -34, rotate: i % 2 ? 16 : -16, opacity: 0 }}
-            animate={{ scale: 1, y: 0, rotate: 0, opacity: 1 }}
-            transition={
-              reduced
-                ? { duration: 0 }
-                : { type: "spring", stiffness: 700, damping: 12, delay: delay + i * 0.045 }
-            }
-          >
-            {c}
-          </motion.span>
-        ))}
-      </span>
-      <motion.span
-        className="sub"
-        aria-hidden="true"
-        initial={reduced ? false : { scaleX: 0, opacity: 0 }}
-        animate={{ scaleX: 1, opacity: 1 }}
-        transition={
-          reduced ? { duration: 0 } : { delay: delay + 0.38, type: "spring", stiffness: 500, damping: 18 }
-        }
-      >
-        {ship}
-      </motion.span>
+      <b>{word}</b>
+      <small>{ship}</small>
     </motion.div>
   );
 }
@@ -1088,30 +970,29 @@ function Btn(props: {
   label?: string;
   reduced: boolean;
 }) {
-  const live = !props.reduced && !props.disabled;
   return (
-    <motion.button
+    <button
       type="button"
       className={`bn-btn${props.primary ? " primary" : ""}${props.ready ? " ready" : ""}`}
       onClick={props.onClick}
       disabled={!!props.disabled}
       {...(props.label ? { "aria-label": props.label } : {})}
-      whileHover={live ? { y: -2, scale: 1.03 } : {}}
-      whileTap={live ? { scale: 0.84, y: 2 } : {}}
-      transition={ELASTIC}
     >
-      {props.ready && !props.reduced && (
-        <span className="bn-shinebox" aria-hidden="true">
-          <span className="bn-shine" />
-        </span>
-      )}
-      {props.icon && (
-        <span className="ic" aria-hidden="true">
-          {props.icon}
-        </span>
-      )}
-      <span style={{ position: "relative" }}>{props.children}</span>
-    </motion.button>
+      <span className="edge" aria-hidden="true" />
+      <span className="face">
+        {props.ready && !props.reduced && (
+          <span className="bn-shinebox" aria-hidden="true">
+            <span className="bn-shine" />
+          </span>
+        )}
+        {props.icon && (
+          <span className="ic" aria-hidden="true">
+            {props.icon}
+          </span>
+        )}
+        <span style={{ position: "relative" }}>{props.children}</span>
+      </span>
+    </button>
   );
 }
 
@@ -1121,8 +1002,11 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<NavalView, Nava
   const shipName = (id: ShipId) => t(`batalhaNaval.ships.${id}`);
 
   // ---------- posicionamento ----------
-  const [draft, setDraft] = useState<ShipPlacement[]>([]);
-  const [sel, setSel] = useState<ShipId | null>("porta-avioes");
+  // aleatório por padrão (como no Papergames); o jogador pode mudar
+  const [draft, setDraft] = useState<ShipPlacement[]>(() =>
+    view.phase === "setup" && !view.myFleet ? randomFleet(createRng(`board|init|${view.moveNo}`)) : [],
+  );
+  const [sel, setSel] = useState<ShipId | null>(() => (view.phase === "setup" && !view.myFleet ? null : "porta-avioes"));
   const [dir, setDir] = useState<Dir>("h");
   const [hover, setHover] = useState<[number, number] | null>(null);
   const [roll, setRoll] = useState(0);
@@ -1256,14 +1140,18 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<NavalView, Nava
   const onLand = (s: ShotView, mine: boolean) => {
     if (reduced || s.result === "miss") return;
     const big = s.result === "sunk";
-    const a = big ? 11 : 6;
+    const a = big ? 9 : 5;
     buzz(big ? (mine ? [60, 40, 90] : [40, 40, 120]) : 25);
-    void shake.start({
-      x: [0, -a, a * 0.85, -a * 0.6, a * 0.4, -a * 0.2, 0],
-      y: [0, a * 0.5, -a * 0.45, a * 0.3, -a * 0.15, 0, 0],
-      rotate: big ? [0, -0.7, 0.6, -0.4, 0.2, 0, 0] : 0,
-      transition: { duration: big ? 0.6 : 0.36, ease: "easeOut" },
-    });
+    // tremor depois da pausa de 80ms: acerto 160ms/5px, afundou 260ms/9px
+    timers.current.push(
+      window.setTimeout(() => {
+        void shake.start({
+          x: [0, -a, a * 0.7, -a * 0.4, a * 0.15, 0],
+          y: [0, a * 0.4, -a * 0.3, a * 0.15, 0, 0],
+          transition: { duration: big ? 0.26 : 0.16, ease: "easeOut" },
+        });
+      }, 80),
+    );
   };
 
   const turnPill = (mine: boolean) => (
@@ -1556,6 +1444,8 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<NavalView, Nava
   const sunkEnemyIds = new Set(view.sunkEnemy.map((p) => p.id));
   const sunkMine = new Set(view.sunkMine);
   const hits = view.myShots.filter((s) => s.result !== "miss").length;
+  let streak = 0;
+  for (let i = view.myShots.length - 1; i >= 0 && view.myShots[i]!.result !== "miss"; i--) streak++;
   const revealOrder = (view.opponentFleet ?? []).filter((p) => !sunkEnemyIds.has(p.id));
   const enemyShips: GridShip[] = [
     ...view.sunkEnemy.map((p) => ({ p, kind: "sunk" as const })),
@@ -1690,6 +1580,18 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<NavalView, Nava
         <div className="bn-main" style={{ position: "relative" }}>
           <div className="bn-title">
             <span>{t("batalhaNaval.board.myShots")}</span>
+            {streak >= 2 && (
+              <motion.span
+                key={`st${streak}`}
+                className="bn-pill on"
+                style={{ padding: "2px 8px" }}
+                initial={reduced ? false : { scale: 0.4 }}
+                animate={{ scale: 1 }}
+                transition={{ type: "spring", stiffness: 420, damping: 14, delay: reduced ? 0 : 0.5 }}
+              >
+                {t("batalhaNaval.board.streak", { n: streak })}
+              </motion.span>
+            )}
             {view.result && revealOrder.length > 0 && (
               <motion.span
                 style={{ color: "var(--lime-text)" }}
@@ -1749,6 +1651,15 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<NavalView, Nava
         <div className="bn-side" style={{ position: "relative" }}>
           <div className="bn-title">
             <span>{t("batalhaNaval.board.myFleet")}</span>
+            {!view.result && view.turn !== seat && (
+              <motion.span
+                style={{ color: "var(--text)" }}
+                animate={reduced ? {} : { opacity: [1, 0.35, 1] }}
+                transition={{ duration: 1.2, repeat: Infinity }}
+              >
+                {t("batalhaNaval.board.enemyAiming")}
+              </motion.span>
+            )}
           </div>
           <Grid
             label={t("batalhaNaval.board.myFleet")}

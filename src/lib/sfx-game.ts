@@ -1,6 +1,7 @@
 // Decide qual som tocar comparando a visão anterior com a nova (sem mexer nos tabuleiros).
 // Função pura: fácil de testar. Usada por src/components/match/useGameSounds.ts.
 import type { SfxName } from "./sfx";
+import { CROWN_AT as DAMAS_CROWN_AT, moveTimeline as damasTimeline } from "@/games/damas/timeline";
 
 type Keys = "history" | "line" | "handNo" | "boneyardCount" | "rounds" | "pending" | "stake" | "lastShot" | "myShots" | "incoming" | "phase";
 type Any = Partial<Record<Keys, unknown>> | null | undefined;
@@ -24,12 +25,14 @@ function damas(prev: Any, next: Any): SoundCue[] {
   const ph = arr(prev?.history);
   const nh = arr(next?.history);
   if (nh.length <= ph.length) return [];
-  const last = nh[nh.length - 1] as { captures?: unknown[]; promoted?: boolean };
-  const caps = arr(last.captures).length;
+  const last = nh[nh.length - 1] as { captures?: unknown[]; path?: unknown[]; promoted?: boolean };
+  const caps = arr(last.captures).map(String);
+  // no ritmo da animação do tabuleiro: um "toc" por peça atingida, a peça pousando e a coroa no meio do giro
+  const tl = damasTimeline(arr(last.path).map(String), caps);
   const out: SoundCue[] = [];
-  if (caps > 0) for (let i = 0; i < Math.min(caps, 4); i++) out.push({ name: "capture", delay: 140 + i * 285 });
-  else out.push({ name: "move" });
-  if (last.promoted) out.push({ name: "promote", delay: caps > 0 ? 140 + caps * 285 + 150 : 690 });
+  if (caps.length > 0) tl.impacts.slice(0, 6).forEach((at) => out.push({ name: "capture", delay: at }));
+  else out.push({ name: "move", delay: Math.max(0, tl.landAt - 40) });
+  if (last.promoted) out.push({ name: "promote", delay: tl.landAt + DAMAS_CROWN_AT });
   return out;
 }
 

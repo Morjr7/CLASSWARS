@@ -1,5 +1,6 @@
-// Embaralhar e distribuir no truco: corte (o maço se divide), riffle (as metades se
-// intercalam) e 3 cartas para cada um, voando em arco. Toque pula. Só transform/opacity.
+// Embaralhar e distribuir no truco (docs/referencias/jogos.md §3.5): corte rápido, riffle e
+// 3 cartas para cada um, ALTERNADAS, 90ms entre cartas e 260ms por voo. Tudo abaixo de 1,6s
+// (a vira gira depois, na mesa). Toque pula. Só transform/opacity.
 import { useCallback, useEffect, useState } from "react";
 import {
   AnimatePresence,
@@ -11,6 +12,10 @@ import {
 import { CardBack } from "./CardArt";
 
 const DECK = 16;
+const CUT_MS = 180;
+const RIFFLE_MS = 300;
+const DEAL_GAP = 90;
+const DEAL_FLY = 260;
 type Phase = "cut" | "riffle" | "deal";
 
 function Overlay({
@@ -24,9 +29,9 @@ function Overlay({
 }) {
   const [phase, setPhase] = useState<Phase>("cut");
   useEffect(() => {
-    const a = setTimeout(() => setPhase("riffle"), 550);
-    const b = setTimeout(() => setPhase("deal"), 1250);
-    const c = setTimeout(onDone, 1250 + 6 * 110 + 500);
+    const a = setTimeout(() => setPhase("riffle"), CUT_MS);
+    const b = setTimeout(() => setPhase("deal"), CUT_MS + RIFFLE_MS);
+    const c = setTimeout(onDone, CUT_MS + RIFFLE_MS + 5 * DEAL_GAP + DEAL_FLY + 40);
     return () => [a, b, c].forEach(clearTimeout);
   }, [onDone]);
   return (
@@ -39,7 +44,7 @@ function Overlay({
       className="absolute inset-0 z-40 flex cursor-pointer items-center justify-center bg-background/55"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.2 } }}
+      exit={{ opacity: 0, transition: { duration: 0.14 } }}
     >
       <div className="relative h-0 w-0">
         {Array.from({ length: DECK }, (_, i) => {
@@ -51,8 +56,8 @@ function Overlay({
           let anim: TargetAndTransition;
           let tr: Transition;
           if (phase === "cut") {
-            anim = { x: left ? -44 : 44, y: -lvl * 1.2, rotate: left ? -6 : 6, opacity: 1 };
-            tr = { duration: 0.4, ease: "easeOut", delay: lvl * 0.01 };
+            anim = { x: left ? -40 : 40, y: -lvl * 1.2, rotate: left ? -6 : 6, opacity: 1 };
+            tr = { duration: 0.16, ease: [0.2, 0.8, 0.2, 1] };
           } else if (phase === "riffle") {
             anim = {
               x: [left ? -44 : 44, left ? -14 : 14, 0],
@@ -60,16 +65,21 @@ function Overlay({
               rotate: [left ? -6 : 6, left ? -14 : 14, 0],
               opacity: 1,
             };
-            tr = { duration: 0.5, delay: i * 0.02, ease: "easeInOut" };
+            tr = { duration: 0.24, delay: i * 0.004, ease: [0.65, 0, 0.35, 1] };
           } else if (dealt) {
             const slot = Math.floor(di / 2);
             anim = {
-              x: [0, (slot - 1) * 40 * 0.5, (slot - 1) * 40],
-              y: [-i * 0.6, mine ? 40 : -70, mine ? 190 : -190],
-              rotate: [0, mine ? 10 : -10, (slot - 1) * 6],
+              x: [0, (slot - 1) * 26, (slot - 1) * 52],
+              y: [-i * 0.6, mine ? 70 : -70, mine ? 190 : -190],
+              rotate: [0, mine ? 8 : -8, (slot - 1) * 8],
               opacity: [1, 1, 0],
             };
-            tr = { duration: 0.45, delay: di * 0.11, ease: "easeOut", times: [0, 0.5, 1] };
+            tr = {
+              duration: DEAL_FLY / 1000,
+              delay: (di * DEAL_GAP) / 1000,
+              ease: [0.2, 0.8, 0.2, 1],
+              times: [0, 0.6, 1],
+            };
           } else {
             anim = { x: 0, y: -i * 0.6, rotate: 0, opacity: 1 };
             tr = { duration: 0.2 };

@@ -136,7 +136,7 @@ function ScoreBar({ view, seat, rounds }: { view: TrucoView; seat: Seat; rounds:
           <Tally n={me} max={view.target} lime />
         </div>
       </div>
-      <div className="flex flex-col items-center gap-1">
+      <div className="relative flex flex-col items-center gap-1">
         <motion.div
           key={`stake${view.stake}-${view.level}`}
           initial={reduce ? false : { scale: 1.5, rotate: -6 }}
@@ -151,6 +151,18 @@ function ScoreBar({ view, seat, rounds }: { view: TrucoView; seat: Seat; rounds:
           {t("truco.stake")} {view.stake}
           {levelName ? ` · ${levelName}` : ""}
         </motion.div>
+        {view.level > 0 && !reduce && (
+          <motion.span
+            key={`up${view.stake}-${view.level}`}
+            aria-hidden="true"
+            className="pointer-events-none absolute font-mono text-lg font-black text-[color:var(--lime)]"
+            initial={{ y: 0, opacity: 1, scale: 0.6 }}
+            animate={{ y: -26, opacity: 0, scale: 1.2 }}
+            transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+          >
+            +{view.stake}
+          </motion.span>
+        )}
         <RoundPips rounds={rounds} seat={seat} />
       </div>
       <div className="flex flex-col items-end">
@@ -192,29 +204,30 @@ function TableCard({
 }) {
   const reduce = useReducedMotion();
   const { t } = useTranslation();
-  const tilt = ((animKey.length * 7 + col * 13) % 9) - 4;
+  let h = 0;
+  for (const ch of animKey) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const tilt = (h % 13) - 6; // ±6°
   const from = mine ? 1 : -1;
-  const dx = (1 - col) * 70;
+  const dx = (1 - col) * 60;
+  const flip = !mine && !!play.card && !play.covered && !reduce;
   return (
     <motion.div
       key={animKey}
-      initial={
-        reduce
-          ? { opacity: 0 }
-          : { opacity: 0, y: from * 190, x: dx, rotate: from * -24, scale: 1.15 }
-      }
+      style={{ transformStyle: "preserve-3d" }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: from * 170, x: dx, rotate: from * -10, scale: 1.1 }}
       animate={
         reduce
           ? { opacity: 1 }
           : {
-              opacity: 1,
-              y: [from * 190, from * 40, from * -34, 0],
-              x: [dx, dx * 0.6, dx * 0.2, 0],
-              rotate: [from * -24, from * 160, from * 330 + tilt, 360 * from + tilt],
-              scale: [1.15, 1.32, 1.08, 1],
+              opacity: [0, 1, 1, 1],
+              y: [from * 170, from * 20, 0, 0],
+              x: [dx, dx * 0.15, 0, 0],
+              rotate: [from * -10, tilt, tilt, tilt],
+              rotateY: flip ? [180, 90, 0, 0] : 0,
+              scale: [1.1, 1.06, 1.08, 1],
             }
       }
-      transition={{ duration: 0.5, ease: "easeOut", times: [0, 0.4, 0.8, 1] }}
+      transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1], times: [0, 0.5, 0.75, 1] }}
       className={`relative w-full ${state === "lost" ? "grayscale" : ""}`}
     >
       <motion.div
@@ -222,7 +235,7 @@ function TableCard({
           reduce
             ? { opacity: state === "lost" ? 0.45 : 1 }
             : state === "won"
-              ? { scale: [1, 1.14, 1.08], y: from * -4, opacity: 1 }
+              ? { scale: [1, 1.1, 1.04], y: from * -4, opacity: 1 }
               : state === "lost"
                 ? { scale: 0.9, y: from * 8, opacity: 0.45 }
                 : { scale: 1, y: 0, opacity: 1 }
@@ -230,14 +243,6 @@ function TableCard({
         transition={{ duration: 0.45, ease: "easeOut" }}
         className="relative"
       >
-        {state === "won" && !reduce && (
-          <motion.span
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-1 z-10 rounded-[9px] border-2 border-[var(--lime)]"
-            animate={{ opacity: [0.3, 1, 0.3], scale: [1, 1.06, 1] }}
-            transition={{ duration: 1.2, repeat: Infinity }}
-          />
-        )}
         <div
           className={`rounded-[7px] transition-shadow ${
             state === "won"
@@ -300,11 +305,13 @@ function ViraColumn({
   vira,
   rule,
   handKey,
+  dealt,
 }: {
   view: TrucoView;
   vira: Card | null;
   rule: ManilhaRule;
   handKey: string;
+  dealt: boolean;
 }) {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
@@ -326,7 +333,7 @@ function ViraColumn({
               aria-label={`${name ? t(`truco.manilhaName.${name}`) : ""}: ${label(c)}`}
               role="img"
             >
-              <Shine key={`${handKey}-${c}`} delay={2.4 + i * 0.12} />
+              {dealt && <Shine key={`${handKey}-${c}`} delay={0.1 + i * 0.12} />}
               <span className="flex items-center gap-0.5 font-mono text-[13px] font-bold leading-none">
                 {rankOf(c)}
                 <svg viewBox="0 0 100 100" width={11} height={11} aria-hidden="true">
@@ -352,8 +359,8 @@ function ViraColumn({
           <motion.div
             key={handKey}
             initial={reduce ? false : { rotateY: 180 }}
-            animate={{ rotateY: 0 }}
-            transition={{ delay: reduce ? 0 : 2.3, duration: 0.55, ease: [0.3, 1.4, 0.5, 1] }}
+            animate={{ rotateY: dealt || reduce ? 0 : 180 }}
+            transition={{ duration: 0.4, ease: [0.3, 1.4, 0.5, 1] }}
             style={{ transformStyle: "preserve-3d" }}
             className="relative w-full"
           >
@@ -366,7 +373,7 @@ function ViraColumn({
                 className="block h-auto w-full"
                 label={`${t("truco.vira")}: ${label(vira)}`}
               />
-              <Shine key={handKey} delay={2.9} />
+              {dealt && <Shine key={handKey} delay={0.35} />}
             </div>
             <div
               className="absolute inset-0"
@@ -377,87 +384,53 @@ function ViraColumn({
           </motion.div>
         </div>
       )}
-      {view.manilhaRank && (
+      {view.manilhaRank && (dealt || reduce) && (
         <motion.span
           key={`m${handKey}`}
           initial={reduce ? false : { scale: 0.6, opacity: 0 }}
           animate={{ scale: [0.6, 1.18, 1], opacity: 1 }}
-          transition={{ delay: reduce ? 0 : 3.0, duration: 0.4 }}
+          transition={{ delay: reduce ? 0 : 0.4, duration: 0.3, ease: [0.3, 1.5, 0.5, 1] }}
           className="relative flex w-full flex-col items-center overflow-hidden rounded-[4px] bg-[var(--lime)] px-1 py-0.5 text-center leading-none text-[color:var(--on-lime)]"
         >
           <span className="text-[8px] font-bold uppercase tracking-[0.1em]">
             {t("truco.manilha")}
           </span>
           <span className="font-mono text-base font-bold">{view.manilhaRank}</span>
-          <Shine key={`s${handKey}`} delay={3.25} />
+          <Shine key={`s${handKey}`} delay={0.6} />
         </motion.span>
       )}
     </div>
   );
 }
 
-/** "TRUCO!" gritado: tipografia gigante, tremida forte e estouro de linhas. */
+/** "TRUCO!": balão de quadrinho preto, letras brancas gigantes, saindo de quem pediu. */
 function Shout({ text, fromOpp }: { text: string; fromOpp: boolean }) {
   const reduce = useReducedMotion();
-  const rays = Array.from({ length: 12 }, (_, i) => i);
   return (
     <motion.div
-      className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
+      className={`pointer-events-none absolute inset-0 z-30 flex justify-center ${fromOpp ? "items-start pt-6" : "items-end pb-6"}`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.18 } }}
+      exit={{ opacity: 0, transition: { duration: 0.16 } }}
       role="alert"
     >
-      <div className="absolute inset-0 bg-black/60" />
-      {!reduce && (
-        <svg viewBox="-100 -100 200 200" className="absolute size-[340px]" aria-hidden="true">
-          {rays.map((i) => {
-            const a = (i / rays.length) * Math.PI * 2;
-            return (
-              <motion.line
-                key={i}
-                x1={Math.cos(a) * 30}
-                y1={Math.sin(a) * 30}
-                x2={Math.cos(a) * 95}
-                y2={Math.sin(a) * 95}
-                stroke={i % 2 ? "#c8f135" : "#ffffff"}
-                strokeWidth={i % 2 ? 5 : 3}
-                strokeLinecap="square"
-                initial={{ pathLength: 0, opacity: 1 }}
-                animate={{ pathLength: [0, 1, 1], opacity: [1, 1, 0] }}
-                transition={{ duration: 0.55, ease: "easeOut" }}
-              />
-            );
-          })}
-        </svg>
-      )}
+      <div className="absolute inset-0 bg-black/45" />
       <motion.div
-        initial={
-          reduce
-            ? { opacity: 0 }
-            : { scale: 3.2, rotate: fromOpp ? 12 : -12, y: fromOpp ? -120 : 120 }
-        }
-        animate={
-          reduce
-            ? { opacity: 1 }
-            : {
-                scale: [3.2, 0.92, 1.06, 1],
-                rotate: [fromOpp ? 12 : -12, -4, -4, -4],
-                y: [fromOpp ? -120 : 120, 0, 0, 0],
-                x: [0, -14, 14, -11, 11, -7, 7, -3, 0],
-              }
-        }
-        transition={
-          reduce
-            ? { duration: 0.2 }
-            : { duration: 0.42, ease: "easeOut", x: { duration: 0.42, delay: 0.16 } }
-        }
-        className="relative border-[3px] border-black bg-[var(--lime)] px-5 py-1 shadow-[6px_6px_0_#000]"
+        style={{ transformOrigin: fromOpp ? "30% 0%" : "70% 100%" }}
+        initial={reduce ? { opacity: 0 } : { scale: 0.2, rotate: 0, opacity: 0 }}
+        animate={reduce ? { opacity: 1 } : { scale: [0.2, 1.15, 1], rotate: -6, opacity: 1 }}
+        transition={{ duration: 0.42, ease: [0.3, 1.5, 0.5, 1] }}
+        className="relative rounded-[18px] border-[3px] border-white bg-black px-5 py-1.5 shadow-[6px_6px_0_var(--lime)]"
       >
         <span
-          className="block font-black uppercase leading-none text-[color:var(--on-lime)]"
+          aria-hidden="true"
+          className={`absolute left-[28%] size-5 rotate-45 border-white bg-black ${fromOpp ? "-top-[12px] border-l-[3px] border-t-[3px]" : "-bottom-[12px] left-[64%] border-b-[3px] border-r-[3px]"}`}
+        />
+        <span
+          className="block font-black uppercase italic leading-none text-white"
           style={{
-            fontSize: "clamp(56px, 18vw, 96px)",
+            color: "#fff",
+            fontSize: "clamp(48px, 14vw, 96px)",
             fontStretch: "75%",
             fontVariationSettings: '"wdth" 75',
             letterSpacing: "-0.03em",
@@ -491,7 +464,7 @@ function Stamp({ children, tone }: { children: ReactNode; tone: "lime" | "white"
   );
 }
 
-type ButtonTone = "lime" | "white" | "outline";
+type ButtonTone = "lime" | "white" | "outline" | "ink";
 
 function BigButton({
   tone,
@@ -519,7 +492,9 @@ function BigButton({
       ? "bg-[var(--lime)] text-[color:var(--on-lime)] border-black"
       : tone === "white"
         ? "bg-[var(--text)] text-[color:var(--bg)] border-black"
-        : "bg-transparent text-[color:var(--text)] border-[var(--text)]";
+        : tone === "ink"
+          ? "bg-[#0a0a0a] border-[var(--lime)]"
+          : "bg-transparent text-[color:var(--text)] border-[var(--text)]";
   return (
     <motion.button
       type="button"
@@ -541,7 +516,13 @@ function BigButton({
         letterSpacing: "-0.01em",
         // o CSS global "button { color: inherit }" vence utilitários do Tailwind; por isso a cor vai inline
         color:
-          tone === "outline" ? "var(--text)" : tone === "lime" ? "var(--on-lime)" : "var(--bg)",
+          tone === "outline"
+            ? "var(--text)"
+            : tone === "lime"
+              ? "var(--on-lime)"
+              : tone === "ink"
+                ? "var(--lime)"
+                : "var(--bg)",
       }}
     >
       {pulse && !reduce && !disabled ? (
@@ -678,7 +659,7 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
     if (view.level > prevLevel.current && !view.pending) {
       setAccepted(`${view.handNo}-${view.level}`);
       if (acceptTimer.current) clearTimeout(acceptTimer.current);
-      acceptTimer.current = setTimeout(() => setAccepted(null), 1000);
+      acceptTimer.current = setTimeout(() => setAccepted(null), 600);
     }
     prevLevel.current = view.level;
   }, [view.level, view.pending, view.handNo]);
@@ -690,8 +671,8 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
   useEffect(() => {
     if (!view.special || view.result) return;
     const k = `${view.handNo}-${view.special}`;
-    const on = setTimeout(() => setSpecialBanner(k), reduce ? 0 : 2500);
-    const off = setTimeout(() => setSpecialBanner(null), reduce ? 1200 : 4100);
+    const on = setTimeout(() => setSpecialBanner(k), reduce ? 0 : 1500);
+    const off = setTimeout(() => setSpecialBanner(null), reduce ? 1200 : 2900);
     return () => {
       clearTimeout(on);
       clearTimeout(off);
@@ -730,6 +711,8 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
   );
 
   const showing = ended ?? null;
+  const dealt =
+    !!showing || (arrivals.hand === view.handNo && arrivals.slots.length === 3);
   const rounds = showing ? showing.rounds : view.rounds;
   const vira = showing ? showing.vira : view.vira;
   const handKey = `h${showing ? showing.handNo : view.handNo}`;
@@ -896,8 +879,15 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
       {/* Mesa */}
       <motion.div
         className="relative mx-3 my-2 overflow-hidden rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[#0c0c0c] p-2"
-        animate={shout && !reduce ? { x: [0, -10, 10, -8, 8, -4, 4, 0] } : { x: 0 }}
-        transition={{ duration: 0.4, delay: 0.12 }}
+        animate={
+          shout && !reduce
+            ? (() => {
+                const a = [4, 6, 8, 10][Math.min(3, Math.max(0, shout.level - 1))]!;
+                return { x: [0, -a, a, -a * 0.6, a * 0.6, 0] };
+              })()
+            : { x: 0 }
+        }
+        transition={{ duration: 0.18, delay: 0.3 }}
       >
         {/* linhas finas da mesa */}
         <div
@@ -910,7 +900,7 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
         />
 
         <div className="relative flex items-stretch gap-2">
-          <ViraColumn view={view} vira={vira} rule={rule} handKey={handKey} />
+          <ViraColumn view={view} vira={vira} rule={rule} handKey={handKey} dealt={dealt} />
           <motion.div
             className="grid flex-1 grid-cols-3 gap-1.5 sm:gap-2"
             aria-label={t("truco.table")}
@@ -1023,19 +1013,6 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
             />
           )}
         <AnimatePresence>
-          {shout && !reduce && (
-            <motion.span
-              key={`wave${shout.k}`}
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 z-20 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-[6px] border-[var(--lime)]"
-              initial={{ scale: 0.2, opacity: 0.9 }}
-              animate={{ scale: 6, opacity: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.7, ease: "easeOut", delay: 0.1 }}
-            />
-          )}
-        </AnimatePresence>
-        <AnimatePresence>
           {shout && (
             <Shout
               key={shout.k}
@@ -1093,7 +1070,7 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
             >
               <Stamp tone="white">
                 <span className="text-2xl font-black uppercase" style={{ fontStretch: "75%" }}>
-                  {t("truco.action.accept")}!
+                  {t("truco.accepted")}
                 </span>
               </Stamp>
             </motion.div>
@@ -1236,7 +1213,7 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
             const mv: TrucoMove = { t: "play", slot, covered: cover && coverAllowed };
             const enabled = can(mv);
             const manilha = c !== "hidden" ? manilhaName(c, rule, view.vira) : null;
-            const fan = (slot - 1) * 5;
+            const fan = (slot - 1) * 8;
             const aria =
               c === "hidden"
                 ? t("truco.action.playHidden", { n: slot + 1 })
@@ -1253,19 +1230,14 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
                 initial={
                   reduce
                     ? { opacity: 0 }
-                    : { y: 70, x: (1 - slot) * 90, rotate: 0, opacity: 0, scale: 0.8 }
+                    : { y: 24, x: 0, rotate: fan, opacity: 0, scale: 0.9 }
                 }
-                animate={{ y: Math.abs(fan) / 2, x: 0, rotate: fan, opacity: 1, scale: 1 }}
-                transition={{
-                  delay: reduce ? 0 : slot * 0.09,
-                  type: "spring",
-                  stiffness: 240,
-                  damping: 15,
-                }}
+                animate={{ y: slot === 1 ? -6 : 2, x: 0, rotate: fan, opacity: 1, scale: 1 }}
+                transition={{ duration: reduce ? 0 : 0.18, ease: [0.2, 0.8, 0.2, 1] }}
                 {...(enabled && !reduce
                   ? {
-                      whileHover: { y: -16, rotate: 0, scale: 1.04 },
-                      whileTap: { scale: 0.94, y: -26 },
+                      whileHover: { y: -14, scale: 1.06, transition: { duration: 0.15 } },
+                      whileTap: { scale: 0.96, y: -18 },
                     }
                   : {})}
                 className={`relative w-[82px] origin-bottom rounded-[8px] disabled:cursor-default disabled:opacity-100 sm:w-[104px] ${
@@ -1309,12 +1281,8 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
                     {t(`truco.manilhaName.${manilha}`)}
                   </span>
                 )}
-                {active && enabled && !reduce && (
-                  <motion.span
-                    className="pointer-events-none absolute inset-0 rounded-[8px] border-2 border-[var(--lime)]"
-                    animate={{ opacity: [0.15, 0.8, 0.15] }}
-                    transition={{ duration: 1.6, repeat: Infinity, delay: slot * 0.2 }}
-                  />
+                {active && enabled && (
+                  <span className="pointer-events-none absolute inset-0 rounded-[8px] border-2 border-[var(--lime)] opacity-60" />
                 )}
               </motion.button>
             );
@@ -1326,6 +1294,15 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
         {view.phase === "decide" && view.decider === seat && !showing ? (
           <>
             <BigButton
+              tone="outline"
+              icon={<PersonSimpleRun size={22} weight="bold" />}
+              onClick={() => send({ t: "run" })}
+              disabled={!can({ t: "run" })}
+              hint={t("truco.action.runHint", { value: view.ladder[0] })}
+            >
+              {t("truco.action.run")}
+            </BigButton>
+                      <BigButton
               tone="lime"
               icon={<Cards size={22} weight="bold" />}
               onClick={() => send({ t: "accept" })}
@@ -1335,28 +1312,9 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
             >
               {t("truco.action.playHand")}
             </BigButton>
-            <BigButton
-              tone="outline"
-              icon={<PersonSimpleRun size={22} weight="bold" />}
-              onClick={() => send({ t: "run" })}
-              disabled={!can({ t: "run" })}
-              hint={t("truco.action.runHint", { value: view.ladder[0] })}
-            >
-              {t("truco.action.run")}
-            </BigButton>
-          </>
+</>
         ) : view.phase === "respond" && view.pending && view.pending.by !== seat && !showing ? (
           <>
-            <BigButton
-              compact
-              tone="white"
-              icon={<Check size={22} weight="bold" />}
-              onClick={() => send({ t: "accept" })}
-              disabled={!can({ t: "accept" })}
-              hint={t("truco.action.acceptHint", { value: view.pending.value })}
-            >
-              {t("truco.action.accept")}
-            </BigButton>
             <BigButton
               compact
               tone="outline"
@@ -1367,10 +1325,20 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
             >
               {t("truco.action.run")}
             </BigButton>
+            <BigButton
+              compact
+              tone="lime"
+              icon={<Check size={22} weight="bold" />}
+              onClick={() => send({ t: "accept" })}
+              disabled={!can({ t: "accept" })}
+              hint={t("truco.action.acceptHint", { value: view.pending.value })}
+            >
+              {t("truco.action.accept")}
+            </BigButton>
             {legal.some((m) => m.t === "raise") && (
               <BigButton
                 compact
-                tone="lime"
+                tone="ink"
                 icon={<ArrowFatLinesUp size={22} weight="bold" />}
                 onClick={() => send({ t: "raise" })}
                 disabled={!can({ t: "raise" })}

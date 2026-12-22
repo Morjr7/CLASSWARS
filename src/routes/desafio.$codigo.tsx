@@ -1,3 +1,4 @@
+import { diagonalWipe } from "@/components/fx";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -38,7 +39,7 @@ function ChallengePage() {
     setState("busy");
     try {
       const { matchId } = await acceptChallenge(code);
-      await navigate({ to: "/partida/$id", params: { id: matchId } });
+      await diagonalWipe(() => navigate({ to: "/partida/$id", params: { id: matchId } }));
     } catch (e) {
       const msg = e instanceof Error ? e.message : "challenge_unavailable";
       setErrorCode(msg);

@@ -1,6 +1,6 @@
 // Estilos do tabuleiro de xadrez (escopo "cwx-"). Cores da paleta do ClassWars: preto, branco, cinza; limão só no destaque.
 export const BOARD_CSS = `
-.cwx-root{width:100%;max-width:min(92vw,620px,max(300px,calc(100dvh - 270px)));margin:0 auto;display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none}
+.cwx-root{width:100%;max-width:min(100cqw,620px,max(220px,calc(100cqh - 110px)));margin:0 auto;display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none}
 .cwx-board{position:relative;width:100%;aspect-ratio:1/1;touch-action:none;border:3px solid #0a0a0a;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px var(--border-strong)}
 .cwx-sq{position:absolute;width:12.5%;height:12.5%;border:0;padding:0;margin:0;outline:none;transition:background-color .15s}
 .cwx-light{background-color:#ebe9df}
@@ -112,13 +112,53 @@ export const BOARD_CSS = `
 @keyframes cwx-flash{0%{opacity:.85;transform:scale(.3)}100%{opacity:0;transform:scale(1.2)}}
 @keyframes cwx-ray{0%{transform:rotate(var(--a)) translateY(0) scaleY(.2);opacity:1}60%{opacity:1}100%{transform:rotate(var(--a)) translateY(-190%) scaleY(1);opacity:0}}
 @keyframes cwx-move-in{0%{transform:translateX(24px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
-@media (min-width:900px){.cwx-root{max-width:min(620px,max(340px,calc(100dvh - 436px)))}}
+@media (min-width:900px) and (orientation:landscape){.cwx-root{max-width:min(100cqw,max(300px,calc(100cqh - 110px)))}}
 @keyframes cwx-trail{0%{opacity:0;clip-path:inset(0 100% 0 0)}25%{opacity:.75;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 0 100%)}}
 @keyframes cwx-flyout{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}35%{transform:translate(calc(var(--fx) * .3),-90%) rotate(200deg) scale(1.1);opacity:1}100%{transform:translate(var(--fx),120%) rotate(620deg) scale(.4);opacity:0}}
 @keyframes cwx-mate-glow{0%,100%{transform:none}50%{transform:translateY(-4%) scale(1.06)}}
 @keyframes cwx-stamp-ring{from{transform:scale(.8);opacity:.9}to{transform:scale(1.25);opacity:0}}
 @keyframes cwx-cap-in{0%{transform:translateY(-120%) rotate(-180deg) scale(.3);opacity:0}100%{transform:none;opacity:1}}
 @keyframes cwx-fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(900%) rotate(540deg);opacity:.2}}
+.cwx-last{background-image:linear-gradient(rgb(198 244 50 / .42),rgb(198 244 50 / .42))}
+.cwx-sel{background-image:linear-gradient(rgb(198 244 50 / .6),rgb(198 244 50 / .6))}
+.cwx-check{background-color:rgb(229 52 43 / .85)!important}
+.cwx-own{cursor:grab}
+.cwx-rank{top:4%;right:6%;left:auto}.cwx-file{bottom:4%;left:6%;right:auto}
+.cwx-dot{width:38%;height:38%;margin:-19% 0 0 -19%;background:rgb(10 10 10 / .32)}
+.cwx-ring{inset:0;border:0;background:radial-gradient(transparent 79%,rgb(10 10 10 / .38) 80%)}
+@media (hover:hover){.cwx-target:hover{background-image:linear-gradient(rgb(198 244 50 / .35),rgb(198 244 50 / .35))}}
+.cwx-check-ring{position:absolute;width:12.5%;height:12.5%;pointer-events:none;z-index:1;border-radius:50%;box-shadow:inset 0 0 0 4px #e5342b;animation:cwx-chk 300ms ease-out 2}
+@keyframes cwx-chk{50%{transform:scale(1.15)}}
+.cwx-fading{position:absolute;width:12.5%;height:12.5%;pointer-events:none;z-index:1;animation:cwx-fading 320ms linear both}
+@keyframes cwx-fading{0%,62%{opacity:.5;transform:none}100%{opacity:0;transform:scale(.6)}}
+.cwx-instant .cwx-fading{animation-duration:120ms}
+.cwx-burst,.cwx-burst:before,.cwx-burst i{animation-delay:var(--hit,0ms)!important}
+.cwx-points{position:absolute;width:12.5%;height:12.5%;display:grid;place-items:center;pointer-events:none;z-index:9;font:900 16px/1 "JetBrains Mono",monospace;color:var(--lime);text-shadow:0 2px 0 #0a0a0a;animation:cwx-float 700ms ease-out var(--hit,0ms) both}
+.cwx-points-opp{color:#fff}
+@keyframes cwx-float{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:translateY(-20%) scale(1.2)}100%{opacity:0;transform:translateY(-90%)}}
+.cwx-swap{display:block;width:100%;height:100%;animation:cwx-swap 240ms cubic-bezier(.2,.8,.2,1) both}.cwx-swapless{display:block;width:100%;height:100%}
+@keyframes cwx-swap{from{transform:scale(.4) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.cwx-arrow-line{stroke-dasharray:1;animation:cwx-draw 160ms ease-out both}.cwx-arrow{opacity:.85}.cwx-arrow-preview{opacity:.45}
+@keyframes cwx-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.cwx-brush-white{border-color:#fff}
+.cwx-tools{display:flex;gap:6px}.cwx-tool-piece{width:22px;height:22px}.cwx-hop{animation:cwx-spin .3s both}
+.cwx-cap-group{display:inline-flex;margin-right:10px}.cwx-cap{width:18px;height:18px}
+.cwx-chip-piece{width:18px;height:18px}.cwx-premove-tag{opacity:.7}
+.cwx-history{display:flex;align-items:center;gap:4px}.cwx-history .cwx-moves{flex:1}
+.cwx-pair{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.cwx-mv{display:inline-flex;align-items:center;gap:1px;border:0;background:transparent;color:var(--text);font:inherit;padding:2px 6px;border-radius:4px;transition:background-color 150ms,transform 90ms}
+.cwx-mv:hover{background:var(--surface-2)}.cwx-mv:active{transform:scale(.94)}
+.cwx-mv-cur{background:var(--lime)!important;color:var(--on-lime)}.cwx-mv-new{animation:cwx-move-in 260ms cubic-bezier(.3,1.5,.5,1) both}
+.cwx-mv-check{font-weight:800}.cwx-mv-empty{color:var(--text-3)}.cwx-mv-fig{width:16px;height:16px}
+.cwx-nav{flex:none;width:30px;height:30px;display:grid;place-items:center;border:2px solid var(--border-strong);border-radius:8px;background:var(--surface-2);color:var(--text);box-shadow:0 2px 0 var(--border-strong);transition:transform 90ms}
+.cwx-nav:active{transform:translateY(2px);box-shadow:none}.cwx-nav:disabled{opacity:.35}
+.cwx-nav-live{background:var(--lime);color:var(--on-lime);animation:cwx-pop .3s both}
+.cwx-review-pill{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:35;display:flex;gap:8px;border:2px solid #0a0a0a;border-radius:999px;background:#fff;color:#0a0a0a;font:800 11px/1 "JetBrains Mono",monospace;padding:6px 10px;text-transform:uppercase}
+.cwx-review-pill span{color:#0a0a0a;background:var(--lime);border-radius:999px;padding:0 6px}
+.cwx-confetti i{animation-name:cwx-fall2}
+@keyframes cwx-fall2{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx,0),900%) rotate(var(--r,540deg));opacity:.2}}
+.cwx-intro .cwx-fx{animation-duration:.38s}
+.cwx-cap:last-child{animation-duration:.3s}
 @media (prefers-reduced-motion: reduce){
   .cwx-root *,.cwx-root *:before,.cwx-root *:after{animation-duration:1ms!important;animation-iteration-count:1!important;transition:none!important}
   .cwx-confetti,.cwx-burst,.cwx-trail,.cwx-flyout,.cwx-promo-burst{display:none}

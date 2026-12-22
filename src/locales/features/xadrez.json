@@ -47,7 +47,22 @@
         "captures": "Capturas",
         "checks": "Xeques"
       },
-      "showBoard": "Ver tabuleiro"
+      "showBoard": "Ver tabuleiro",
+      "cancel": "Cancelar",
+      "reviewing": "Lance {{n}}",
+      "backLive": "Voltar ao vivo",
+      "pieceSet": "Peças: {{name}}",
+      "sets": {
+        "clube": "Clube",
+        "figurinha": "Figurinha"
+      },
+      "captured": "Peças capturadas",
+      "nav": {
+        "first": "Início",
+        "prev": "Lance anterior",
+        "next": "Próximo lance",
+        "last": "Último lance"
+      }
     }
   },
   "en": {
@@ -98,7 +113,22 @@
         "captures": "Captures",
         "checks": "Checks"
       },
-      "showBoard": "View board"
+      "showBoard": "View board",
+      "cancel": "Cancel",
+      "reviewing": "Move {{n}}",
+      "backLive": "Back to live",
+      "pieceSet": "Pieces: {{name}}",
+      "sets": {
+        "clube": "Club",
+        "figurinha": "Sticker"
+      },
+      "captured": "Captured pieces",
+      "nav": {
+        "first": "Start",
+        "prev": "Previous move",
+        "next": "Next move",
+        "last": "Last move"
+      }
     }
   }
 }

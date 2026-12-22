@@ -145,6 +145,51 @@
         "correNao": "Corre não!",
         "boa": "Boa jogada!",
         "deNovo": "Bora de novo!"
+      },
+      "accepted": "Desce!",
+      "fair": "O robô não vê suas cartas",
+      "fairOnline": "Ninguém vê suas cartas",
+      "thinking": "pensando",
+      "scene": {
+        "escola": "Mesa da escola",
+        "boteco": "Mesa do boteco",
+        "quadra": "Quadra da final"
+      },
+      "level": {
+        "facil": "Fácil",
+        "medio": "Esperto",
+        "dificil": "Valente"
+      },
+      "chat": {
+        "open": "Frases e sinais",
+        "phrases": "Frases rápidas",
+        "signals": "Sinais de truco",
+        "signalsHint": "No 1×1 é blefe: o robô também vê o sinal.",
+        "close": "Fechar",
+        "you": "Você"
+      },
+      "signals": {
+        "piscar": "Piscar",
+        "sobrancelha": "Sobrancelhas",
+        "bocaTorta": "Boca torta",
+        "ombro": "Ombro",
+        "lingua": "Língua",
+        "olhosFechados": "Olhos fechados"
+      },
+      "signalMeaning": {
+        "piscar": "zap",
+        "sobrancelha": "copas",
+        "bocaTorta": "espadas",
+        "ombro": "pica-fumo",
+        "lingua": "três",
+        "olhosFechados": "nada"
+      },
+      "lastScreen": {
+        "question": "Jogar valendo {{stake}} ou correr?",
+        "runCost": "Se correr, o adversário ganha {{base}}.",
+        "score": "Placar {{a}} × {{b}}",
+        "oppDeciding": "O robô está olhando as cartas…",
+        "noTruco": "Nesta mão ninguém pede truco."
       }
     }
   },
@@ -294,6 +339,51 @@
         "correNao": "Don't fold!",
         "boa": "Nice play!",
         "deNovo": "Again!"
+      },
+      "accepted": "Bring it!",
+      "fair": "The bot can't see your cards",
+      "fairOnline": "Nobody can see your cards",
+      "thinking": "thinking",
+      "scene": {
+        "escola": "School desk",
+        "boteco": "Bar table",
+        "quadra": "Finals court"
+      },
+      "level": {
+        "facil": "Easy",
+        "medio": "Clever",
+        "dificil": "Brave"
+      },
+      "chat": {
+        "open": "Phrases and signals",
+        "phrases": "Quick phrases",
+        "signals": "Truco signals",
+        "signalsHint": "In 1v1 it is a bluff: the bot sees the signal too.",
+        "close": "Close",
+        "you": "You"
+      },
+      "signals": {
+        "piscar": "Wink",
+        "sobrancelha": "Eyebrows",
+        "bocaTorta": "Side mouth",
+        "ombro": "Shoulder",
+        "lingua": "Tongue",
+        "olhosFechados": "Eyes shut"
+      },
+      "signalMeaning": {
+        "piscar": "zap",
+        "sobrancelha": "hearts",
+        "bocaTorta": "spades",
+        "ombro": "diamonds",
+        "lingua": "three",
+        "olhosFechados": "nothing"
+      },
+      "lastScreen": {
+        "question": "Play for {{stake}} or fold?",
+        "runCost": "If you fold, the opponent gets {{base}}.",
+        "score": "Score {{a}} × {{b}}",
+        "oppDeciding": "The bot is looking at its cards…",
+        "noTruco": "Nobody can call truco this hand."
       }
     }
   }

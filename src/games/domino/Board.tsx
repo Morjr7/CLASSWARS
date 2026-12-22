@@ -1,7 +1,9 @@
 // Mesa do dominó: cobrinha na mesa, mão embaixo (tocar ou arrastar), mão do adversário virada,
 // monte, placar, avisos de "passou"/"comprou" e resumo de cada mão.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, animate, motion, useReducedMotion } from "framer-motion";
+import type { ReactNode } from "react";
+import { buzz, ease } from "@/lib/motion";
 import { useTranslation } from "react-i18next";
 import type { BoardProps, Seat } from "../types";
 import type { DominoMove, DominoView, HandSummary, Side, Tile } from "./engine";
@@ -13,6 +15,112 @@ import { DominoShuffle } from "./Shuffle";
 
 const other = (s: Seat): Seat => (s === 0 ? 1 : 0);
 let noticeSeq = 0;
+
+const TIPS_KEY = "cw.domino.tips";
+const SPRING_POP = { type: "spring", stiffness: 420, damping: 14 } as const;
+function readTips() {
+  try {
+    return typeof localStorage === "undefined" || localStorage.getItem(TIPS_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+/** Tremor curto da mesa com decaimento (Web Animations, só transform). */
+function jolt(el: HTMLElement | null, amp: number, ms: number) {
+  if (!el || typeof el.animate !== "function") return;
+  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+    return;
+  const k = [1, -0.8, 0.55, -0.3, 0.12, 0];
+  el.animate(
+    k.map((f, i) => ({
+      transform: `translate(${(amp * f).toFixed(2)}px, ${(amp * 0.35 * (i % 2 ? 1 : -1) * Math.abs(f)).toFixed(2)}px)`,
+    })),
+    { duration: ms, easing: "ease-out" },
+  );
+}
+
+/** "Não" com a cabeça: pedra que não encaixa (C7). */
+function nope(el: HTMLElement | null) {
+  if (!el || typeof el.animate !== "function") return;
+  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+    return;
+  el.animate(
+    [0, -5, 5, -4, 3, 0].map((x) => ({ transform: `translateX(${x}px)` })),
+    { duration: 320, easing: "cubic-bezier(.36,.07,.19,.97)" },
+  );
+}
+
+type FlySource = { x: number; y: number; h: number };
+
+/**
+ * Pedra entrando na mesa: voa 300ms (ease-out) da origem até a ponta girando para a orientação
+ * final, segura 70ms achatada (hit-stop do "clack") e assenta. A do robô vem virada e vira no ar.
+ */
+function FlyIn({
+  fresh,
+  faceDown,
+  rot0,
+  reduced,
+  source,
+  onLand,
+  children,
+}: {
+  fresh: boolean;
+  faceDown: boolean;
+  rot0: number;
+  reduced: boolean;
+  source: () => FlySource | null;
+  onLand: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const flipRef = useRef<HTMLSpanElement | null>(null);
+  const backRef = useRef<HTMLSpanElement | null>(null);
+  // só na montagem: a pedra nasce no lugar final e é "puxada" de volta até a origem
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!fresh || reduced || !el) return;
+    const src = source();
+    if (!src) return;
+    const r = el.getBoundingClientRect();
+    const dx = src.x - (r.left + r.width / 2);
+    const dy = src.y - (r.top + r.height / 2);
+    const s0 = Math.max(0.6, Math.min(1.8, src.h / Math.max(r.width, r.height, 1)));
+    const ctl = animate(
+      el,
+      { x: [dx, 0, 0, 0], y: [dy, 0, 0, 0], rotate: [rot0, 0, 0, 0], scale: [s0, 1.07, 1.07, 1] },
+      { duration: 0.5, times: [0, 0.6, 0.74, 1], ease: [ease.out, "linear", ease.back] },
+    );
+    const flips: Array<{ stop: () => void }> = [];
+    if (faceDown && flipRef.current && backRef.current) {
+      flips.push(
+        animate(flipRef.current, { scaleX: [1, 0, 1] }, { duration: 0.3, times: [0, 0.5, 1] }),
+        animate(backRef.current, { opacity: [1, 1, 0, 0] }, { duration: 0.3, times: [0, 0.5, 0.51, 1] }),
+      );
+    }
+    const tm = window.setTimeout(onLand, 300);
+    return () => {
+      ctl.stop();
+      flips.forEach((f) => f.stop());
+      window.clearTimeout(tm);
+      el.style.transform = "";
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <span ref={ref} className="dm-fly">
+      <span ref={flipRef} style={{ display: "block", width: "100%", height: "100%", position: "relative" }}>
+        {children}
+        {fresh && faceDown && !reduced && (
+          <span ref={backRef} className="dm-flip" style={{ opacity: 0 }}>
+            <TileSvg first={0} second={0} orient="h" faceDown />
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T | null>(null);
@@ -52,10 +160,15 @@ const CSS = `
 .dm-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border-strong);color:var(--text-2);white-space:nowrap}
 .dm-pill.on{background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
 .dm-pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
-.dm-table{position:relative;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface-1);padding:14px 0;overflow:hidden;min-height:180px}
+.dm-table{position:relative;border:2px solid #000;border-radius:var(--r-lg);background-color:#101010;background-image:radial-gradient(circle,rgb(255 255 255 / .045) 1px,transparent 1.6px);background-size:16px 16px;box-shadow:inset 0 0 0 1px #2a2a2a,0 4px 0 #000;padding:14px 0;overflow:hidden;min-height:180px}
+.dm-table::before{content:"";position:absolute;inset:7px;border:1px dashed #2c2c2c;border-radius:calc(var(--r-lg) - 5px);pointer-events:none}
+.dm-table::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border:1px solid #1f1f1f;border-radius:50%;pointer-events:none}
+:root[data-theme="light"] .dm-table{background-color:#1a1a1a}
 .dm-field{position:relative;margin:0 auto}
-.dm-tile{position:absolute;filter:drop-shadow(0 3px 0 #000)}
-.dm-ghost{position:absolute;border:2px dashed var(--lime);border-radius:6px;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--lime-text);font-weight:900;font-size:11px;padding:0}
+.dm-tile{position:absolute;z-index:1}
+.dm-tile>.dm-fly{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 0 #000);will-change:transform}
+.dm-flip{position:absolute;inset:0;pointer-events:none}
+.dm-ghost{position:absolute;z-index:3;border:2px dashed var(--lime);border-radius:6px;background:color-mix(in srgb,var(--lime) 10%,transparent);display:flex;align-items:center;justify-content:center;color:var(--lime-text);font-weight:900;font-size:11px;padding:0}
 .dm-ghost:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .dm-last{position:absolute;left:20%;right:20%;bottom:-6px;height:3px;border-radius:2px;background:var(--lime)}
 .dm-px{position:absolute;width:7px;height:7px;left:50%;top:40%;pointer-events:none}
@@ -65,10 +178,11 @@ const CSS = `
 .dm-bone-stack{position:relative;width:22px;height:34px}
 .dm-bone-stack span{position:absolute;inset:0}
 .dm-hand{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px 4px 4px;min-height:96px;touch-action:none}
-.dm-htile{width:40px;height:80px;padding:0;border:0;background:transparent;border-radius:8px;position:relative;touch-action:none}
-.dm-htile.ok::after{content:"";position:absolute;inset:-4px;border:2px solid var(--lime);border-radius:10px;pointer-events:none}
-.dm-htile.sel::after{border-width:3px}
-.dm-htile.no{opacity:.42}
+.dm-htile{width:40px;height:80px;padding:0;border:0;background:transparent;border-radius:8px;position:relative;touch-action:none;filter:drop-shadow(0 3px 0 #000)}
+.dm-htile.ok::after{content:"";position:absolute;inset:-5px;border:3px solid var(--lime);border-radius:11px;pointer-events:none}
+.dm-htile.sel::after{inset:-6px;border-width:3px;border-style:solid}
+.dm-htile.no{opacity:.4;filter:grayscale(1)}
+.dm-htile.ok.quiet::after{display:none}
 .dm-hint{text-align:center;font-size:11px;color:var(--text-3);letter-spacing:.04em;min-height:16px}
 .dm-stamp{position:absolute;z-index:5;pointer-events:none;font-family:"Archivo",sans-serif;font-stretch:75%;font-weight:900;text-transform:uppercase;font-size:28px;letter-spacing:-.01em;border:3px solid currentColor;padding:2px 12px;border-radius:6px;background:var(--bg);white-space:nowrap}
 .dm-overlay{position:absolute;inset:-6px;z-index:30;display:flex;align-items:flex-start;justify-content:center;background:color-mix(in srgb,var(--bg) 94%,transparent);padding:56px 12px 12px;border-radius:var(--r-lg);overflow:auto}
@@ -77,31 +191,36 @@ const CSS = `
 .dm-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .dm-mini{width:20px;height:40px}
 .dm-btn{min-height:44px;border-radius:var(--r-md);border:1px solid var(--lime);background:var(--lime);color:var(--on-lime);font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:13px}
-@keyframes dm-shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}}
-.dm-shake{animation:dm-shake .22s ease-out}
-@keyframes dm-clack{0%{transform:translateY(0)}30%{transform:translateY(2px) scale(.985)}60%{transform:translateY(-1px)}100%{transform:none}}
-.dm-shake{animation:dm-shake .22s ease-out,dm-clack .18s ease-out}
 .dm-shuffle{position:absolute;inset:-6px;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);border-radius:var(--r-lg);cursor:pointer;overflow:hidden}
 .dm-shuffle-c{position:relative;width:0;height:0}
 .dm-shuffle-t{position:absolute;left:-12px;top:-24px;width:24px;height:48px;will-change:transform;filter:drop-shadow(0 2px 0 #000)}
 .dm-shuffle-skip{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--lime-text,#c8f135)}
-.dm-wob{display:block;width:100%;height:100%;transform-origin:50% 90%}
-@keyframes dm-wob{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-5deg)}84%{transform:rotate(4deg)}92%{transform:rotate(-2deg)}}
-.dm-htile.ok:not(.sel) .dm-wob{animation:dm-wob 2.6s ease-in-out infinite}
+.dm-wob{display:block;width:100%;height:100%}
+@keyframes dm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.dm-htile.ok:not(.sel):not(.quiet) .dm-wob{animation:dm-bob 1.4s ease-in-out infinite}
 .dm-dust{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--text-3);pointer-events:none}
 .dm-btn{transition:transform .08s ease-out}
-.dm-glow{position:absolute;inset:-5px;border-radius:9px;border:3px solid var(--lime);box-shadow:0 0 14px var(--lime);pointer-events:none}
+.dm-glow{position:absolute;inset:-5px;border-radius:9px;border:3px solid var(--lime);pointer-events:none}
 .dm-dbl{position:absolute;left:50%;top:-6px;z-index:6;pointer-events:none;font-family:"Archivo",sans-serif;font-weight:900;text-transform:uppercase;font-size:10px;letter-spacing:.06em;white-space:nowrap;padding:1px 6px;border:1.5px solid var(--lime);color:var(--lime-text);border-radius:4px;background:var(--bg)}
 .dm-rain{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
 .dm-rain span{position:absolute;top:-90px;width:30px;height:60px;will-change:transform}
 .dm-bot{width:30px;height:30px;display:inline-block;color:var(--text)}
-.dm-endmark{position:absolute;pointer-events:none;border-radius:6px;border:2px solid var(--lime);opacity:.0;animation:dm-endp 1.2s ease-in-out infinite}
-@keyframes dm-endp{0%,100%{opacity:0;transform:scale(.8)}50%{opacity:.7;transform:scale(1)}}
+.dm-endmark{position:absolute;pointer-events:none;border-radius:6px;border:2px dashed var(--lime);opacity:.0;animation:dm-endp 1.4s ease-in-out infinite}
+@keyframes dm-endp{0%,100%{opacity:.15;transform:scale(.92)}50%{opacity:.75;transform:scale(1)}}
+.dm-endchip{position:absolute;z-index:2;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.dm-endchip b{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#000;border:1.5px solid var(--lime);color:var(--lime-text);font:800 12px/1 "JetBrains Mono",monospace}
+.dm-tips{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--border-strong);background:transparent;color:var(--text-3);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.dm-tips[aria-pressed="true"]{color:var(--lime-text);border-color:color-mix(in srgb,var(--lime) 55%,transparent)}
+.dm-tips i{width:22px;height:12px;border-radius:999px;background:var(--surface-3);position:relative;display:inline-block}
+.dm-tips i::after{content:"";position:absolute;left:2px;top:2px;width:8px;height:8px;border-radius:50%;background:var(--text-3);transition:transform .14s cubic-bezier(.34,1.56,.64,1)}
+.dm-tips[aria-pressed="true"] i{background:var(--lime)}
+.dm-tips[aria-pressed="true"] i::after{transform:translateX(10px);background:#000}
+.dm-hintrow{display:flex;align-items:center;justify-content:center;gap:10px;min-height:28px}
 .dm-plus{position:absolute;left:0;top:-4px;font-size:13px;font-weight:900;color:var(--lime-text);pointer-events:none;white-space:nowrap}
 .dm-btn:active{transform:scale(.94)}
 .dm-bang{position:absolute;left:50%;top:22px;z-index:2;pointer-events:none;font-family:"Archivo",sans-serif;font-stretch:75%;font-weight:900;text-transform:uppercase;font-size:clamp(40px,13vw,72px);line-height:1;white-space:nowrap;padding:2px 16px;border:4px solid currentColor;border-radius:8px;background:var(--bg);display:flex;align-items:center;gap:10px}
 .dm-bang svg{width:.8em;height:.8em}
-@media (prefers-reduced-motion: reduce){.dm-shake{animation:none}.dm-endmark{animation:none;opacity:.6}.dm-htile .dm-wob{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.dm-endmark{animation:none;opacity:.6}.dm-htile .dm-wob{animation:none!important}.dm-tips i::after{transition:none}}
 `;
 
 export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, DominoMove>) {
@@ -116,6 +235,20 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
   const dragged = useRef(false);
   const ghostRefs = useRef<Record<Side, HTMLButtonElement | null>>({ left: null, right: null });
   const tableBox = useRef<HTMLDivElement | null>(null);
+  const shakeRef = useRef<HTMLDivElement | null>(null);
+  const oppRef = useRef<HTMLDivElement | null>(null);
+  const handRefs = useRef(new Map<string, HTMLElement>());
+  const flyFrom = useRef<{ key: string; rect: DOMRect } | null>(null);
+  const [tips, setTips] = useState(readTips);
+  const toggleTips = () =>
+    setTips((v) => {
+      try {
+        localStorage.setItem(TIPS_KEY, v ? "0" : "1");
+      } catch {
+        /* sem storage */
+      }
+      return !v;
+    });
 
   // embaralhar no começo de cada mão (mesa vazia)
   const [shuffling, setShuffling] = useState<number | null>(() =>
@@ -144,11 +277,27 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
   useEffect(() => {
     for (const k of fresh) seen.current!.keys.add(k);
   });
-  const [shake, setShake] = useState(0);
-  const freshCount = fresh.size;
-  useEffect(() => {
-    if (freshCount > 0 && !reduced) setShake((n) => n + 1);
-  }, [freshCount, view.moveNo, reduced]);
+  // de onde a pedra nova sai: da sua mão (posição real do botão) ou da mão virada do robô
+  const sourceFor = (key: string, mine: boolean) => (): FlySource | null => {
+    const f = flyFrom.current;
+    if (mine && f && f.key === key) {
+      flyFrom.current = null;
+      return { x: f.rect.left + f.rect.width / 2, y: f.rect.top + f.rect.height / 2, h: f.rect.height };
+    }
+    const tb = tableBox.current?.getBoundingClientRect();
+    if (!mine) {
+      const o = oppRef.current?.getBoundingClientRect();
+      if (o) return { x: o.left + Math.min(o.width, 120) / 2, y: o.top + o.height / 2, h: 30 };
+      if (tb) return { x: tb.left + tb.width / 2, y: tb.top - 40, h: 30 };
+      return null;
+    }
+    if (tb) return { x: tb.left + tb.width / 2, y: tb.bottom + 70, h: 80 };
+    return null;
+  };
+  const landed = (isDouble: boolean) => {
+    jolt(shakeRef.current, isDouble ? 4 : 2.5, 160);
+    buzz(isDouble ? 30 : 15);
+  };
 
   // avisos de passou / comprou
   const [notices, setNotices] = useState<Notice[]>([]);
@@ -192,6 +341,8 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
     if (lh && lh.handNo !== lastHandNo.current) {
       lastHandNo.current = lh.handNo;
       setSummary(lh);
+      // batida: a última pedra bate com tremor de 240ms e 8px
+      if (lh.reason === "domino") window.setTimeout(() => jolt(tableBox.current, 8, 240), 300);
       if (lh.winner !== null)
         setMood({ id: lh.handNo, kind: lh.winner === seat ? "sad" : "happy" });
       if (!view.result) setTimeout(() => setSummary((s) => (s === lh ? null : s)), 5000);
@@ -214,6 +365,9 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
   const play = (tile: Tile, side: Side) => {
     const m = movesFor(tile).find((x) => x.side === side) ?? movesFor(tile)[0];
     if (!m) return;
+    const k = tileKey(tile);
+    const el = handRefs.current.get(k);
+    flyFrom.current = el ? { key: k, rect: el.getBoundingClientRect() } : null;
     setSelected(null);
     onMove(m);
   };
@@ -225,7 +379,10 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
     }
     if (!myTurn) return;
     const sides = sidesFor(tile);
-    if (!sides.length) return;
+    if (!sides.length) {
+      nope(handRefs.current.get(tileKey(tile))?.querySelector<HTMLElement>(".dm-wob") ?? null);
+      return;
+    }
     if (sides.length === 1) return play(tile, sides[0]!);
     setSelected((k) => (k === tileKey(tile) ? null : tileKey(tile)));
   };
@@ -310,6 +467,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
       {/* adversário */}
       <div className="dm-opp">
         <div
+          ref={oppRef}
           className="dm-backs"
           aria-label={t("domino.board.opponentTiles", { n: view.opponentCount })}
           role="img"
@@ -390,55 +548,53 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
           ends ? t("domino.board.ends", { l: ends[0], r: ends[1] }) : t("domino.board.emptyTable")
         }
       >
-        <div key={shake} className={shake && !reduced ? "dm-shake" : undefined}>
-          <motion.div
-            className="dm-field"
-            animate={{ width: fieldW, height: fieldH }}
-            transition={spring}
-            style={{ width: fieldW, height: fieldH }}
-          >
+        <div ref={shakeRef}>
+          <div className="dm-field" style={{ width: fieldW, height: fieldH }}>
             {lay.tiles.map((tl) => {
               const w = (tl.orient === "h" ? 2 : 1) * u;
               const h = (tl.orient === "h" ? 1 : 2) * u;
               const isFresh = fresh.has(tl.key);
-              const fromBelow = tl.seat === seat;
+              const mine = tl.seat === seat;
+              const isDouble = tl.tile[0] === tl.tile[1];
+              // a mão é em pé: pedra deitada começa girada; carroça entra girando 90°
+              const rot0 = isDouble ? 90 : tl.orient === "h" ? (mine ? -90 : 90) : 0;
               return (
                 <motion.div
                   key={tl.key}
                   className="dm-tile"
                   role="img"
                   aria-label={t("domino.board.tileOnTable", { a: tl.first, b: tl.second })}
-                  initial={
-                    isFresh && !reduced
-                      ? {
-                          left: (tl.x + offX) * u,
-                          top: fromBelow ? fieldH + 160 : -160,
-                          rotate: fromBelow ? 160 : -160,
-                          scale: 1.35,
-                          opacity: 0,
-                        }
-                      : false
-                  }
-                  animate={{
-                    left: (tl.x + offX) * u,
-                    top: (tl.y + offY) * u,
-                    rotate: 0,
-                    scale: 1,
-                    opacity: 1,
-                  }}
+                  layout={reduced ? false : "position"}
                   transition={spring}
-                  style={{ width: w, height: h }}
+                  style={{ left: (tl.x + offX) * u, top: (tl.y + offY) * u, width: w, height: h }}
                 >
-                  <TileSvg first={tl.first} second={tl.second} orient={tl.orient} />
-                  {tl.key === lastKey && <span className="dm-last" aria-hidden="true" />}
+                  <FlyIn
+                    fresh={isFresh}
+                    faceDown={!mine}
+                    rot0={rot0}
+                    reduced={!!reduced}
+                    source={sourceFor(tl.key, mine)}
+                    onLand={() => landed(isDouble)}
+                  >
+                    <TileSvg first={tl.first} second={tl.second} orient={tl.orient} />
+                  </FlyIn>
+                  {tl.key === lastKey && (
+                    <motion.span
+                      className="dm-last"
+                      aria-hidden="true"
+                      initial={reduced || !isFresh ? false : { scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ delay: 0.37, duration: 0.18, ease: ease.out }}
+                    />
+                  )}
                   {isFresh && !reduced && <Dust />}
                   {double?.key === tl.key && !reduced && (
                     <motion.span
                       className="dm-glow"
                       aria-hidden="true"
-                      initial={{ opacity: 0, scale: 1.6 }}
-                      animate={{ opacity: [0, 1, 1, 0], scale: 1 }}
-                      transition={{ duration: 1.3, times: [0, 0.2, 0.7, 1] }}
+                      initial={{ opacity: 0, scale: 1.25 }}
+                      animate={{ opacity: [0, 1, 0], scale: [1.25, 1, 1] }}
+                      transition={{ duration: 0.2, delay: 0.3, ease: "easeOut" }}
                     />
                   )}
                   {double?.key === tl.key && (
@@ -455,7 +611,12 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
                           ? { opacity: [0, 1, 1, 0], x: "-50%" }
                           : { opacity: [0, 1, 1, 0], x: "-50%", y: -16, scale: 1 }
                       }
-                      transition={{ duration: 0.9, times: [0, 0.15, 0.7, 1], ease: "easeOut" }}
+                      transition={{
+                        duration: 0.9,
+                        delay: reduced ? 0 : 0.3,
+                        times: [0, 0.15, 0.7, 1],
+                        ease: "easeOut",
+                      }}
                     >
                       {t("domino.board.double")}
                     </motion.span>
@@ -464,14 +625,36 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
                     <motion.span
                       className="dm-ring"
                       style={{ inset: -2 }}
-                      initial={{ opacity: 0.9, scale: 1 }}
-                      animate={{ opacity: 0, scale: 1.7 }}
-                      transition={{ duration: 0.45, delay: 0.22 }}
+                      initial={{ opacity: 0, scale: 1 }}
+                      animate={{ opacity: [0, 0.9, 0], scale: [1, 1, 1.6] }}
+                      transition={{ duration: 0.42, delay: 0.3, times: [0, 0.05, 1], ease: "easeOut" }}
                     />
                   )}
                 </motion.div>
               );
             })}
+            {/* chip do número que serve em cada ponta */}
+            {!!view.line.center &&
+              !!ends &&
+              !activeTile &&
+              lay.ghosts.map((g) => (
+                <motion.span
+                  key={`chip-${g.side}-${g.side === "left" ? ends[0] : ends[1]}`}
+                  className="dm-endchip"
+                  aria-hidden="true"
+                  initial={reduced ? false : { scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={reduced ? { duration: 0 } : { ...SPRING_POP, delay: 0.38 }}
+                  style={{
+                    left: (g.x + offX) * u,
+                    top: (g.y + offY) * u,
+                    width: (g.orient === "h" ? 2 : 1) * u,
+                    height: (g.orient === "h" ? 1 : 2) * u,
+                  }}
+                >
+                  <b>{g.side === "left" ? ends[0] : ends[1]}</b>
+                </motion.span>
+              ))}
             {myTurn &&
               !activeTile &&
               !!view.line.center &&
@@ -505,12 +688,16 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
                       className="dm-ghost"
                       aria-label={view.line.center ? ghostLabel(g) : t("domino.board.playHere")}
                       onClick={() => play(activeTile, g.side)}
-                      initial={reduced ? false : { opacity: 0 }}
+                      initial={reduced ? false : { opacity: 0, scale: 0.6 }}
                       animate={
-                        reduced ? { opacity: 1, scale: 1 } : { opacity: [0.55, 1, 0.55], scale: 1 }
+                        reduced
+                          ? { opacity: 1, scale: 1 }
+                          : { opacity: [0.6, 1, 0.6], scale: [0.96, 1.04, 0.96] }
                       }
-                      exit={{ opacity: 0 }}
-                      transition={reduced ? { duration: 0 } : { duration: 0.9, repeat: Infinity }}
+                      exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.12 } }}
+                      transition={
+                        reduced ? { duration: 0 } : { duration: 1.1, repeat: Infinity, ease: "easeInOut" }
+                      }
                       style={{ left: (g.x + offX) * u, top: (g.y + offY) * u, width: w, height: h }}
                     >
                       {view.line.center ? (g.side === "left" ? "◀" : "▶") : "+"}
@@ -519,7 +706,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
                 </AnimatePresence>
               );
             })}
-          </motion.div>
+          </div>
         </div>
         {!view.line.center && !activeTile && (
           <div className="dm-empty">
@@ -562,12 +749,24 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
             <Stamp key={noticeFor(seat)!.id} n={noticeFor(seat)!} mine reduced={!!reduced} />
           )}
         </AnimatePresence>
-        <div className="dm-hint" aria-live="polite">
-          {myTurn
-            ? activeSides.length > 1
-              ? t("domino.board.pickSide")
-              : t("domino.board.dragHint")
-            : ""}
+        <div className="dm-hintrow">
+          <div className="dm-hint" aria-live="polite">
+            {myTurn
+              ? activeSides.length > 1
+                ? t("domino.board.pickSide")
+                : t("domino.board.dragHint")
+              : ""}
+          </div>
+          <button
+            type="button"
+            className="dm-tips"
+            aria-pressed={tips}
+            title={t("domino.board.tipsToggle")}
+            onClick={toggleTips}
+          >
+            <i aria-hidden="true" />
+            {tips ? t("domino.board.tipsOn") : t("domino.board.tipsOff")}
+          </button>
         </div>
         <div className="dm-hand" role="group" aria-label={t("domino.board.yourHand")}>
           <AnimatePresence initial={false}>
@@ -580,8 +779,12 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
                 <motion.button
                   key={k}
                   type="button"
+                  ref={(el: HTMLButtonElement | null) => {
+                    if (el) handRefs.current.set(k, el);
+                    else handRefs.current.delete(k);
+                  }}
                   layout={!reduced}
-                  className={`dm-htile${ok ? " ok" : myTurn ? " no" : ""}${sel ? " sel" : ""}`}
+                  className={`dm-htile${ok ? " ok" : myTurn && tips ? " no" : ""}${sel ? " sel" : ""}${ok && !tips && !sel ? " quiet" : ""}`}
                   aria-label={
                     myTurn
                       ? ok
@@ -593,16 +796,12 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
                   aria-disabled={!ok}
                   initial={reduced ? false : { y: -80, opacity: 0, rotate: -25, scale: 0.6 }}
                   animate={{
-                    y: sel ? -14 : ok ? -5 : 0,
+                    y: sel ? -16 : ok && tips ? -10 : 0,
                     opacity: 1,
                     rotate: 0,
-                    scale: sel ? 1.08 : 1,
+                    scale: sel ? 1.06 : 1,
                   }}
-                  exit={
-                    reduced
-                      ? { opacity: 0 }
-                      : { y: -120, opacity: 0, scale: 1.2, transition: { duration: 0.18 } }
-                  }
+                  exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.06 } }}
                   transition={
                     reduced
                       ? { duration: 0 }
@@ -613,13 +812,13 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
                           delay: Math.min(i, 8) * 0.015,
                         }
                   }
-                  whileHover={ok && !reduced ? { y: -12, rotate: -3 } : {}}
-                  whileTap={ok && !reduced ? { scale: 0.92 } : {}}
+                  whileHover={ok && !reduced ? { y: sel ? -18 : -14, rotate: -2 } : {}}
+                  whileTap={ok && !reduced ? { scale: 0.94, transition: { duration: 0.08 } } : {}}
                   drag={ok}
                   dragSnapToOrigin
                   dragElastic={0.9}
                   dragMomentum={false}
-                  whileDrag={{ scale: 1.15, zIndex: 20, rotate: 6 }}
+                  whileDrag={{ scale: 1.12, zIndex: 20, rotate: 4 }}
                   onDragStart={() => {
                     dragged.current = true;
                     setDragKey(k);
@@ -689,9 +888,9 @@ function ScoreNum({ n, reduced, lime }: { n: number; reduced: boolean; lime?: bo
             key={plus.id}
             className="dm-plus mono"
             aria-hidden="true"
-            initial={{ y: 30, opacity: 0, scale: 1.6 }}
-            animate={{ y: -22, opacity: [0, 1, 1, 0], scale: 1 }}
-            transition={{ duration: 1.4, ease: "easeOut" }}
+            initial={{ y: 0, opacity: 0, scale: 0.6 }}
+            animate={{ y: -24, opacity: [0, 1, 1, 0], scale: [0.6, 1.15, 1, 1] }}
+            transition={{ duration: 0.7, ease: "easeOut", times: [0, 0.25, 0.6, 1] }}
             onAnimationComplete={() => setPlus(null)}
           >
             +{plus.d}

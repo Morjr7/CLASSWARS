@@ -122,94 +122,92 @@ const PIPS: Record<string, [number, number][]> = {
   ],
 };
 
-/** Figura simplificada (rei, dama, valete): busto geométrico, duas cores. */
-function Figure({ rank, suit }: { rank: "K" | "Q" | "J"; suit: Suit }) {
+/** Meia figura (de cima). A carta mostra a metade e o espelho dela, como no baralho tradicional. */
+function FigureHalf({ rank, suit }: { rank: "K" | "Q" | "J"; suit: Suit }) {
   const c = suitColor(suit);
+  const trim = c === INK ? PAPER : INK;
   return (
     <g>
-      <rect
-        x="20"
-        y="25"
-        width="60"
-        height="90"
-        rx="3"
-        fill="none"
-        stroke={INK}
-        strokeWidth="1.2"
-      />
-      {/* fundo hachurado + faixa */}
-      <defs>
-        <pattern id="cw-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <line x1="0" y1="0" x2="0" y2="5" stroke={INK} strokeWidth="0.6" opacity="0.18" />
-        </pattern>
-      </defs>
-      <rect x="20" y="25" width="60" height="90" rx="3" fill="url(#cw-hatch)" />
-      <circle cx="50" cy="58" r="22" fill="#c8f135" opacity="0.55" />
-      <rect x="20" y="88" width="60" height="27" fill={c} opacity="0.12" />
-      {/* ombros */}
-      <path d="M27 115 L27 104 Q29 84 50 80 Q71 84 73 104 L73 115Z" fill={c} />
-      <path
-        d="M43 81 L50 95 L57 81"
-        fill="none"
-        stroke={PAPER}
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-      {/* naipe no peito */}
-      <g transform="translate(57 98) scale(0.11)">
-        <SuitShape suit={suit} fill={PAPER} />
+      {/* objeto na mão (atrás do corpo) */}
+      {rank === "K" && (
+        <g>
+          <line x1="68" y1="70" x2="68" y2="30" stroke={INK} strokeWidth="2.4" />
+          <path d="M68 22 L72 28 L68 34 L64 28Z" fill={c} stroke={INK} strokeWidth="1.2" />
+        </g>
+      )}
+      {rank === "Q" && (
+        <g>
+          <path d="M32 70 Q30 54 32 40" fill="none" stroke={INK} strokeWidth="1.6" />
+          <path d="M32 44 Q26 46 27 50 Q31 49 32 44Z" fill={INK} />
+          <g transform="translate(26 31) scale(0.12)">
+            <SuitShape suit="c" fill={c} />
+          </g>
+        </g>
+      )}
+      {rank === "J" && (
+        <g>
+          <line x1="69" y1="70" x2="69" y2="24" stroke={INK} strokeWidth="2" />
+          <path d="M69 22 L76 30 L69 32Z" fill={c} stroke={INK} strokeWidth="1" />
+          <path d="M69 22 L64 27 L69 29Z" fill={INK} />
+        </g>
+      )}
+      {/* ombros com manto */}
+      <path d="M27 70 L27 62 Q29 51 50 48 Q71 51 73 62 L73 70Z" fill={c} stroke={INK} strokeWidth="1.4" />
+      <path d="M36 70 L38 58 M64 70 L62 58" stroke={trim} strokeWidth="1" opacity="0.7" />
+      <path d="M41 49 L50 60 L59 49" fill={PAPER} stroke={INK} strokeWidth="1.4" strokeLinejoin="round" />
+      <g transform="translate(45.5 61) scale(0.09)">
+        <SuitShape suit={suit} fill={trim} />
       </g>
       {/* pescoço e cabeça */}
-      <rect x="46" y="70" width="8" height="10" fill={PAPER} stroke={INK} strokeWidth="1.6" />
-      <circle cx="50" cy="61" r="12" fill={PAPER} stroke={INK} strokeWidth="2" />
-      <circle cx="45.5" cy="60" r="1.6" fill={INK} />
-      <circle cx="54.5" cy="60" r="1.6" fill={INK} />
+      <rect x="46.5" y="44" width="7" height="6" fill={PAPER} stroke={INK} strokeWidth="1.2" />
+      <circle cx="50" cy="38" r="8.5" fill={PAPER} stroke={INK} strokeWidth="1.6" />
+      <circle cx="47" cy="38" r="1.15" fill={INK} />
+      <circle cx="53" cy="38" r="1.15" fill={INK} />
       {rank === "K" && (
         <>
-          <path d="M36 50 L36 36 L43 43 L50 32 L57 43 L64 36 L64 50Z" fill={INK} />
-          <circle cx="50" cy="44" r="2.4" fill="#c8f135" stroke={PAPER} strokeWidth="0.8" />
-          <rect x="35" y="48" width="30" height="3" fill={PAPER} stroke={INK} strokeWidth="0.8" />
-          <path d="M42 67 Q50 76 58 67 L58 70 Q50 80 42 70Z" fill={INK} />
+          <path d="M41 32 L41 22 L45.5 26.5 L50 19 L54.5 26.5 L59 22 L59 32Z" fill={INK} />
+          <rect x="40" y="30" width="20" height="3" fill={PAPER} stroke={INK} strokeWidth="0.9" />
+          <circle cx="50" cy="25" r="1.6" fill={PAPER} />
+          <path d="M43 41 Q50 49 57 41 L57 43.5 Q50 52 43 43.5Z" fill={INK} />
         </>
       )}
       {rank === "Q" && (
         <>
           <path
-            d="M37 64 Q35 47 50 46 Q65 47 63 64 L66 76 L60 72 L60 58 Q50 54 40 58 L40 72 L34 76Z"
+            d="M40.5 46 Q38 29 50 28.5 Q62 29 59.5 46 L62 50 L57 48 L57.5 37 Q50 33 42.5 37 L43 48 L38 50Z"
             fill={INK}
           />
-          <path d="M39 47 Q50 38 61 47" fill="none" stroke={INK} strokeWidth="2.4" />
-          <circle
-            cx="50"
-            cy="39.5"
-            r="3"
-            fill={c === INK ? PAPER : c}
-            stroke={INK}
-            strokeWidth="1.4"
-          />
-          <circle cx="41" cy="44" r="2" fill={INK} />
-          <circle cx="59" cy="44" r="2" fill={INK} />
+          <path d="M42 29.5 Q50 23 58 29.5" fill="none" stroke={INK} strokeWidth="2" />
+          <circle cx="50" cy="25.5" r="2.2" fill={c === INK ? PAPER : c} stroke={INK} strokeWidth="1" />
+          <path d="M47.5 42 Q50 43.6 52.5 42" fill="none" stroke={INK} strokeWidth="1.1" strokeLinecap="round" />
         </>
       )}
       {rank === "J" && (
         <>
-          <path d="M37 54 Q37 40 51 40 Q63 40 65 49 L76 52 L64 54Z" fill={INK} />
-          <path
-            d="M60 41 Q70 30 76 34"
-            fill="none"
-            stroke={c}
-            strokeWidth="2.6"
-            strokeLinecap="round"
-          />
-          <path
-            d="M45 67 Q50 70 55 67"
-            fill="none"
-            stroke={INK}
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
+          <path d="M41 35 Q41 25.5 51 25.5 Q60 25.5 61.5 31 L70 33 L60.5 35Z" fill={INK} />
+          <path d="M58 27 Q65 19 72 22" fill="none" stroke={c} strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M47 42.5 Q50 44.5 53 42.5" fill="none" stroke={INK} strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M41.5 36 L41.5 44" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
         </>
       )}
+    </g>
+  );
+}
+
+/** Rei, dama e valete: retrato de duas cabeças num quadro hachurado, duas cores. */
+function Figure({ rank, suit, hatch }: { rank: "K" | "Q" | "J"; suit: Suit; hatch: string }) {
+  return (
+    <g>
+      <rect x="22" y="20" width="56" height="100" rx="3" fill={PAPER} />
+      <rect x="22" y="20" width="56" height="100" rx="3" fill={`url(#${hatch})`} />
+      <svg x="22" y="20" width="56" height="100" viewBox="22 20 56 100" overflow="hidden">
+        <FigureHalf rank={rank} suit={suit} />
+        <g transform="rotate(180 50 70)">
+          <FigureHalf rank={rank} suit={suit} />
+        </g>
+      </svg>
+      <line x1="22" y1="70" x2="78" y2="70" stroke={INK} strokeWidth="0.8" />
+      <rect x="22" y="20" width="56" height="100" rx="3" fill="none" stroke={INK} strokeWidth="1.4" />
     </g>
   );
 }
@@ -219,18 +217,18 @@ function Corner({ rank, suit }: { rank: string; suit: Suit }) {
   return (
     <g>
       <text
-        x="11"
-        y="22"
+        x="12"
+        y="23"
         textAnchor="middle"
         fontFamily="Archivo, sans-serif"
         fontWeight="900"
-        fontSize="19"
+        fontSize="21"
         fill={c}
-        style={{ fontStretch: "75%" }}
+        style={{ fontStretch: "75%", letterSpacing: "-0.04em" }}
       >
         {rank}
       </text>
-      <g transform="translate(5 26) scale(0.12)">
+      <g transform="translate(5.5 27) scale(0.13)">
         <SuitShape suit={suit} fill={c} />
       </g>
     </g>
@@ -247,11 +245,15 @@ export interface PlayingCardProps {
   label?: string;
 }
 
-/** Frente da carta. */
+/** Frente da carta (5:7). Ids dos padrões são únicos por carta (useId). */
 export function PlayingCard({ card, width = 72, className, style, label }: PlayingCardProps) {
   const rank = rankOf(card);
   const suit = suitOf(card);
   const pips = PIPS[rank];
+  const uid = useId().replace(/:/g, "");
+  const grain = `g${uid}`;
+  const hatch = `h${uid}`;
+  const figure = rank === "K" || rank === "Q" || rank === "J";
   return (
     <svg
       viewBox="0 0 100 140"
@@ -264,34 +266,74 @@ export function PlayingCard({ card, width = 72, className, style, label }: Playi
       aria-hidden={label ? undefined : true}
     >
       <defs>
-        <pattern id="cw-grain" width="7" height="7" patternUnits="userSpaceOnUse">
+        <pattern id={grain} width="7" height="7" patternUnits="userSpaceOnUse">
           <circle cx="1.5" cy="1.5" r="0.45" fill={INK} opacity="0.07" />
           <circle cx="5" cy="4.5" r="0.35" fill={INK} opacity="0.05" />
-          <path d="M0 7 L7 0" stroke={INK} strokeWidth="0.25" opacity="0.04" />
         </pattern>
+        {figure && (
+          <pattern
+            id={hatch}
+            width="4"
+            height="4"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <line x1="0" y1="0" x2="0" y2="4" stroke={INK} strokeWidth="0.5" opacity="0.16" />
+          </pattern>
+        )}
       </defs>
       <rect x="1" y="1" width="98" height="138" rx="8" fill={PAPER} stroke={INK} strokeWidth="2" />
-      <rect x="2" y="2" width="96" height="136" rx="7" fill="url(#cw-grain)" />
-      <rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke={INK} strokeWidth="0.5" opacity="0.25" />
+      <rect x="2" y="2" width="96" height="136" rx="7" fill={`url(#${grain})`} />
+      <rect
+        x="4.5"
+        y="4.5"
+        width="91"
+        height="131"
+        rx="5.5"
+        fill="none"
+        stroke={INK}
+        strokeWidth="0.5"
+        opacity="0.3"
+      />
       <Corner rank={rank} suit={suit} />
       <g transform="rotate(180 50 70)">
         <Corner rank={rank} suit={suit} />
       </g>
-      {rank === "A" && <Pip x={50} y={70} s={suit === "e" ? 50 : 42} suit={suit} />}
-      {rank === "A" && suit === "e" && (
-        <circle
-          cx="50"
-          cy="70"
-          r="33"
-          fill="none"
-          stroke={INK}
-          strokeWidth="1.2"
-          strokeDasharray="2 3"
-        />
+      {rank === "A" && (
+        <g>
+          <circle cx="50" cy="70" r="30" fill="none" stroke={INK} strokeWidth="1" opacity="0.5" />
+          <circle
+            cx="50"
+            cy="70"
+            r="34"
+            fill="none"
+            stroke={INK}
+            strokeWidth="1.2"
+            strokeDasharray="1.5 3.2"
+            opacity={suit === "e" ? 0.9 : 0.35}
+          />
+          {Array.from({ length: 8 }, (_, i) => {
+            const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+            return (
+              <line
+                key={i}
+                x1={50 + Math.cos(a) * 36}
+                y1={70 + Math.sin(a) * 36}
+                x2={50 + Math.cos(a) * 40}
+                y2={70 + Math.sin(a) * 40}
+                stroke={INK}
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                opacity="0.55"
+              />
+            );
+          })}
+          <Pip x={50} y={70} s={suit === "e" ? 46 : 40} suit={suit} />
+        </g>
       )}
-      {(rank === "K" || rank === "Q" || rank === "J") && <Figure rank={rank} suit={suit} />}
+      {figure && <Figure rank={rank} suit={suit} hatch={hatch} />}
       {pips?.map(([x, y], i) => (
-        <Pip key={i} x={x} y={y} s={22} suit={suit} flip={y > 72} />
+        <Pip key={i} x={x} y={y} s={23} suit={suit} flip={y > 72} />
       ))}
     </svg>
   );
@@ -318,22 +360,13 @@ export function CardBack({
       aria-hidden="true"
     >
       <defs>
-        <pattern
-          id={`h${id}`}
-          width="7"
-          height="7"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <line
-            x1="0"
-            y1="0"
-            x2="0"
-            y2="7"
-            stroke="#ffffff"
-            strokeOpacity="0.09"
-            strokeWidth="1.4"
-          />
+        {/* padrão "CW" em linhas brancas a 15% (linhas alternadas deslocadas) */}
+        <pattern id={`h${id}`} width="16" height="14" patternUnits="userSpaceOnUse">
+          <g fill="none" stroke="#ffffff" strokeOpacity="0.15" strokeWidth="1.1">
+            <path d="M6 3.2 A3 3 0 1 0 6 8.8" />
+            <path d="M6.6 3.4 L8 8.6 L9.3 5.4 L10.6 8.6 L12 3.4" />
+            <path d="M-2 10.2 A3 3 0 1 0 -2 15.8 M14 10.2 A3 3 0 1 0 14 15.8" />
+          </g>
         </pattern>
       </defs>
       <rect

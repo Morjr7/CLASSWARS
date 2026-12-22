@@ -1,5 +1,5 @@
 import "./match.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Copy, Fingerprint, Flag, SignOut, WifiSlash } from "@phosphor-icons/react";
 import { toast } from "sonner";
@@ -130,6 +130,12 @@ export function MatchScreen({
     return () => window.removeEventListener("beforeunload", handler);
   }, [mode, source.status]);
 
+  // ----- Caber na tela: mede o cabeçalho do app e encolhe a mesa só se ela não couber -----
+  useFitLayout();
+  const boardBoxRef = useRef<HTMLDivElement | null>(null);
+  const fitRef = useRef<HTMLDivElement | null>(null);
+  useFitZoom(boardBoxRef, fitRef, source.view != null, shakeKey);
+
   const [confirmResign, setConfirmResign] = useState(false);
 
   if (source.status === "error") {
@@ -164,7 +170,11 @@ export function MatchScreen({
       : null;
 
   return (
-    <main className="ms-root" aria-label={t("match.screen.matchOf", { game: gameName })}>
+    <main
+      className="ms-root"
+      data-game={definition.id}
+      aria-label={t("match.screen.matchOf", { game: gameName })}
+    >
       <div className="ms-top">
         <div className="ms-title">
           <GameIcon game={definition.id} />
@@ -189,98 +199,109 @@ export function MatchScreen({
         )}
       </div>
 
-      {fairHash && (
-        <div className="ms-fair" title={t("match.fairness.hint")}>
-          <Fingerprint size={14} weight="bold" aria-hidden="true" />
-          <span className="label">{t("match.fairness.label")}</span>
-          <code className="mono">{fairHash.slice(0, 12)}…</code>
-          <button
-            type="button"
-            className="ms-fair-copy cw-press"
-            aria-label={t("match.fairness.copy")}
-            onClick={() => {
-              navigator.clipboard
-                ?.writeText(fairHash)
-                .then(() => toast.success(t("match.fairness.copied")))
-                .catch(() => toast.error(t("common.error")));
-            }}
-          >
-            <Copy size={14} weight="bold" />
-          </button>
+      <div className="ms-stage">
+        <div
+          key={shakeKey}
+          ref={boardBoxRef}
+          className={`ms-board${shakeKey ? " shake" : ""}`}
+          data-locked={!canAct}
+        >
+          <div ref={fitRef} className="ms-fit">
+            {source.view != null && (
+              <Board
+                view={source.view}
+                seat={seat}
+                canAct={canAct}
+                onMove={(m: unknown) => {
+                  if (canAct) source.sendMove(m);
+                }}
+                lastMove={source.lastMove}
+              />
+            )}
+          </div>
+          {shakeKey > 0 && source.moveError && (
+            <span className="ms-illegal" role="alert">
+              {t("match.screen.illegal")}
+            </span>
+          )}
         </div>
-      )}
 
-      <PlayerStrip
-        player={opp}
-        seat={other}
-        me={false}
-        active={theirTurn}
-        thinking={source.thinking}
-        readClock={source.readClock}
-        config={source.clockConfig}
-      />
-
-      {reconnectLeft !== null && (
-        <div className="ms-reconnect" role="status">
-          <WifiSlash size={18} weight="bold" />
-          {reconnectLeft > 0
-            ? t("match.screen.reconnecting", { name: oppName })
-            : t("match.screen.reconnectOver")}
-          <span className="mono">{formatClock(reconnectLeft)}</span>
-        </div>
-      )}
-
-      <div key={shakeKey} className={`ms-board${shakeKey ? " shake" : ""}`} data-locked={!canAct}>
-        {source.view != null && (
-          <Board
-            view={source.view}
-            seat={seat}
-            canAct={canAct}
-            onMove={(m: unknown) => {
-              if (canAct) source.sendMove(m);
-            }}
-            lastMove={source.lastMove}
+        <div className="ms-side">
+          <PlayerStrip
+            player={opp}
+            seat={other}
+            me={false}
+            active={theirTurn}
+            thinking={source.thinking}
+            readClock={source.readClock}
+            config={source.clockConfig}
           />
-        )}
-        {shakeKey > 0 && source.moveError && (
-          <span className="ms-illegal" role="alert">
-            {t("match.screen.illegal")}
-          </span>
-        )}
-      </div>
 
-      <div
-        className="ms-rail"
-        data-side={railSide}
-        role="status"
-        aria-label={t("match.screen.turnRail")}
-      >
-        <i className="ms-rail-slider" aria-hidden="true" />
-        <span>
-          {railSide === "both"
-            ? t("match.screen.bothTurn")
-            : source.pending
-              ? t("match.screen.sending")
-              : t("match.screen.yourTurn")}
-        </span>
-        <span>
-          {railSide === "both"
-            ? ""
-            : source.thinking
-              ? t("match.screen.thinking")
-              : t("match.screen.theirTurn", { name: oppName })}
-        </span>
-      </div>
+          {reconnectLeft !== null && (
+            <div className="ms-reconnect" role="status">
+              <WifiSlash size={18} weight="bold" />
+              {reconnectLeft > 0
+                ? t("match.screen.reconnecting", { name: oppName })
+                : t("match.screen.reconnectOver")}
+              <span className="mono">{formatClock(reconnectLeft)}</span>
+            </div>
+          )}
 
-      <PlayerStrip
-        player={me}
-        seat={seat}
-        me
-        active={myTurn}
-        thinking={false}
-        readClock={source.readClock}
-        config={source.clockConfig}
-      />
+          <div
+            className="ms-rail"
+            data-side={railSide}
+            role="status"
+            aria-label={t("match.screen.turnRail")}
+          >
+            <i className="ms-rail-slider" aria-hidden="true" />
+            <span>
+              {railSide === "both"
+                ? t("match.screen.bothTurn")
+                : source.pending
+                  ? t("match.screen.sending")
+                  : t("match.screen.yourTurn")}
+            </span>
+            <span>
+              {railSide === "both"
+                ? ""
+                : source.thinking
+                  ? t("match.screen.thinking")
+                  : t("match.screen.theirTurn", { name: oppName })}
+            </span>
+          </div>
+
+          <PlayerStrip
+            player={me}
+            seat={seat}
+            me
+            active={myTurn}
+            thinking={false}
+            readClock={source.readClock}
+            config={source.clockConfig}
+          />
+
+          {fairHash && (
+            <div className="ms-fair" title={t("match.fairness.hint")}>
+              <Fingerprint size={14} weight="bold" aria-hidden="true" />
+              <span className="label">{t("match.fairness.label")}</span>
+              <code className="mono">{fairHash.slice(0, 12)}…</code>
+              <button
+                type="button"
+                className="ms-fair-copy cw-press"
+                aria-label={t("match.fairness.copy")}
+                onClick={() => {
+                  navigator.clipboard
+                    ?.writeText(fairHash)
+                    .then(() => toast.success(t("match.fairness.copied")))
+                    .catch(() => toast.error(t("common.error")));
+                }}
+              >
+                <Copy size={14} weight="bold" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
 
       <Sheet
         open={confirmResign}
@@ -336,4 +357,70 @@ export function MatchScreen({
       )}
     </main>
   );
+}
+
+/** Mede a altura real do cabeçalho do app (0 no modo foco) em --app-header, para a conta de "caber na tela". */
+function useFitLayout() {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const header = document.querySelector<HTMLElement>(".app-header");
+    const set = () =>
+      root.style.setProperty(
+        "--app-header",
+        `${header ? header.getBoundingClientRect().height : 0}px`,
+      );
+    set();
+    if (!header || typeof ResizeObserver === "undefined")
+      return () => root.style.removeProperty("--app-header");
+    const ro = new ResizeObserver(set);
+    ro.observe(header);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--app-header");
+    };
+  }, []);
+}
+
+/**
+ * Rede de segurança: se a mesa de um jogo ficar mais alta que o espaço da partida
+ * (cartas, duas grades da batalha naval…), aplica `zoom` só o necessário para caber.
+ * Xadrez e damas já se medem pelo contêiner e normalmente ficam em zoom 1.
+ */
+function useFitZoom(
+  boxRef: React.RefObject<HTMLDivElement | null>,
+  innerRef: React.RefObject<HTMLDivElement | null>,
+  ready: boolean,
+  remountKey: number,
+) {
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const inner = innerRef.current;
+    if (!ready || !box || !inner || typeof ResizeObserver === "undefined") return;
+    let zoom = 1;
+    let raf = 0;
+    const run = () => {
+      raf = 0;
+      const avail = box.clientHeight;
+      const natural = inner.getBoundingClientRect().height / zoom;
+      if (!avail || !natural) return;
+      const fit = Math.max(0.62, Math.min(1, Math.floor((avail / natural) * 100) / 100));
+      // para crescer de volta exige folga, senão o zoom fica oscilando
+      const next = fit < zoom || fit >= zoom + 0.03 ? fit : zoom;
+      if (next !== zoom) {
+        zoom = next;
+        inner.style.setProperty("zoom", zoom === 1 ? "" : String(zoom));
+        box.dataset["zoomed"] = zoom === 1 ? "" : "1";
+      }
+    };
+    const ro = new ResizeObserver(() => {
+      if (!raf) raf = requestAnimationFrame(run);
+    });
+    ro.observe(box);
+    ro.observe(inner);
+    run();
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [boxRef, innerRef, ready, remountKey]);
 }

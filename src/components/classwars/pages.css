@@ -108,7 +108,7 @@
   opacity: 0.35;
   pointer-events: none;
   transform: translateX(-140%) skewX(-20deg);
-  animation: pg-shine 3.6s cubic-bezier(0.5, 0, 0.3, 1) 1.2s infinite;
+  animation: pg-shine 3.6s cubic-bezier(0.5, 0, 0.3, 1) 1.2s 3;
 }
 
 /* ---------- /inicio ---------- */
@@ -143,7 +143,7 @@
   margin-top: -60px;
   pointer-events: none;
   color: var(--surface-3);
-  animation: pg-chev 6s linear infinite;
+  animation: pg-chev 6s linear 3;
 }
 .pg-hero-chevrons svg {
   width: 70px;
@@ -173,7 +173,7 @@
   inset: -4px;
   border-radius: 50%;
   border: 2px solid var(--lime);
-  animation: pg-ring 2.4s ease-out 0.8s infinite;
+  animation: pg-ring 2.4s ease-out 0.8s 3;
   pointer-events: none;
 }
 .pg-hero-avatar::after {
@@ -210,7 +210,7 @@
 }
 .pg-sun {
   display: inline-flex;
-  animation: pg-sun 8s linear infinite;
+  animation: pg-sun 8s linear 3;
 }
 @keyframes pg-sun {
   to {
@@ -297,7 +297,7 @@
   height: 6px;
   background: var(--lime);
   border-radius: 1px;
-  animation: pg-spark 1.6s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
+  animation: pg-spark 1.6s cubic-bezier(0.2, 0.8, 0.3, 1) 3;
   animation-delay: calc(1s + var(--i) * 0.18s);
   opacity: 0;
 }
@@ -343,7 +343,7 @@
   height: 8px;
   background: var(--lime);
   border-radius: 2px;
-  animation: pg-blink 1.2s steps(2) infinite;
+  animation: pg-blink 1.2s steps(2) 3;
 }
 @keyframes pg-blink {
   50% {
@@ -408,7 +408,7 @@
   color: var(--on-lime);
 }
 .pg-move-icon svg {
-  animation: var(--anim, pg-hop) var(--dur, 2.4s) ease-in-out infinite;
+  animation: var(--anim, pg-hop) var(--dur, 2.4s) ease-in-out 3;
   animation-delay: calc(1.2s + var(--i, 0) * 0.3s);
 }
 .pg-move[data-kind="bot"] .pg-move-icon svg {
@@ -523,7 +523,7 @@
   perspective: 300px;
 }
 .pg-trophy svg {
-  animation: pg-spin-y 3.2s cubic-bezier(0.5, 0, 0.3, 1) 1s infinite;
+  animation: pg-spin-y 3.2s cubic-bezier(0.5, 0, 0.3, 1) 1s 3;
 }
 .podium-col.first .pg-trophy svg {
   width: 34px;
@@ -536,7 +536,7 @@
   height: 8px;
   background: var(--text);
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  animation: pg-twinkle 1.8s ease-in-out infinite;
+  animation: pg-twinkle 1.8s ease-in-out 3;
   opacity: 0;
 }
 .pg-trophy b:nth-of-type(1) {
@@ -569,7 +569,7 @@
 .podium-col.first .avatar {
   animation:
     pg-pop 0.55s 0.75s cubic-bezier(0.3, 1.6, 0.5, 1) both,
-    pg-hop 1.6s 1.6s ease-in-out infinite;
+    pg-hop 1.6s 1.6s ease-in-out 3;
 }
 .pg-crown {
   color: var(--gold);
@@ -646,7 +646,7 @@
   border: 2px solid var(--lime);
   border-radius: 8px;
   pointer-events: none;
-  animation: pg-own 1.6s ease-in-out infinite;
+  animation: pg-own 1.6s ease-in-out 3;
 }
 @keyframes pg-own {
   0%,
@@ -704,7 +704,7 @@
   inset: 0;
   border-radius: 50%;
   border: 2px solid var(--lime);
-  animation: pg-ring 1.4s ease-out infinite;
+  animation: pg-ring 1.4s ease-out 3;
 }
 
 /* ---------- /perfil ---------- */
@@ -768,7 +768,7 @@
   transition-duration: 0.06s;
 }
 .sticker:not([data-tilting]) .pg-holo {
-  animation: pg-holo-idle 5s cubic-bezier(0.5, 0, 0.3, 1) 1.5s infinite;
+  animation: pg-holo-idle 5s cubic-bezier(0.5, 0, 0.3, 1) 1.5s 3;
 }
 @keyframes pg-holo-idle {
   0%,
@@ -946,7 +946,7 @@
 .pg-friend[data-online] .avatar {
   animation:
     pg-hop 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) calc(0.2s + var(--i, 0) * 0.12s) both,
-    pg-hop 2.6s ease-in-out calc(1.5s + var(--i, 0) * 0.4s) infinite;
+    pg-hop 2.6s ease-in-out calc(1.5s + var(--i, 0) * 0.4s) 3;
 }
 .pg-online {
   position: relative;
@@ -964,7 +964,7 @@
   inset: 0;
   border-radius: 50%;
   border: 2px solid var(--lime);
-  animation: pg-ring 1.5s ease-out infinite;
+  animation: pg-ring 1.5s ease-out 3;
 }
 .pg-friend-top {
   display: flex;
@@ -1003,7 +1003,7 @@
 }
 .pg-challenge svg {
   transform-origin: 20% 80%;
-  animation: pg-swing 2.2s ease-in-out 1.2s infinite;
+  animation: pg-swing 2.2s ease-in-out 1.2s 3;
 }
 .pg-challenge:active {
   transform: translateY(4px) scale(0.96);
@@ -1025,7 +1025,7 @@
   opacity: 0.5;
   z-index: -1;
   transform: translateX(-140%) skewX(-20deg);
-  animation: pg-shine 3s cubic-bezier(0.5, 0, 0.3, 1) 1.5s infinite;
+  animation: pg-shine 3s cubic-bezier(0.5, 0, 0.3, 1) 1.5s 3;
 }
 .pg-challenge span,
 .pg-challenge svg {
@@ -1251,7 +1251,7 @@
 }
 .pg-notif.unread .pg-notif-icon svg {
   transform-origin: 50% 10%;
-  animation: pg-bell 3.2s ease calc(0.6s + var(--i, 0) * 0.15s) infinite;
+  animation: pg-bell 3.2s ease calc(0.6s + var(--i, 0) * 0.15s) 3;
 }
 @keyframes pg-bell {
   0%,
@@ -1440,7 +1440,7 @@
 
 /* ---------- estados vazios ---------- */
 .empty .cw-empty-mascot {
-  animation: pg-float 3s ease-in-out infinite;
+  animation: pg-float 3s ease-in-out 3;
 }
 @keyframes pg-float {
   50% {
@@ -1448,7 +1448,7 @@
   }
 }
 .empty .empty-kind {
-  animation: pg-dangle 2.6s ease-in-out infinite;
+  animation: pg-dangle 2.6s ease-in-out 3;
   transform-origin: 50% 0;
 }
 .empty > p {
@@ -1468,7 +1468,7 @@
   height: 9px;
   background: var(--lime);
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  animation: pg-twinkle 2.2s ease-in-out infinite;
+  animation: pg-twinkle 2.2s ease-in-out 3;
   opacity: 0;
 }
 .pg-empty-stars b:nth-child(1) {

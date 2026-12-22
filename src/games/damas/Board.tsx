@@ -1,8 +1,9 @@
 // Tabuleiro de damas do ClassWars: clicar/arrastar, captura múltipla passo a passo (ou direto no destino).
-// Animações: peça sobe com "squash" elástico, casas possíveis em onda, salto em arco sobre a capturada,
-// capturada voando girando até o cemitério (com contador), letreiro COMBO x2/x3!, captura obrigatória
-// pulsando, coroação com faíscas e coroa caindo, dama com rastro e fim de jogo com o perdedor tombando.
-// Só transform/opacity; prefers-reduced-motion desliga tudo.
+// Animações (tempos do catálogo, docs/referencias/jogos.md §2): peça sobe com "squash", casas possíveis em
+// onda, caminho da captura desenhado antes de jogar, salto de 150ms por captura com 40ms de pausa,
+// capturadas como fantasma a 30% até o fim do lance e saindo juntas, letreiro COMBO x2/x3!, captura
+// obrigatória pulsando, último lance destacado, coroação com giro de 500ms e brilho limão, dama com
+// rastro e fim de jogo com o perdedor tombando. Só transform/opacity; prefers-reduced-motion desliga tudo.
 import {
   useEffect,
   useLayoutEffect,
@@ -22,42 +23,30 @@ import {
   type DamasView,
 } from "./engine";
 import { DAMAS_CSS } from "./boardCss";
+import { CROUCH, CROWN_AT, HOP_PAUSE, LAND, VANISH, moveTimeline } from "./timeline";
+
+export { moveTimeline };
 
 const FILES = "abcdefgh";
 const oppColorOf = (c: "w" | "b") => (c === "w" ? "b" : "w");
-/** agachada antes de pular, assentamento depois de pousar, voo até o cemitério */
-const CROUCH = 70;
-const LAND = 190;
-const FLY = 780;
 const TRAIL = 4;
 const reducedMotion = () =>
   typeof window !== "undefined" &&
   !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 const diagDist = (a: string, b: string) => Math.abs(a.charCodeAt(0) - b.charCodeAt(0));
+/** ease-in-out cúbico (o mesmo do chessground) */
+const easeInOut = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 
-/** Linha do tempo de um lance: início/duração de cada trecho e instante em que cada capturada é atingida. */
-export function moveTimeline(path: string[], captures: string[]) {
-  const cap = captures.length > 0;
-  const segStart: number[] = [];
-  const segDur: number[] = [];
-  let t = CROUCH;
-  for (let i = 1; i < path.length; i++) {
-    const d = diagDist(path[i - 1]!, path[i]!);
-    const dur = Math.min(560, cap ? 250 + 35 * d : 140 + 50 * d);
-    segStart.push(t);
-    segDur.push(dur);
-    t += dur;
-  }
-  const impacts = captures.map((c, k) => {
-    const a = path[k]!;
-    const b = path[k + 1] ?? a;
-    const f = diagDist(a, b) ? diagDist(a, c) / diagDist(a, b) : 0.5;
-    return Math.round((segStart[k] ?? CROUCH) + (segDur[k] ?? 0) * f);
-  });
-  return { segStart, segDur, impacts, landAt: t, total: t + LAND };
-}
+/** Marcas da borda serrilhada (lateral da pedra) entre 15° e 165°, no arco de baixo. */
+const RIDGES = Array.from({ length: 15 }, (_, i) => {
+  const a = ((15 + i * 10.7) * Math.PI) / 180;
+  return { x: 50 + 41 * Math.cos(a), y: Math.sin(a) * 41 };
+});
 
+/** Pedra de damas de verdade, desenhada chapada: lateral serrilhada, face com sulcos concêntricos em
+ *  relevo (linha escura embaixo + linha clara em cima), sombra sólida curta. A dama são duas pedras
+ *  empilhadas com uma coroa em relevo (preta na branca, branca na preta). */
 export function Disc({
   color,
   king,
@@ -67,71 +56,96 @@ export function Disc({
   king: boolean;
   shadow?: boolean;
 }) {
-  // pedra com relevo: aro externo, canaletas concêntricas e sombra sólida curta (sem gradiente)
-  const fill = color === "w" ? "#f6f5ee" : "#191919";
-  const rim = color === "w" ? "#d9d7cc" : "#2c2c2c";
-  const ink = "#0b0b0b";
-  const groove = color === "w" ? "#0b0b0b" : "#ecece5";
+  const w = color === "w";
+  const face = w ? "#f2f2ee" : "#1c1c1c";
+  const side = w ? "#c9c7bb" : "#0e0e0e";
+  const ring = w ? "#d0d0c8" : "#3a3a3a";
+  const lo = w ? "#9d9b90" : "#000";
+  const hi = w ? "#ffffff" : "#5a5a56";
+  const ink = "#0a0a0a";
+  const crown = w ? "#0a0a0a" : "#f2f2ee";
+  const crownHi = w ? "#5a5a56" : "#ffffff";
+  const crownLo = w ? "#ffffff" : "#000";
+  /** lateral (espessura) com as marcas da borda */
+  const body = (cy: number, key: string) => (
+    <g key={key}>
+      <circle cx="50" cy={cy + 7} r="41" fill={side} stroke={ink} strokeWidth="3" />
+      {RIDGES.map((p, i) => (
+        <line
+          key={i}
+          x1={p.x}
+          x2={p.x}
+          y1={cy + p.y + 1.5}
+          y2={cy + p.y + 6}
+          stroke={ink}
+          strokeWidth="1.4"
+          opacity={w ? 0.3 : 0.6}
+        />
+      ))}
+      {!w &&
+        RIDGES.map((p, i) => (
+          <line
+            key={`h${i}`}
+            x1={p.x + 1.6}
+            x2={p.x + 1.6}
+            y1={cy + p.y + 2}
+            y2={cy + p.y + 5.5}
+            stroke="#3a3a3a"
+            strokeWidth="1"
+          />
+        ))}
+    </g>
+  );
+  /** sulco em relevo: sombra deslocada para baixo e luz para cima */
+  const groove = (cy: number, r: number, wd: number, k: string) => (
+    <g key={k} fill="none">
+      <circle cx="50" cy={cy + 1.1} r={r} stroke={lo} strokeWidth={wd} opacity={w ? 0.55 : 0.9} />
+      <circle cx="50" cy={cy - 1.1} r={r} stroke={hi} strokeWidth={wd} opacity={w ? 1 : 0.55} />
+      <circle cx="50" cy={cy} r={r} stroke={ring} strokeWidth={wd * 0.8} />
+    </g>
+  );
+  const top = king ? 39 : 45;
   return (
     <svg viewBox="0 0 100 100" className="cwd-svg" aria-hidden="true" focusable="false">
-      {shadow && <ellipse cx="52" cy="57" rx="41" ry="39" fill="#000" opacity={0.3} />}
-      <circle cx="50" cy="53" r="40" fill={rim} stroke={ink} strokeWidth="5" />
-      {king && <circle cx="50" cy="58" r="40" fill={rim} stroke={ink} strokeWidth="5" />}
-      <g transform={king ? "translate(0 -5)" : undefined}>
-        <circle cx="50" cy="47" r="40" fill={fill} stroke={ink} strokeWidth="5" />
-        <circle
-          cx="50"
-          cy="47"
-          r="31"
-          fill="none"
-          stroke={groove}
-          strokeWidth="2.5"
-          opacity={0.45}
-        />
-        <circle cx="50" cy="47" r="23" fill="none" stroke={groove} strokeWidth="2" opacity={0.3} />
-        <circle
-          cx="50"
-          cy="47"
-          r="15"
-          fill="none"
-          stroke={groove}
-          strokeWidth="1.6"
-          opacity={0.22}
-        />
-        {/* brilho chapado no topo */}
-        <path
-          d="M24 34 A30 30 0 0 1 46 19"
-          fill="none"
-          stroke="#fff"
-          strokeWidth="4"
-          strokeLinecap="round"
-          opacity={color === "w" ? 0.9 : 0.35}
-        />
-        {king && (
-          // dama: coroa das duas divisas (o "W" do ClassWars) em limão
-          <g className="cwd-crown">
-            <path
-              d="M27 36 L38 60 L50 42 L62 60 L73 36"
-              fill="none"
-              stroke={ink}
-              strokeWidth="14"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-            <path
-              d="M27 36 L38 60 L50 42 L62 60 L73 36"
-              fill="none"
-              stroke="#c8f135"
-              strokeWidth="7"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-            <circle cx="27" cy="34" r="3" fill="#c8f135" stroke={ink} strokeWidth="2" />
-            <circle cx="50" cy="40" r="3" fill="#c8f135" stroke={ink} strokeWidth="2" />
-            <circle cx="73" cy="34" r="3" fill="#c8f135" stroke={ink} strokeWidth="2" />
-          </g>
-        )}
-      </g>
+      {shadow && <circle cx="50" cy={(king ? 56 : 52) + 3.5} r="41" fill="#000" opacity={0.35} />}
+      {king && <g className="cwd-kbase">{body(49, "base")}</g>}
+      {body(top, "top")}
+      <circle cx="50" cy={top} r="41" fill={face} stroke={ink} strokeWidth="3" />
+      {/* aro interno largo e sulcos concêntricos */}
+      {groove(top, 33, 2.6, "g1")}
+      {groove(top, 22, 2, "g2")}
+      {!king && <circle cx="50" cy={top} r="6" fill={ring} stroke={lo} strokeWidth="1" opacity={0.9} />}
+      {/* brilho chapado na borda de cima */}
+      <path
+        d={`M21 ${top - 13} A37 37 0 0 1 44 ${top - 36}`}
+        fill="none"
+        stroke="#fff"
+        strokeWidth="3.4"
+        strokeLinecap="round"
+        opacity={w ? 0.95 : 0.3}
+      />
+      {king && (
+        // coroa em relevo dentro do aro
+        <g className="cwd-crown">
+          <path
+            d="M33 52 L30 33 L40 41 L50 28 L60 41 L70 33 L67 52 Z"
+            transform="translate(0 1.4)"
+            fill={crownLo}
+            opacity={w ? 1 : 0.8}
+          />
+          <path
+            d="M33 52 L30 33 L40 41 L50 28 L60 41 L70 33 L67 52 Z"
+            fill={crown}
+            stroke={ink}
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <path d="M35 46 H65" stroke={crownHi} strokeWidth="2" strokeLinecap="round" />
+          <circle cx="30" cy="32" r="3.2" fill={crown} stroke={ink} strokeWidth="1.4" />
+          <circle cx="50" cy="27" r="3.6" fill={crown} stroke={ink} strokeWidth="1.4" />
+          <circle cx="70" cy="32" r="3.2" fill={crown} stroke={ink} strokeWidth="1.4" />
+        </g>
+      )}
     </svg>
   );
 }
@@ -152,12 +166,14 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
   const [fxLen, setFxLen] = useState(-1);
   const prevLen = useRef(view.history.length);
   const skipAnim = useRef(false);
+  /** toque numa peça que não pode jogar (captura obrigatória): reinicia o aviso com tremida */
+  const [nope, setNope] = useState(0);
 
   const over = !!view.result;
   const [intro, setIntro] = useState(() => view.history.length === 0 && !view.result);
   useEffect(() => {
     if (!intro) return;
-    const id = window.setTimeout(() => setIntro(false), 1600);
+    const id = window.setTimeout(() => setIntro(false), 1000);
     return () => window.clearTimeout(id);
   }, [intro]);
   const winnerColor =
@@ -241,31 +257,39 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
     const p0 = pos(path[0]!);
     const f: Keyframe[] = [
       { transform: tf(p0.x, p0.y, 1), offset: 0 },
-      { transform: tf(p0.x, p0.y, 1.14, 0.84), offset: CROUCH / T },
+      { transform: tf(p0.x, p0.y, 1.1, 0.88), offset: CROUCH / T },
     ];
     for (let i = 1; i < path.length; i++) {
       const a = pos(path[i - 1]!);
       const b = pos(path[i]!);
       const d = diagDist(path[i - 1]!, path[i]!);
-      const h = cap ? 72 : 10 + 5 * d;
-      const grow = cap ? 0.34 : 0.07 + 0.02 * d;
+      const start = tl!.segStart[i - 1]!;
+      const dur = tl!.segDur[i - 1]!;
+      // pausa de 40ms entre saltos: a peça assenta e toma impulso de novo
+      if (i > 1) f.push({ transform: tf(a.x, a.y, 0.96, 1.05), offset: start / T });
+      const h = cap ? 40 + 2 * d : 6 + 4 * d;
+      const grow = cap ? 0.2 : 0.05 + 0.015 * d;
       const S = 8;
       for (let s = 1; s <= S; s++) {
         const u = s / S;
+        // salto: horizontal constante e parábola na vertical; deslize: ease-in-out como no chessground
+        const ue = cap ? u : easeInOut(u);
         const arc = 4 * u * (1 - u);
-        const x = a.x + (b.x - a.x) * u;
-        const y = a.y + (b.y - a.y) * u - h * arc;
-        const offset = (tl!.segStart[i - 1]! + tl!.segDur[i - 1]! * u) / T;
-        if (s === S) f.push({ transform: tf(x, y, 1.2, 0.8), offset });
+        const x = a.x + (b.x - a.x) * ue;
+        const y = a.y + (b.y - a.y) * ue - h * arc;
+        const offset = (start + dur * u) / T;
+        if (s === S) f.push({ transform: tf(x, y, 1.16, 0.84), offset });
         else {
           const g = 1 + grow * arc;
           const up = u < 0.5;
-          f.push({ transform: tf(x, y, g * (up ? 0.93 : 1.02), g * (up ? 1.08 : 0.98)), offset });
+          f.push({ transform: tf(x, y, g * (up ? 0.95 : 1.02), g * (up ? 1.06 : 0.98)), offset });
         }
       }
+      if (cap && i < path.length - 1)
+        f.push({ transform: tf(b.x, b.y, 1.04, 0.97), offset: (start + dur + HOP_PAUSE * 0.6) / T });
     }
-    f.push({ transform: tf(0, 0, 0.93, 1.08), offset: (tl!.landAt + LAND * 0.45) / T });
-    f.push({ transform: tf(0, 0, 1.03, 0.98), offset: (tl!.landAt + LAND * 0.75) / T });
+    f.push({ transform: tf(0, 0, 0.95, 1.05), offset: (tl!.landAt + LAND * 0.5) / T });
+    f.push({ transform: tf(0, 0, 1.02, 0.99), offset: (tl!.landAt + LAND * 0.78) / T });
     f.push({ transform: tf(0, 0, 1), offset: 1 });
     return f;
   };
@@ -292,7 +316,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
           { transform: "scale(.94, 1.08)", offset: 0.7 },
           { transform: "none" },
         ],
-        { duration: 320, easing: "ease-out" },
+        { duration: 180, easing: "ease-out" },
       );
     } else {
       const frames = pathFrames(last.path, cap);
@@ -313,63 +337,41 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
     skipAnim.current = false;
 
     if (cap) {
-      const victim = last.seat === 0 ? "b" : "w";
-      const n = 12 - pieces.filter((p) => p.color === victim).length;
-      const root = rootRef.current;
+      // capturadas: levam o golpe, ficam como fantasma a 30% até o fim do lance e saem juntas (140ms)
+      const T = tl.landAt + VANISH;
       board.querySelectorAll<HTMLElement>("[data-victim]").forEach((v) => {
         const k = Number(v.dataset["victim"]);
-        const chip = root?.querySelector<HTMLElement>(
-          `[data-chip="${victim}-${n - last.captures.length + k}"]`,
-        );
-        const vr = v.getBoundingClientRect();
-        const cr = chip?.getBoundingClientRect();
-        const dx = cr ? cr.left + cr.width / 2 - (vr.left + vr.width / 2) : vr.width * 2;
-        const dy = cr ? cr.top + cr.height / 2 - (vr.top + vr.height / 2) : -vr.height * 3;
-        const sc = chip && v.offsetWidth ? chip.offsetWidth / (v.offsetWidth * 0.86) : 0.35;
-        const spin = dx < 0 ? -1 : 1;
+        const hit = Math.min(tl.impacts[k] ?? 0, tl.landAt);
+        const o3 = Math.min(hit + 90, tl.landAt);
+        const o2 = Math.min(hit + 35, o3);
         v.animate(
           [
             { transform: "none", opacity: 1, offset: 0 },
-            { transform: "scale(1.3, .75)", opacity: 1, offset: 0.1 },
-            {
-              transform: `translate(${dx * 0.3}px, ${dy * 0.3 - vr.height * 1.6}px) rotate(${spin * 320}deg) scale(1.08)`,
-              offset: 0.48,
-            },
-            {
-              transform: `translate(${dx}px, ${dy}px) rotate(${spin * 760}deg) scale(${sc})`,
-              opacity: 1,
-              offset: 0.94,
-            },
-            {
-              transform: `translate(${dx}px, ${dy}px) rotate(${spin * 760}deg) scale(${sc})`,
-              opacity: 0,
-              offset: 1,
-            },
+            { transform: "none", opacity: 1, offset: hit / T },
+            { transform: "scale(1.14, .84)", opacity: 0.85, offset: o2 / T },
+            { transform: "scale(.94)", opacity: 0.3, offset: o3 / T },
+            { transform: "scale(.94)", opacity: 0.3, offset: tl.landAt / T },
+            { transform: "scale(.5)", opacity: 0, offset: 1 },
           ],
-          {
-            duration: FLY,
-            delay: tl.impacts[k] ?? 0,
-            easing: "cubic-bezier(.45,.05,.35,1)",
-            fill: "both",
-          },
+          { duration: T, easing: "linear", fill: "both" },
         );
       });
-      // combo: o tabuleiro treme mais a cada peça a mais
+      // combo: o tabuleiro treme um pouco mais a cada peça a mais (máx. 6px)
       tl.impacts.forEach((at, k) => {
         if (k === 0) return;
-        const a = 2 + k * 1.6;
+        const a = Math.min(6, 2 + k * 1.3);
         board.animate(
           [
             { transform: "none" },
-            { transform: `translate(${a}px, ${-a * 0.6}px) rotate(${a * 0.12}deg)` },
-            { transform: `translate(${-a}px, ${a * 0.4}px) rotate(${-a * 0.12}deg)` },
-            { transform: `translate(${a * 0.5}px, 0)` },
+            { transform: `translate(${a}px, ${-a * 0.6}px) rotate(${a * 0.1}deg)` },
+            { transform: `translate(${-a}px, ${a * 0.4}px) rotate(${-a * 0.1}deg)` },
+            { transform: `translate(${a * 0.4}px, 0)` },
             { transform: "none" },
           ],
-          { duration: 260, delay: at },
+          { duration: 180, delay: at },
         );
       });
-      navigator.vibrate?.(last.captures.flatMap((_, k) => (k ? [60, 25 + k * 10] : [25])));
+      navigator.vibrate?.(last.captures.flatMap((_, k) => (k ? [40, 20 + k * 8] : [20])));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view.history.length]);
@@ -401,6 +403,22 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
     if (movable.has(sq)) {
       setPartial(partial[0] === sq && !dragged ? [] : [sq]);
       return;
+    }
+    if (pieceAt.get(sq)?.color === myColor && legal.length > 0) {
+      // peça minha que não pode jogar agora: "nega com a cabeça" (3px, 160ms) e repete o aviso
+      boardRef.current
+        ?.querySelector<HTMLElement>(`[data-piece="${sq}"] .cwd-fx`)
+        ?.animate?.(
+          [
+            { transform: "none" },
+            { transform: "translateX(-3px)" },
+            { transform: "translateX(3px)" },
+            { transform: "translateX(-2px)" },
+            { transform: "none" },
+          ],
+          { duration: 160, easing: "ease-out" },
+        );
+      if (mustCapture) setNope((n) => n + 1);
     }
     setPartial([]);
   };
@@ -475,10 +493,28 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
   const pendingCaptures = cands[0] ? cands[0].captures.slice(0, partial.length - 1) : [];
   const lastVictim = last ? (last.seat === 0 ? "b" : "w") : null;
   const arrivals = (victim: "w" | "b") =>
-    fresh && tl && lastVictim === victim ? tl.impacts.map((at) => Math.round(at + FLY * 0.94)) : [];
+    fresh && tl && lastVictim === victim
+      ? tl.impacts.map((_, k) => tl.landAt + VANISH + Math.min(k, 6) * 40)
+      : [];
   const lastTo = last?.path[last.path.length - 1];
   const dest = lastTo ? toDisplay(lastTo) : null;
   const sel = partial[partial.length - 1];
+  /** caminhos de captura da peça escolhida, desenhados antes de jogar (sem repetir o mesmo trecho) */
+  const capPaths = mustCapture && partial.length ? cands.map((m) => m.path) : [];
+  const capSegs = new Map<string, { a: string; b: string; done: boolean }>();
+  const capStops = new Map<string, boolean>();
+  capPaths.forEach((path) =>
+    path.forEach((sq, i) => {
+      if (i === 0) return;
+      const done = i < partial.length;
+      capSegs.set(`${path[i - 1]}-${sq}`, { a: path[i - 1]!, b: sq, done });
+      if (!done) capStops.set(sq, capStops.get(sq) || i === path.length - 1);
+    }),
+  );
+  const ctr = (sq: string) => {
+    const d = toDisplay(sq);
+    return { x: d.c * 100 + 50, y: d.r * 100 + 50 };
+  };
 
   return (
     <div ref={rootRef} className="cwd-root">
@@ -508,6 +544,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
               "cwd-sq",
               dark ? "cwd-dark" : "cwd-light",
               inLast ? "cwd-last" : "",
+              inLast && sq === lastTo ? "cwd-last-to" : "",
               partial.includes(sq) ? "cwd-sel" : "",
               must ? "cwd-must" : "",
             ].join(" ");
@@ -520,7 +557,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
                 style={{
                   left: `${c * 12.5}%`,
                   top: `${r * 12.5}%`,
-                  ...(intro ? { ["--d" as string]: `${(c + r) * 28}ms` } : {}),
+                  ...(intro ? { ["--d" as string]: `${(c + r) * 18}ms` } : {}),
                 }}
                 tabIndex={focusSq === sq ? 0 : -1}
                 aria-label={label(sq)}
@@ -546,7 +583,6 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
                     <i />
                   </span>
                 )}
-                {pendingCaptures.includes(sq) && <span className="cwd-x" />}
               </button>
             );
           })}
@@ -584,6 +620,8 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
                 "cwd-piece",
                 drag?.moved && drag.from === p.square ? "cwd-ghost" : "",
                 partial[0] === p.square && !drag?.moved ? "cwd-lifted" : "",
+                pendingCaptures.includes(p.square) ? "cwd-pending" : "",
+                mustCapture && partial.length === 0 && movable.has(p.square) ? "cwd-mustp" : "",
                 crowned ? "cwd-crowned" : "",
                 intro ? "cwd-intro" : "",
                 loserColor === p.color ? "cwd-topple" : "",
@@ -594,10 +632,12 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
                 left: `${c * 12.5}%`,
                 top: `${r * 12.5}%`,
                 ["--d" as string]: intro
-                  ? `${r * 80 + c * 20}ms`
+                  ? `${r * 50 + c * 12}ms`
                   : `${((c * 3 + r * 5) % 9) * 70}ms`,
                 ["--rot" as string]: (c + r) % 4 < 2 ? "-1" : "1",
-                ...(crowned && tl ? { ["--delay" as string]: `${tl.landAt}ms` } : {}),
+                ...(crowned && tl
+                  ? { ["--delay" as string]: `${tl.landAt}ms`, ["--crown" as string]: `${CROWN_AT}ms` }
+                  : {}),
               }}
             >
               <span className="cwd-shadow" />
@@ -608,7 +648,40 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
           );
         })}
 
-        {/* capturadas no último lance: são atingidas no ritmo do salto e voam girando ao cemitério */}
+        {/* caminho da captura: trecho feito em linha cheia, o que falta tracejado, pousos marcados */}
+        {capSegs.size > 0 && (
+          <svg
+            key={`path-${partial[0]}`}
+            className="cwd-path"
+            viewBox="0 0 800 800"
+            aria-hidden="true"
+            focusable="false"
+          >
+            {[...capSegs.values()].map(({ a, b, done }) => {
+              const p = ctr(a);
+              const q = ctr(b);
+              return (
+                <g key={`${a}-${b}`} className={done ? "cwd-path-done" : "cwd-path-next"}>
+                  <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} className="cwd-path-under" />
+                  <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} className="cwd-path-line" />
+                </g>
+              );
+            })}
+            {[...capStops.entries()].map(([sq, end]) => {
+              const p = ctr(sq);
+              return end ? (
+                <g key={sq} className="cwd-path-end" style={{ transformOrigin: `${p.x}px ${p.y}px` }}>
+                  <circle cx={p.x} cy={p.y} r="30" className="cwd-path-under" />
+                  <circle cx={p.x} cy={p.y} r="30" className="cwd-path-line cwd-path-ring" />
+                </g>
+              ) : (
+                <circle key={sq} cx={p.x} cy={p.y} r="11" className="cwd-path-stop" />
+              );
+            })}
+          </svg>
+        )}
+
+        {/* capturadas no último lance: atingidas no ritmo do salto, fantasma a 30% e saem juntas no fim */}
         {last?.captures.map((sq, k) => {
           const d = toDisplay(sq);
           const victim = last.seat === 0 ? "b" : "w";
@@ -652,7 +725,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
             if (k === 0) return null;
             const isLast = k === last.captures.length - 1;
             const at = tl.impacts[k]!;
-            const dur = isLast ? 1250 : (tl.impacts[k + 1] ?? at + 300) - at + 40;
+            const dur = isLast ? 900 : (tl.impacts[k + 1] ?? at + 300) - at + 40;
             return (
               <div
                 key={`combo-${view.history.length}-${k}`}
@@ -670,7 +743,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
             );
           })}
 
-        {/* coroação: faíscas limão, onda de choque e o selo DAMA! */}
+        {/* coroação: no meio do giro, brilho limão de 300ms, faíscas e o selo DAMA! */}
         {fx && last?.promoted && dest && tl && (
           <div
             key={`spark-${view.history.length}`}
@@ -679,16 +752,18 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
               left: `${dest.c * 12.5}%`,
               top: `${dest.r * 12.5}%`,
               ["--delay" as string]: `${tl.landAt}ms`,
+              ["--crown" as string]: `${CROWN_AT}ms`,
             }}
             aria-hidden="true"
           >
             <span className="cwd-shockring" />
-            {Array.from({ length: 16 }, (_, k) => (
+            <span className="cwd-shine" />
+            {Array.from({ length: 12 }, (_, k) => (
               <i
                 key={k}
                 style={{
-                  ["--a" as string]: `${k * 22.5}deg`,
-                  ["--r" as string]: `${k % 2 ? 320 : 520}%`,
+                  ["--a" as string]: `${k * 30}deg`,
+                  ["--r" as string]: `${k % 2 ? 300 : 460}%`,
                 }}
               />
             ))}
@@ -724,7 +799,11 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
         side="bottom"
       />
       {canAct && mustCapture && (
-        <p key={partial.length > 1 ? "cont" : "must"} className="cwd-hint" role="status">
+        <p
+          key={partial.length > 1 ? "cont" : `must-${nope}`}
+          className={nope && partial.length <= 1 ? "cwd-hint cwd-hint-nope" : "cwd-hint"}
+          role="status"
+        >
           {partial.length > 1 ? t("damas.continueCapture") : t("damas.mustCapture")}
         </p>
       )}
@@ -860,5 +939,5 @@ function waveDelay(from: string | undefined, to: string) {
     Math.abs(from.charCodeAt(0) - to.charCodeAt(0)),
     Math.abs(Number(from[1]) - Number(to[1])),
   );
-  return 60 + (d - 1) * 70;
+  return 30 + (d - 1) * 40;
 }

@@ -1,4 +1,8 @@
-// Peças de xadrez ORIGINAIS do ClassWars, estilo "figurinha de time": silhueta cheia e larga,
+// Peças de xadrez ORIGINAIS do ClassWars em dois conjuntos (desenhados aqui, sem copiar nenhum site):
+//  · "clube"    — silhueta clássica de torneio (inspirada no formato Staunton), traço fino e elegante,
+//                 peças empilhadas em camadas (base, anel, corpo, cabeça) para ler bem em 40px.
+//  · "figurinha" — o conjunto antigo, descrito abaixo.
+// Conjunto "figurinha": silhueta cheia e larga,
 // contorno grosso, sombra sólida curta (deslocada, sem desfoque) e detalhe limão no rei e na dama.
 // Legibilidade: a branca usa contorno quase preto + miolo marfim; a preta usa miolo preto + um filete
 // interno claro, então as duas se destacam em casa clara e escura (inclusive no tema claro).
@@ -120,14 +124,14 @@ function Details({ type, color }: { type: ChessPieceType; color: ChessColor }) {
   }
 }
 
-export function PieceSvg({
+function StickerPiece({
   type,
   color,
   className,
 }: {
   type: ChessPieceType;
   color: ChessColor;
-  className?: string;
+  className?: string | undefined;
 }) {
   return (
     <svg
@@ -154,5 +158,180 @@ export function PieceSvg({
       )}
       <Details type={type} color={color} />
     </svg>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Conjunto "clube": camadas desenhadas de baixo para cima; cada camada tem contorno próprio, o que
+// cria os "anéis" típicos do conjunto de torneio sem gradiente nem sombra borrada.
+
+const C_FILL: Record<ChessColor, string> = { w: "#fbfaf4", b: "#1d1d1d" };
+const C_STROKE: Record<ChessColor, string> = { w: "#121212", b: "#050505" };
+const C_INK: Record<ChessColor, string> = { w: "#121212", b: "#ecece4" };
+
+const FOOT = "M20 90 Q20 82.5 28 82.5 H72 Q80 82.5 80 90 Z";
+const PLINTH = "M27 82.5 Q27 76.5 33 76.5 H67 Q73 76.5 73 82.5 Z";
+
+function ClubLayers({ type }: { type: ChessPieceType }) {
+  switch (type) {
+    case "p":
+      return (
+        <>
+          <path d="M42 47 C42 58 37 68 31 76.5 H69 C63 68 58 58 58 47 Z" />
+          <path d="M35 44.5 Q35 40 41 40 H59 Q65 40 65 44.5 Q65 49 59 49 H41 Q35 49 35 44.5 Z" />
+          <circle cx="50" cy="26.5" r="12.5" />
+        </>
+      );
+    case "r":
+      return (
+        <>
+          <path d="M35 37 H65 L63 66 H37 Z" />
+          <path d="M27 13 H37 V19.5 H45 V13 H55 V19.5 H63 V13 H73 V30 H27 Z" />
+          <path d="M28.5 30 H71.5 L67 37 H33 Z" />
+          <path d="M33 66 H67 Q71 66 71 70 V76.5 H29 V70 Q29 66 33 66 Z" />
+        </>
+      );
+    case "n":
+      return (
+        <>
+          <path d="M70 76.5 C73 62 75 48 70 36 C67 27 61 19 55 15 L51 5.5 L44.5 14.5 C36 17.5 26 27 20 39 C16 45 15.5 51.5 19.5 55 C23.5 58.5 30 57.5 34.5 54 C38 52 41.5 52 44 53.5 C40 61 34.5 68 31.5 76.5 Z" />
+        </>
+      );
+    case "b":
+      return (
+        <>
+          <path d="M42 64 C42 70 38 73.5 33.5 76.5 H66.5 C62 73.5 58 70 58 64 Z" />
+          <path d="M50 18.5 C62.5 26.5 68 38 65.5 48 C64 54.5 58 58 50 58 C42 58 36 54.5 34.5 48 C32 38 37.5 26.5 50 18.5 Z" />
+          <path d="M37.5 57 H62.5 Q66 57 66 60.5 Q66 64 62.5 64 H37.5 Q34 64 34 60.5 Q34 57 37.5 57 Z" />
+          <circle cx="50" cy="12.5" r="5.2" />
+        </>
+      );
+    case "q":
+      return (
+        <>
+          <path d="M33 70 H67 L70.5 76.5 H29.5 Z" />
+          <path d="M22 29 L34 57 L37 24.5 L46 54 L50 20 L54 54 L63 24.5 L66 57 L78 29 L69 64 H31 Z" />
+          <path d="M31 63 H69 Q72.5 63 72.5 66.5 Q72.5 70 69 70 H31 Q27.5 70 27.5 66.5 Q27.5 63 31 63 Z" />
+          <circle cx="22" cy="26" r="4.6" />
+          <circle cx="37" cy="21.5" r="4.6" />
+          <circle cx="50" cy="16.5" r="5.2" />
+          <circle cx="63" cy="21.5" r="4.6" />
+          <circle cx="78" cy="26" r="4.6" />
+        </>
+      );
+    case "k":
+      return (
+        <>
+          <path d="M33 70 H67 L70.5 76.5 H29.5 Z" />
+          <path d="M28 40 C28 31 36 27.5 43 31.5 C46 29 54 29 57 31.5 C64 27.5 72 31 72 40 C72 49 66.5 56 64.5 63 H35.5 C33.5 56 28 49 28 40 Z" />
+          <path d="M31 63 H69 Q72.5 63 72.5 66.5 Q72.5 70 69 70 H31 Q27.5 70 27.5 66.5 Q27.5 63 31 63 Z" />
+          <path d="M47 5 H53 V11.5 H59.5 V17.5 H53 V29.5 H47 V17.5 H40.5 V11.5 H47 Z" />
+        </>
+      );
+  }
+}
+
+function ClubDetails({ type, color }: { type: ChessPieceType; color: ChessColor }) {
+  const ink = C_INK[color];
+  const line = {
+    fill: "none",
+    stroke: ink,
+    strokeWidth: 2.2,
+    strokeLinecap: "round" as const,
+    opacity: color === "w" ? 0.85 : 0.75,
+  };
+  switch (type) {
+    case "p":
+      return <path d="M44 22 Q46 18.5 50 18" {...line} opacity={0.35} />;
+    case "r":
+      return <path d="M40 51 H60" {...line} opacity={0.45} />;
+    case "n":
+      return (
+        <>
+          <ellipse cx="43" cy="29.5" rx="2.9" ry="2.3" fill={ink} transform="rotate(-25 43 29.5)" />
+          <circle cx="23" cy="46.5" r="1.9" fill={ink} />
+          <path d="M19 52 Q23 51 27 52.5" {...line} />
+          <path d="M56 17 C64 25 68.5 37 68 50 C67.8 58 66.5 66 65 74" {...line} />
+          <path d="M60 25 L65.5 27 M63.5 34 L69 35.5 M65.5 43 L70.5 43.5" {...line} opacity={0.5} />
+        </>
+      );
+    case "b":
+      return (
+        <>
+          <path d="M56.5 30 L46 43" {...line} strokeWidth={3} />
+          <path d="M40 50.5 Q50 53.5 60 50.5" {...line} opacity={0.5} />
+        </>
+      );
+    case "q":
+      return <path d="M33.5 58 Q50 54 66.5 58" {...line} opacity={0.6} />;
+    case "k":
+      return (
+        <>
+          <path d="M50 32 V62" {...line} opacity={0.6} />
+          <path d="M34 50 Q50 45 66 50" {...line} opacity={0.6} />
+        </>
+      );
+  }
+}
+
+function ClubPiece({
+  type,
+  color,
+  className,
+}: {
+  type: ChessPieceType;
+  color: ChessColor;
+  className?: string | undefined;
+}) {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      {/* sombra sólida curta, sem desfoque */}
+      <g transform="translate(0 2.6)" fill="#000" stroke="#000" strokeWidth={3.4} opacity={0.22}>
+        <ClubLayers type={type} />
+        <path d={PLINTH} />
+        <path d={FOOT} />
+      </g>
+      <g fill={C_FILL[color]} stroke={C_STROKE[color]} strokeWidth={3.2}>
+        <ClubLayers type={type} />
+        <path d={PLINTH} />
+        <path d={FOOT} />
+      </g>
+      {/* filete claro por dentro da preta: separa a peça da casa escura */}
+      {color === "b" && (
+        <g fill="none" stroke="#f4f4ec" strokeWidth={1.1} opacity={0.3}>
+          <ClubLayers type={type} />
+        </g>
+      )}
+      <ClubDetails type={type} color={color} />
+    </svg>
+  );
+}
+
+export type PieceSet = "clube" | "figurinha";
+export const PIECE_SETS: PieceSet[] = ["clube", "figurinha"];
+
+export function PieceSvg({
+  type,
+  color,
+  className,
+  set = "figurinha",
+}: {
+  type: ChessPieceType;
+  color: ChessColor;
+  className?: string | undefined;
+  /** conjunto de peças; o padrão "figurinha" mantém as telas antigas (landing) iguais */
+  set?: PieceSet;
+}) {
+  return set === "clube" ? (
+    <ClubPiece type={type} color={color} className={className} />
+  ) : (
+    <StickerPiece type={type} color={color} className={className} />
   );
 }

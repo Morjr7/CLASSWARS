@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { EmptyMascot } from "@/components/brand/empty-mascot";
 import "./pages.css";
+import { Skeleton, SkeletonList } from "@/components/fx";
 export function Button({
   children,
   variant = "",
@@ -62,7 +63,7 @@ export function Tabs({
               className="tab-active"
               layoutId={`tab-${uid}`}
               transition={
-                reduced ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 35 }
+                reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 30 }
               }
             />
           )}
@@ -334,9 +335,8 @@ export function Loading() {
   return (
     <div className="app-main stack" aria-label={t("common.loading")}>
       <div className="load-line" />
-      <div className="skeleton" />
-      <div className="skeleton" />
-      <div className="skeleton" />
+      <Skeleton h={90} radius={10} />
+      <SkeletonList rows={4} label={t("common.loading")} />
     </div>
   );
 }

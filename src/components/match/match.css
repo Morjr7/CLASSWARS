@@ -675,7 +675,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-height: calc(100dvh - 92px - 24px);
 }
 .ms-top {
   display: flex;
@@ -1607,3 +1606,180 @@
 .gm-mode:hover .gm-mode-num { opacity: .4; -webkit-text-stroke-color: var(--lime); }
 .gm-mode-num { bottom: auto; top: 50%; right: 44px; font-size: 88px; line-height: .8; opacity: .18; transform: translateY(-50%); }
 .gm-mode:hover .gm-mode-num { transform: translateY(-50%) translateX(-8px) scale(1.08); opacity: .5; }
+
+/* ==========================================================================
+   Partida que cabe na tela (estilo Lichess/chess.com)
+   - celular: adversário em cima, mesa no meio (ocupa o que sobrar), você embaixo
+   - computador em paisagem: mesa à esquerda do tamanho da altura útil, trilho à direita
+   A mesa (.ms-board) é um contêiner de tamanho: os tabuleiros usam cqw/cqh.
+   ========================================================================== */
+/* modo foco: sem o cabeçalho do site durante a partida (a barra do jogo tem som e sair) */
+html[data-in-match="1"] .app-header {
+  display: none;
+}
+html[data-in-match="1"] body {
+  overscroll-behavior-y: none;
+}
+.ms-root {
+  --ms-top: 40px;
+  --ms-gap: 6px;
+  --ms-pad: 8px;
+  max-width: 640px;
+  height: calc(100dvh - var(--app-header, 0px));
+  min-height: 0;
+  padding: var(--ms-pad) 10px max(var(--ms-pad), env(safe-area-inset-bottom));
+  gap: var(--ms-gap);
+}
+html[data-in-match="1"] main.ms-root {
+  padding-bottom: max(var(--ms-pad), env(safe-area-inset-bottom));
+}
+.ms-top {
+  flex: none;
+  min-height: var(--ms-top);
+}
+.ms-top .ms-iconbtn {
+  min-height: 36px;
+}
+.ms-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms-gap);
+}
+.ms-side {
+  display: contents;
+}
+.ms-side > .ms-strip:first-child {
+  order: 1;
+}
+.ms-side > .ms-reconnect {
+  order: 2;
+}
+.ms-board {
+  order: 3;
+  flex: 1 1 0;
+  min-height: 240px;
+  container-type: size;
+  container-name: ms-board;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ms-side > .ms-rail {
+  order: 4;
+  flex: none;
+  height: 26px;
+}
+.ms-side > .ms-strip:not(:first-child) {
+  order: 5;
+}
+.ms-side > .ms-fair {
+  order: 6;
+}
+.ms-fit {
+  width: 100%;
+}
+.ms-strip {
+  flex: none;
+  padding: 4px 6px 4px 8px;
+}
+.ms-strip .ms-clock {
+  font-size: 20px;
+  min-width: 82px;
+}
+/* telas muito baixas: um pouco menos de enfeite em volta da mesa */
+@media (max-height: 680px) {
+  .ms-root {
+    --ms-gap: 4px;
+    --ms-pad: 6px;
+  }
+  .ms-side > .ms-rail {
+    height: 22px;
+  }
+  .ms-strip .avatar,
+  .ms-strip .ms-bot-avatar {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .ms-name {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .ms-root {
+    --ms-top: 48px;
+    --ms-gap: 12px;
+    --ms-pad: 12px;
+    --ms-rail: clamp(280px, 24vw, 340px);
+    --ms-col-gap: clamp(16px, 2vw, 28px);
+    /* área útil para a mesa: altura toda menos a barra do jogo e as margens */
+    --ms-avail-h: calc(
+      100dvh - var(--app-header, 0px) - var(--ms-top) - var(--ms-gap) - 2 * var(--ms-pad)
+    );
+    --ms-avail-w: calc(100vw - var(--ms-rail) - var(--ms-col-gap) - 48px);
+    /* largura da coluna da mesa; cada jogo ajusta abaixo */
+    --ms-col: min(var(--ms-avail-w), 980px);
+    max-width: none;
+    width: 100%;
+    padding-inline: 24px;
+    display: grid;
+    grid-template-rows: var(--ms-top) minmax(0, 1fr);
+  }
+  /* tabuleiros quadrados: a coluna tem a largura do tabuleiro (altura útil menos o que vai em volta) */
+  .ms-root[data-game="xadrez"] {
+    --ms-col: min(var(--ms-avail-w), calc(var(--ms-avail-h) - 110px), 940px);
+  }
+  .ms-root[data-game="damas"] {
+    --ms-col: min(var(--ms-avail-w), calc(var(--ms-avail-h) - 124px), 940px);
+  }
+  .ms-root[data-game="domino"] {
+    --ms-col: min(var(--ms-avail-w), 960px);
+  }
+  .ms-root[data-game="batalha-naval"] {
+    --ms-col: min(var(--ms-avail-w), 1040px);
+  }
+  .ms-root[data-game^="truco"] {
+    --ms-col: min(var(--ms-avail-w), 760px);
+  }
+  .ms-top {
+    width: calc(var(--ms-col) + var(--ms-col-gap) + var(--ms-rail));
+    max-width: 100%;
+    justify-self: center;
+  }
+  .ms-stage {
+    display: grid;
+    grid-template-columns: var(--ms-col) var(--ms-rail);
+    grid-template-rows: minmax(0, 1fr);
+    justify-content: center;
+    column-gap: var(--ms-col-gap);
+  }
+  .ms-board {
+    order: 0;
+    min-height: 0;
+    height: 100%;
+    align-items: center;
+  }
+  .ms-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .ms-side > .ms-rail {
+    height: 34px;
+  }
+  .ms-strip {
+    padding: 8px 8px 8px 10px;
+  }
+  .ms-strip .ms-clock {
+    font-size: 26px;
+    min-width: 100px;
+  }
+  .ms-side > .ms-fair {
+    justify-content: center;
+  }
+}
