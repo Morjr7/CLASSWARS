@@ -36,7 +36,7 @@ export function GameGrid({ large = false }: { large?: boolean }) {
       {gameIds.map((id, i) => {
         const rating = ratings.find((r) => r.game_id === id);
         return (
-          <Link key={id} to="/jogar/$jogo" params={{ jogo: id }} className="game-card">
+          <Link key={id} to="/jogar/$jogo" params={{ jogo: id }} className={`game-card home-game-card${large ? " home-game-card-large" : ""}`}>
             <span className="mono game-number">0{i + 1}</span>
             <ArrowUpRight className="game-arrow" size={17} />
             <GameArt game={id} className="home-game-art" />
@@ -68,7 +68,8 @@ export function Home() {
   const progress = levelProgress(p.xp ?? 0);
   const own = schoolRank.find((r) => r.entity_id === p.school_id);
   return (
-    <main className="app-main">
+    <main className="app-main home-dashboard">
+      <div className="home-command">
       <GreetingHero
         name={p.public_name?.split(" ")[0] ?? ""}
         avatar={
@@ -83,11 +84,18 @@ export function Home() {
         detail={`${school?.short_name ?? ""} · ${classLabel(p.grade, p.class_letter)} · ${t(`onboarding.shifts.${p.shift}`)}`}
       />
       <XpCard level={progress.level} current={progress.current} needed={progress.needed} />
+      </div>
       <NextMoves />
-      <div className="app-grid">
-        <div className="stack">
-          <section className="card">
-            <p className="label">{t("home.schoolToday")}</p>
+      <div className="home-dashboard-grid app-grid">
+        <div className="stack home-main-column">
+          <section className="card home-school-card">
+            <div className="home-section-heading">
+              <div>
+                <p className="label">{t("home.schoolToday")}</p>
+                <h2>{t("home.schoolRank")}</h2>
+              </div>
+              <span className="home-live-mark" aria-hidden="true" />
+            </div>
             {own ? (
               <div className="between" style={{ marginTop: 24 }}>
                 <div className="flex">
@@ -104,10 +112,14 @@ export function Home() {
               </Empty>
             )}
           </section>
-          <section>
-            <p className="label" style={{ marginBottom: 14 }}>
-              {t("pages.pickGame")}
-            </p>
+          <section className="home-games-section">
+            <div className="home-section-heading home-games-heading">
+              <div>
+                <p className="label">{t("pages.pickGame")}</p>
+                <h2>{t("nav.play")}</h2>
+              </div>
+              <Link to="/jogar" className="ghost">{t("home.rankLink")} <ArrowUpRight size={14} /></Link>
+            </div>
             <GameGrid />
           </section>
           <section className="card">
@@ -121,8 +133,8 @@ export function Home() {
             </p>
           </section>
         </div>
-        <aside className="stack">
-          <section className="card">
+        <aside className="stack home-side-column">
+          <section className="card home-leaderboard-card">
             <div className="between">
               <p className="label">{t("home.quick")}</p>
               <Trophy size={18} />
@@ -147,8 +159,14 @@ export function Home() {
               <ArrowRight size={14} />
             </Link>
           </section>
-          <section className="card">
-            <p className="label">{t("home.friends")}</p>
+          <section className="card home-friends-card">
+            <div className="home-section-heading">
+              <div>
+                <p className="label">{t("home.friends")}</p>
+                <h2>{t("home.friends")}</h2>
+              </div>
+              <UsersThree size={19} />
+            </div>
             {friends.friendships.some((f) => f.status === "accepted") ? (
               <div className="flex" style={{ marginTop: 20, flexWrap: "wrap" }}>
                 {friends.profiles
