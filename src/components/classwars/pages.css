@@ -2241,22 +2241,6 @@
 .ranking-results .rank-row[data-own] {
   position: relative;
 }
-.ranking-results .rank-row[data-own]::after {
-  content: "VOCÊ";
-  justify-self: end;
-  grid-column: 2;
-  grid-row: 1;
-  margin-right: 4px;
-  padding: 3px 6px;
-  border-radius: 5px;
-  background: var(--lime);
-  color: var(--on-lime);
-  font: 800 8px "JetBrains Mono", monospace;
-  letter-spacing: .08em;
-}
-.ranking-results .rank-row[data-own] > .points {
-  grid-column: 3;
-}
 .ranking-page .own-rank {
   border: 1px solid color-mix(in srgb, var(--lime) 55%, var(--border));
   box-shadow: 0 8px 20px rgb(0 0 0 / .08);
