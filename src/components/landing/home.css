@@ -36,10 +36,7 @@
 .hm-lead { max-width: 30em; margin: 18px 0 0; font-size: 17px; line-height: 1.5; color: var(--text-2); }
 .hm-cta { margin-top: 22px; }
 .hm-cta .cw-google-button { min-height: 54px; font-size: 16px; }
-.is-won .hm-cta .cw-google-button, .is-won .hm-dock { transform: translateY(110%); transition: transform .28s cubic-bezier(.2,.9,.3,1.2); }
-.hm-dock[data-show="1"] { transform: none; }
-@media (prefers-reduced-motion: reduce) { .hm-dock { transition: none; } }
-.hm-dock .cw-google-button { animation: hm-pulse 1.2s ease-in-out 3; }
+.is-won .hm-cta .cw-google-button, .is-won .hm-dock .cw-google-button { animation: hm-pulse 1.2s ease-in-out 3; }
 @keyframes hm-pulse { 50% { box-shadow: 0 0 0 6px var(--lime); } }
 .hm-legal { margin: 10px 0 0; font-size: 12px; color: var(--text-3); }
 .hm-legal a { color: inherit; text-decoration: underline; }
@@ -205,6 +202,10 @@
   background: var(--bg); border-top: 2px solid var(--text);
 }
 .hm-dock .cw-google-button { width: 100%; justify-content: center; }
+/* Só aparece depois de rolar, para não repetir o botão do topo. */
+.hm-dock { transform: translateY(110%); transition: transform .28s cubic-bezier(.2,.9,.3,1.2); }
+.hm-dock[data-show="1"] { transform: none; }
+@media (prefers-reduced-motion: reduce) { .hm-dock { transition: none; } }
 @media (min-width: 960px) { .hm-dock { display: none; } }
 
 /* /entrar */
