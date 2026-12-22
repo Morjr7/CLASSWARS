@@ -103,6 +103,30 @@ describe("useMatchmaking — ciclo de vida da fila", () => {
     expect(result.current.status).toBe("searching");
   });
 
+  it("espera o cancelamento anterior terminar antes de entrar novamente", async () => {
+    const pendingLeave = deferred<QueueResponse>();
+    api.leave.mockReturnValue(pendingLeave.promise);
+    const { result } = renderHook(() => useMatchmaking("xadrez"));
+    await act(async () => result.current.join());
+
+    let leaving!: Promise<void>;
+    let joining!: Promise<void>;
+    act(() => {
+      leaving = result.current.leave();
+      joining = result.current.join();
+    });
+
+    // A segunda entrada aguarda o servidor confirmar a saída anterior.
+    expect(api.join).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      pendingLeave.resolve({ status: "idle", matchId: null });
+      await Promise.all([leaving, joining]);
+    });
+
+    expect(api.join).toHaveBeenCalledTimes(2);
+    expect(result.current.status).toBe("searching");
+  });
+
   it("ignora uma resposta tardia de join depois de cancelar", async () => {
     const pending = deferred<QueueResponse>();
     api.join.mockReturnValue(pending.promise);
