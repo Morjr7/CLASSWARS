@@ -1,6 +1,7 @@
 // Tabuleiro da batalha naval: grade estilo radar (preto, linhas finas, limão nos destaques).
 // Fase 1: posicionar a frota (tocar para colocar, girar, aleatório). Fase 2: grade de tiros
 // grande + minha frota pequena. Tiro com estouro de pixels, tremida no acerto, navio afundando.
+import { ShipSvg } from "./ShipArt";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -40,7 +41,8 @@ const CSS = `
 .bn-cell:not(:disabled):hover{background:color-mix(in srgb,var(--lime) 16%,transparent)}
 .bn-cell:disabled{cursor:default;opacity:1}
 .bn-cell:focus-visible{outline:2px solid var(--lime);outline-offset:-2px;z-index:3}
-.bn-ship{position:absolute;pointer-events:none;padding:3px}
+.bn-ship{position:absolute;pointer-events:none;padding:2px;filter:drop-shadow(0 2px 0 #000)}
+.bn-ship.sel{filter:drop-shadow(0 0 4px rgba(200,241,53,.6))}
 .bn-ship i{display:block;width:100%;height:100%;border-radius:999px;background:var(--surface-3);border:2px solid var(--text-2)}
 .bn-ship.mine i{background:#262626;border-color:var(--text)}
 .bn-ship.bad i{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 25%,transparent)}
@@ -52,7 +54,14 @@ const CSS = `
 .bn-hit{width:64%;height:64%}
 .bn-px{position:absolute;width:6px;height:6px;left:50%;top:50%;margin:-3px 0 0 -3px;pointer-events:none;z-index:4}
 .bn-ring{position:absolute;inset:10%;border:2px solid var(--text-2);border-radius:50%;pointer-events:none}
-.bn-sweep{position:absolute;left:0;right:0;height:18%;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--lime) 9%,transparent));z-index:1}
+.bn-sweep{position:absolute;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none;z-index:1;background:conic-gradient(from 0deg,transparent 0deg 300deg,color-mix(in srgb,var(--lime) 5%,transparent) 330deg,color-mix(in srgb,var(--lime) 22%,transparent) 359deg,transparent 360deg);animation:bn-spin 4s linear infinite;will-change:transform}
+.bn-sweep::after{content:"";position:absolute;left:50%;top:0;width:1px;height:50%;background:color-mix(in srgb,var(--lime) 60%,transparent)}
+@keyframes bn-spin{to{transform:rotate(360deg)}}
+.bn-grid::before{content:"";position:absolute;inset:-20% 0;pointer-events:none;background-image:repeating-linear-gradient(170deg,transparent 0 13px,color-mix(in srgb,var(--lime) 7%,transparent) 13px 14px,transparent 14px 31px);animation:bn-wave 9s ease-in-out infinite alternate;will-change:transform}
+@keyframes bn-wave{from{transform:translate3d(-3%,-4%,0)}to{transform:translate3d(3%,4%,0)}}
+.bn-shot{position:absolute;width:10%;height:10%;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center}
+.bn-shot i{width:30%;height:30%;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--lime)}
+.bn-shot b{position:absolute;left:50%;top:50%;width:3px;height:260%;margin-left:-1.5px;background:linear-gradient(to bottom,transparent,var(--lime));transform-origin:top center}
 .bn-toolbar{display:flex;flex-wrap:wrap;gap:8px}
 .bn-btn{min-height:44px;border-radius:var(--r-md);border:1px solid var(--border-strong);background:transparent;color:var(--text);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12px;padding:0 14px;display:inline-flex;align-items:center;gap:8px}
 .bn-btn.primary{background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
@@ -69,7 +78,7 @@ const CSS = `
 .bn-hint{font-size:12px;color:var(--text-3)}
 @keyframes bn-shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
 .bn-shake{animation:bn-shake .3s ease-out}
-@media (prefers-reduced-motion: reduce){.bn-shake{animation:none}.bn-sweep{display:none}}
+@media (prefers-reduced-motion: reduce){.bn-shake{animation:none}.bn-sweep{display:none}.bn-grid::before{animation:none}}
 `;
 
 const other = (s: Seat): Seat => (s === 0 ? 1 : 0);
@@ -224,12 +233,21 @@ function Grid({
           onMouseLeave={() => onHover?.(null, null)}
         >
           {sweep && !reduced && (
-            <motion.div
-              className="bn-sweep"
-              initial={{ top: "-18%" }}
-              animate={{ top: "100%" }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: "linear" }}
-            />
+            <div className="bn-sweep" aria-hidden="true" />
+          )}
+          {fresh && !reduced && (
+            <motion.span
+              key={`shot${freshKey}`}
+              className="bn-shot"
+              aria-hidden="true"
+              style={{ left: `${fresh.x * 10}%`, top: `${fresh.y * 10}%` }}
+              initial={{ y: 260, scale: 1.6, opacity: 1 }}
+              animate={{ y: 0, scale: 1, opacity: [1, 1, 0] }}
+              transition={{ duration: 0.32, ease: "easeIn", opacity: { times: [0, 0.85, 1], duration: 0.36 } }}
+            >
+              <b style={{ transform: "rotate(0deg)" }} />
+              <i />
+            </motion.span>
           )}
           {ships.map(({ p, kind }) => {
             const isSinking = kind === "sunk" && sinking?.has(p.id);
@@ -260,7 +278,7 @@ function Grid({
                       : { type: "spring", stiffness: 500, damping: 26 }
                 }
               >
-                <i />
+                <ShipSvg id={p.id} len={SHIP_SIZE[p.id]} dir={p.dir} kind={kind} />
               </motion.div>
             );
           })}

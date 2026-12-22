@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { Trophy } from "@phosphor-icons/react";
+import { Trophy, CaretUp, CaretDown } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
 import { usePlayer } from "@/hooks/use-player";
 import { rankingOptions, adminOptions, gameIds } from "@/lib/classwars-data";
 import { Avatar, SchoolCrest } from "@/components/brand/brand";
@@ -37,6 +38,7 @@ export function Ranking() {
     (r) =>
       r.entity_id === (category === "student" ? p.id : category === "school" ? p.school_id : ""),
   );
+  const moves = usePositionMoves(`${category}-${game}-${season}-${scope}`, rows);
   return (
     <main className="app-main">
       <div className="page-title" style={{ position: "relative" }}>
@@ -101,7 +103,7 @@ export function Ranking() {
       )}
       {rows.length ? (
         <>
-          <div className="podium">
+          <div className="podium podium-anim">
             {[1, 0, 2].map((i) => {
               const r = rows[i];
               return r ? (
@@ -115,6 +117,7 @@ export function Ranking() {
                     <SchoolCrest id={r.school_id ?? r.entity_id} name={r.name ?? ""} size={52} />
                   )}
                   <RankPosition value={i + 1} />
+                  <span className="podium-base" aria-hidden="true" />
                   <strong>{r.name}</strong>
                   <span className="mono">
                     {Number(r.points).toLocaleString("pt-BR")}{" "}
@@ -130,9 +133,16 @@ export function Ranking() {
               <span>{t("ranking.player")}</span>
               <span>{t("ranking.points")}</span>
             </div>
-            {rows.slice(3).map((r) => (
-              <div className="rank-row" key={r.entity_id}>
-                <RankPosition value={Number(r.position)} />
+            {rows.slice(3).map((r, i) => (
+              <div
+                className="rank-row"
+                key={r.entity_id}
+                style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}
+              >
+                <span className="flex" style={{ gap: 4 }}>
+                  <RankPosition value={Number(r.position)} />
+                  <Trend move={moves[r.entity_id]} />
+                </span>
                 <div className="flex">
                   <Avatar id={r.avatar_id} name={r.name ?? ""} size={36} />
                   <span>{r.name}</span>
@@ -163,5 +173,51 @@ export function Ranking() {
         </p>
       )}
     </main>
+  );
+}
+
+/** Guarda a última posição vista no aparelho e compara: subiu, desceu ou igual. */
+function usePositionMoves(key: string, rows: { entity_id: string; position: unknown }[]) {
+  const [moves, setMoves] = useState<Record<string, number>>({});
+  const sig = rows.map((r) => `${r.entity_id}:${String(r.position)}`).join("|");
+  useEffect(() => {
+    if (!rows.length) return;
+    const storeKey = `cw-rank-${key}`;
+    let before: Record<string, number> = {};
+    try {
+      before = JSON.parse(localStorage.getItem(storeKey) ?? "{}") as Record<string, number>;
+    } catch {
+      before = {};
+    }
+    const now: Record<string, number> = {};
+    const diff: Record<string, number> = {};
+    for (const r of rows) {
+      const pos = Number(r.position);
+      now[r.entity_id] = pos;
+      const old = before[r.entity_id];
+      if (old !== undefined) diff[r.entity_id] = old - pos;
+    }
+    setMoves(diff);
+    try {
+      localStorage.setItem(storeKey, JSON.stringify(now));
+    } catch {
+      /* sem armazenamento */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, sig]);
+  return moves;
+}
+function Trend({ move }: { move?: number | undefined }) {
+  if (!move) return <span className="trend same" aria-label="manteve">–</span>;
+  return move > 0 ? (
+    <span className="trend up" aria-label={`subiu ${move}`}>
+      <CaretUp size={12} weight="fill" />
+      {move}
+    </span>
+  ) : (
+    <span className="trend down" aria-label={`desceu ${-move}`}>
+      <CaretDown size={12} weight="fill" />
+      {-move}
+    </span>
   );
 }

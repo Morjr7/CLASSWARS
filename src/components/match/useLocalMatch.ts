@@ -14,13 +14,67 @@ import {
   type ClockState,
 } from "@/games/clock";
 import type { MatchSource, MatchStatus, PlayerInfo } from "./types";
+import { createRng } from "@/games/rng";
+import { pickPersona, thinkTimeMs, type Persona, type ThinkGame } from "@/games/persona";
 
-/** Atraso "humano" do bot por nível (ms). Os mais fortes "pensam" um pouco mais. */
-export const BOT_DELAY: Record<BotLevel, [number, number]> = {
-  facil: [300, 700],
-  medio: [450, 950],
-  dificil: [650, 1200],
-};
+/** Tempo por jogada do humano contra o computador (jogos com relógio por jogada): mais folgado. */
+export const LOCAL_MOVE_MS = 60_000;
+
+/** Contra o computador: xadrez/damas (Fischer) ficam sem relógio; por jogada vira 60 s. */
+export function localClockConfig(config: GameDefinition["clock"]): GameDefinition["clock"] | null {
+  if (config.kind === "fischer") return null;
+  return { ...config, moveMs: Math.max(LOCAL_MOVE_MS, config.moveMs) };
+}
+
+function thinkGame(id: string): ThinkGame {
+  if (id === "xadrez" || id === "damas" || id === "domino" || id === "batalha-naval") return id;
+  if (id.startsWith("truco")) return "truco";
+  return "outro";
+}
+
+/** Pistas de complexidade a partir da visão do bot (duck typing; sem importar motores). */
+function thinkHints(game: ThinkGame, view: unknown, legal: unknown[], move: unknown) {
+  const v = (view ?? {}) as { history?: unknown[]; fen?: unknown; pending?: unknown };
+  const hist = Array.isArray(v.history) ? v.history.length : 0;
+  const out = { book: false, obvious: false, critical: false };
+  if (game === "xadrez") {
+    out.book = hist < 8;
+    out.critical = legal.length <= 5 || (typeof v.fen === "string" && hist > 50);
+    const m = move as { to?: string } | null;
+    const fen = typeof v.fen === "string" ? v.fen : "";
+    const last = Array.isArray(v.history) ? (v.history[hist - 1] as { to?: string } | undefined) : undefined;
+    // recaptura na casa onde o adversário acabou de capturar/jogar: resposta "óbvia", rápida
+    if (m?.to && fen && pieceAt(fen, m.to) && last?.to === m.to) out.obvious = true;
+  } else if (game === "damas") {
+    out.book = hist < 6;
+    const jumps = legal.filter((l) => {
+      const p = (l as { path?: string[] }).path ?? [];
+      return p.length > 2 || (p.length === 2 && Math.abs(p[0]!.charCodeAt(0) - p[1]!.charCodeAt(0)) === 2);
+    });
+    out.obvious = jumps.length > 0 && jumps.length <= 2;
+    out.critical = !out.obvious && legal.length <= 3;
+  } else if (game === "truco") {
+    out.critical = v.pending != null;
+  } else if (game === "domino") {
+    out.obvious = legal.length === 2;
+  }
+  return out;
+}
+
+function pieceAt(fen: string, sq: string): boolean {
+  const rows = fen.split(" ")[0]!.split("/");
+  const row = rows[8 - Number(sq[1])] ?? "";
+  const file = sq.charCodeAt(0) - 97;
+  let f = 0;
+  for (const ch of row) {
+    if (/\d/.test(ch)) f += Number(ch);
+    else {
+      if (f === file) return true;
+      f++;
+    }
+  }
+  return false;
+}
 
 /** Semente local com gerador criptográfico do navegador. */
 export function randomSeed(): string {
@@ -41,7 +95,7 @@ export interface LocalMatchOptions {
   seed?: string;
   /** Opções repassadas a engine.init */
   initOptions?: Record<string, unknown>;
-  /** Atraso do bot (ms) em [mín, máx]. Use [0, 0] nos testes. */
+  /** Atraso do bot (ms) em [mín, máx], no lugar do tempo humano. Use [0, 0] nos testes. */
   botDelay?: [number, number];
   /** Começa a valer sem esperar begin() (testes). */
   autoStart?: boolean;
@@ -78,6 +132,8 @@ export function activeSeats<S>(
 export interface LocalMatch extends MatchSource {
   seed: string;
   legalMoves: unknown[];
+  /** Personalidade sorteada do computador nesta partida */
+  persona: Persona;
   /** Nova partida (troca os lados). */
   rematch(): void;
 }
@@ -101,7 +157,7 @@ export function useLocalMatch<S, M, V>(
         seed,
         seat,
         state,
-        clock: createClock(definition.clock),
+        clock: createClock(localClockConfig(definition.clock) ?? definition.clock),
         status: "waiting",
         lastMove: null,
         moveError: null,
@@ -196,6 +252,7 @@ export function useLocalMatch<S, M, V>(
     setCore(started);
   }, [create, definition]);
 
+  const noClock = localClockConfig(definition.clock) === null;
   // ----- O computador joga -----
   const botSeat = (1 - core.seat) as Seat;
   const { active } = useMemo(() => activeSeats(definition, core.state), [definition, core.state]);
@@ -207,8 +264,7 @@ export function useLocalMatch<S, M, V>(
     let cancelled = false;
     const gen = core.gen;
     const started = nowRef.current();
-    const [min, max] = optsRef.current.botDelay ?? BOT_DELAY[level];
-    const target = min + (max > min ? randomInt(max - min + 1) : 0);
+    const fixed = optsRef.current.botDelay;
     setThinking(true);
     const view = definition.engine.view(core.state, botSeat);
     const botSeed = `${core.seed}:bot:${core.version}`;
@@ -236,6 +292,22 @@ export function useLocalMatch<S, M, V>(
       .catch(() => fallback())
       .then((move) => {
         if (cancelled) return;
+        const legal = definition.engine.legalMoves(coreRef.current.state, botSeat) as unknown[];
+        const game = thinkGame(definition.id);
+        const persona = pickPersona(core.seed);
+        const rng = createRng(`${botSeed}:think`);
+        const target = fixed
+          ? fixed[0] + (fixed[1] > fixed[0] ? randomInt(fixed[1] - fixed[0] + 1) : 0)
+          : thinkTimeMs({
+              game,
+              level,
+              persona,
+              legalCount: legal.length,
+              moveIndex: Math.floor(core.version / 2),
+              bluffing: game === "truco" && rng.next() < persona.bluff * 0.25,
+              rng,
+              ...thinkHints(game, view, legal, move),
+            });
         const wait = Math.max(0, target - (nowRef.current() - started));
         timer = setTimeout(() => finish(move), wait);
       });
@@ -250,7 +322,7 @@ export function useLocalMatch<S, M, V>(
 
   // ----- Tempo esgotado -----
   useEffect(() => {
-    if (core.status !== "active") return;
+    if (core.status !== "active" || noClock) return;
     const wait = msUntilExpiry(core.clock, nowRef.current());
     if (wait === null) return;
     const gen = core.gen;
@@ -271,7 +343,7 @@ export function useLocalMatch<S, M, V>(
     };
     const timer = setTimeout(check, Math.min(1000, Math.max(16, wait + 5)));
     return () => clearTimeout(timer);
-  }, [core.status, core.clock, core.gen, commit, definition]);
+  }, [core.status, core.clock, core.gen, commit, definition, noClock]);
 
   const result: GameResult | null = useMemo(
     () => definition.engine.result(core.state),
@@ -291,7 +363,12 @@ export function useLocalMatch<S, M, V>(
   const turn = core.status === "finished" ? null : definition.engine.turn(core.state);
 
   const human = options.human;
-  const botP = options.botPlayer;
+  const persona = useMemo(() => pickPersona(core.seed), [core.seed]);
+  const botBase = options.botPlayer;
+  const botP = useMemo(
+    () => (botBase ? { ...botBase, publicName: persona.name } : botBase),
+    [botBase, persona],
+  );
   const players = useMemo<[PlayerInfo, PlayerInfo] | null>(() => {
     if (!human || !botP) return null;
     return core.seat === 0 ? [human, botP] : [botP, human];
@@ -299,11 +376,14 @@ export function useLocalMatch<S, M, V>(
 
   const clock = core.clock;
   const readClock = useCallback(
-    (t: number) => ({
-      ms: [remainingMs(clock, 0, t), remainingMs(clock, 1, t)] as [number, number],
-      running: clock.running,
-    }),
-    [clock],
+    (t: number) => {
+      if (noClock) return { ms: [null, null] as [null, null], running: [] as Seat[] };
+      // só o humano tem tempo contra o computador
+      const ms: [number | null, number | null] = [remainingMs(clock, 0, t), remainingMs(clock, 1, t)];
+      ms[botSeat] = null;
+      return { ms, running: clock.running.filter((s) => s !== botSeat) };
+    },
+    [clock, noClock, botSeat],
   );
 
   return {
@@ -315,7 +395,8 @@ export function useLocalMatch<S, M, V>(
     turn,
     active: core.status === "active" ? active : [],
     players,
-    clockConfig: definition.clock,
+    clockConfig: localClockConfig(definition.clock) ?? definition.clock,
+    persona,
     readClock,
     result,
     ratingDelta: null,

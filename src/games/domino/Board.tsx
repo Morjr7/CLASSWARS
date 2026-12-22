@@ -1,6 +1,6 @@
 // Mesa do dominó: cobrinha na mesa, mão embaixo (tocar ou arrastar), mão do adversário virada,
 // monte, placar, avisos de "passou"/"comprou" e resumo de cada mão.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import type { BoardProps, Seat } from "../types";
@@ -9,6 +9,7 @@ import { tileKey } from "./engine";
 import { layoutLine } from "./layout";
 import type { Ghost } from "./layout";
 import { TileSvg } from "./Tile";
+import { DominoShuffle } from "./Shuffle";
 
 const other = (s: Seat): Seat => (s === 0 ? 1 : 0);
 let noticeSeq = 0;
@@ -78,6 +79,12 @@ const CSS = `
 .dm-btn{min-height:44px;border-radius:var(--r-md);border:1px solid var(--lime);background:var(--lime);color:var(--on-lime);font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:13px}
 @keyframes dm-shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}}
 .dm-shake{animation:dm-shake .22s ease-out}
+@keyframes dm-clack{0%{transform:translateY(0)}30%{transform:translateY(2px) scale(.985)}60%{transform:translateY(-1px)}100%{transform:none}}
+.dm-shake{animation:dm-shake .22s ease-out,dm-clack .18s ease-out}
+.dm-shuffle{position:absolute;inset:-6px;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);border-radius:var(--r-lg);cursor:pointer;overflow:hidden}
+.dm-shuffle-c{position:relative;width:0;height:0}
+.dm-shuffle-t{position:absolute;left:-12px;top:-24px;width:24px;height:48px;will-change:transform;filter:drop-shadow(0 2px 0 #000)}
+.dm-shuffle-skip{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--lime-text,#c8f135)}
 @media (prefers-reduced-motion: reduce){.dm-shake{animation:none}}
 `;
 
@@ -93,6 +100,19 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
   const dragged = useRef(false);
   const ghostRefs = useRef<Record<Side, HTMLButtonElement | null>>({ left: null, right: null });
   const tableBox = useRef<HTMLDivElement | null>(null);
+
+  // embaralhar no começo de cada mão (mesa vazia)
+  const [shuffling, setShuffling] = useState<number | null>(() =>
+    !view.line.center && !view.result ? view.handNo : null,
+  );
+  const shuffledHand = useRef(view.handNo);
+  useEffect(() => {
+    if (view.handNo !== shuffledHand.current) {
+      shuffledHand.current = view.handNo;
+      if (!view.result) setShuffling(view.handNo);
+    }
+  }, [view.handNo, view.result]);
+  const endShuffle = useCallback(() => setShuffling(null), []);
 
   const myTurn = canAct && view.turn === seat && !view.result;
 
@@ -426,6 +446,16 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
         )}
       </div>
 
+      <AnimatePresence>
+        {shuffling !== null && !reduced && !summary && (
+          <DominoShuffle
+            key={shuffling}
+            handNo={shuffling}
+            onDone={endShuffle}
+            skipLabel={t("domino.board.shuffling")}
+          />
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {summary && (
           <motion.div

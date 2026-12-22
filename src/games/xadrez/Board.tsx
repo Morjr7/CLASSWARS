@@ -63,6 +63,22 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
   const [arrows, setArrows] = useState<Arrow[]>([]);
   const [focusSq, setFocusSq] = useState<string>(myColor === "w" ? "e2" : "e7");
   const [endOpen, setEndOpen] = useState(true);
+  // entrada: peças caem em cascata quando a partida começa do zero
+  const [intro, setIntro] = useState(() => view.history.length === 0 && !view.result);
+  useEffect(() => {
+    if (!intro) return;
+    const id = window.setTimeout(() => setIntro(false), 1500);
+    return () => window.clearTimeout(id);
+  }, [intro]);
+  // fim: as peças de quem perdeu tombam
+  const loserColor: ChessColor | null =
+    view.result && view.result.winner !== null
+      ? view.result.winner === seat
+        ? myColor === "w"
+          ? "b"
+          : "w"
+        : myColor
+      : null;
   const rightStart = useRef<string | null>(null);
   const skipAnim = useRef<string | null>(null);
   const prevLen = useRef(view.history.length);
@@ -368,10 +384,23 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
                 dragging ? "cwx-ghost" : "",
                 selected === p.square && !dragging ? "cwx-lifted" : "",
                 last?.promotion && last.to === p.square ? "cwx-promoted" : "",
+                intro ? "cwx-intro" : "",
+                loserColor === p.color ? (p.type === "k" ? "cwx-topple cwx-topple-k" : "cwx-topple") : "",
               ].join(" ")}
-              style={{ left: `${c * 12.5}%`, top: `${r * 12.5}%` }}
+              style={{
+                left: `${c * 12.5}%`,
+                top: `${r * 12.5}%`,
+                ["--d" as string]: intro
+                  ? `${r * 70 + c * 22}ms`
+                  : loserColor === p.color
+                    ? `${p.type === "k" ? 0 : 250 + ((c * 3 + r * 5) % 9) * 60}ms`
+                    : undefined,
+                ["--rot" as string]: (c + r) % 2 ? "-84deg" : "84deg",
+              }}
             >
-              <PieceSvg type={p.type} color={p.color} className="cwx-svg" />
+              <span className="cwx-fx">
+                <PieceSvg type={p.type} color={p.color} className="cwx-svg" />
+              </span>
             </div>
           );
         })}

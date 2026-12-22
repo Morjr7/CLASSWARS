@@ -4,6 +4,7 @@
 import { createRng } from "../rng";
 import type { Rng } from "../rng";
 import type { BotLevel, GameBot, Seat } from "../types";
+import { personaFromSeed, type Persona } from "../persona";
 import { engine, fits, fullSet, isDouble, lineEnds, lineTiles, pips, tileKey } from "./engine";
 import type { DominoMove, DominoState, DominoView, Tile } from "./engine";
 
@@ -38,19 +39,33 @@ function endsAfter(view: DominoView, m: DominoMove): [number, number] {
 }
 
 /** Heurística de especialista: livrar pedras pesadas e buchas, manter opções, travar o adversário. */
-export function heuristic(view: DominoView, m: DominoMove, voids: Set<number>): number {
+export function heuristic(
+  view: DominoView,
+  m: DominoMove,
+  voids: Set<number>,
+  p?: Persona,
+): number {
   const rest = view.myHand.filter((t) => tileKey(t) !== tileKey(m.tile));
   const [l, r] = endsAfter(view, m);
-  let score = pips(m.tile) * 1.0;
-  if (isDouble(m.tile)) score += 6;
+  // estilos: agressivo despeja pedras pesadas; cauteloso guarda opções; calculista trava
+  const heavy = p ? 0.6 + p.aggression * 0.9 : 1;
+  const keep = p ? 1.6 + p.caution * 1.8 : 2.5;
+  const block = p ? 2.5 + (p.id === "calculista" ? 3 : p.aggression * 2) : 4;
+  let score = pips(m.tile) * heavy;
+  if (isDouble(m.tile)) score += p ? 3 + p.caution * 6 : 6;
+  // saída da mão (mesa vazia): cada persona tem seu jeito de abrir
+  if (!view.ends && p) {
+    if (p.id === "imprevisivel" || p.id === "blefador") score += pips(m.tile) % 3 === 0 ? 5 : 0;
+    if (p.id === "cauteloso") score -= pips(m.tile) * 0.4;
+  }
   // opções que sobram para mim
-  score += 2.5 * rest.filter((t) => fits(t, l) || fits(t, r)).length;
+  score += keep * rest.filter((t) => fits(t, l) || fits(t, r)).length;
   // controle: quantas pedras eu tenho com o número das pontas
   score +=
     1.2 * rest.filter((t) => fits(t, l)).length + 1.2 * rest.filter((t) => fits(t, r)).length;
   // deixa o adversário sem jogada
-  if (voids.has(l)) score += 4;
-  if (voids.has(r)) score += 4;
+  if (voids.has(l)) score += block;
+  if (voids.has(r)) score += block;
   if (voids.has(l) && voids.has(r)) score += 6;
   // bater é sempre ótimo
   if (rest.length === 0) score += 1000;
@@ -157,19 +172,24 @@ export function chooseDominoMove(
   if (!legal.length) throw new Error("no-legal-moves");
   if (legal.length === 1) return legal[0]!;
   const rng = createRng(`${rngSeed}|domino-bot|${view.moveNo}|${view.handNo}`);
+  const persona = personaFromSeed(rngSeed);
   const voids = opponentVoids(view);
   const moves = dedupe(legal, view);
   if (moves.length === 1) return moves[0]!;
 
   if (level === "facil") {
-    if (rng.next() < 0.45) return moves[rng.int(moves.length)]!;
-    return moves.reduce((a, b) => (pips(b.tile) > pips(a.tile) ? b : a));
+    if (rng.next() < 0.3 + persona.chaos * 0.25) return moves[rng.int(moves.length)]!;
+    return moves.reduce((a, b) =>
+      heuristic(view, b, voids, persona) > heuristic(view, a, voids, persona) ? b : a,
+    );
   }
 
-  const scored = moves.map((m) => ({ m, h: heuristic(view, m, voids) })).sort((a, b) => b.h - a.h);
+  const scored = moves
+    .map((m) => ({ m, h: heuristic(view, m, voids, persona) + rng.next() * persona.chaos * 4 }))
+    .sort((a, b) => b.h - a.h);
 
   if (level === "medio") {
-    if (scored.length > 1 && rng.next() < 0.2) return scored[1]!.m;
+    if (scored.length > 1 && rng.next() < 0.1 + persona.chaos * 0.2) return scored[1]!.m;
     return scored[0]!.m;
   }
 

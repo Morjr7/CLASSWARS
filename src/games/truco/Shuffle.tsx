@@ -1,0 +1,105 @@
+// Embaralhar e distribuir no truco: corte (o maço se divide), riffle (as metades se
+// intercalam) e 3 cartas para cada um, voando em arco. Toque pula. Só transform/opacity.
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion, type TargetAndTransition, type Transition } from "framer-motion";
+import { CardBack } from "./CardArt";
+
+const DECK = 16;
+type Phase = "cut" | "riffle" | "deal";
+
+function Overlay({ onDone, label }: { onDone: () => void; label: string }) {
+  const [phase, setPhase] = useState<Phase>("cut");
+  useEffect(() => {
+    const a = setTimeout(() => setPhase("riffle"), 550);
+    const b = setTimeout(() => setPhase("deal"), 1250);
+    const c = setTimeout(onDone, 1250 + 6 * 110 + 500);
+    return () => [a, b, c].forEach(clearTimeout);
+  }, [onDone]);
+  return (
+    <motion.div
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      onClick={onDone}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onDone()}
+      className="absolute inset-0 z-40 flex cursor-pointer items-center justify-center bg-black/55"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.2 } }}
+    >
+      <div className="relative h-0 w-0">
+        {Array.from({ length: DECK }, (_, i) => {
+          const left = i % 2 === 0; // metade do corte
+          const lvl = Math.floor(i / 2);
+          const dealt = i >= DECK - 6;
+          const di = DECK - 1 - i; // ordem de distribuição (do topo)
+          const mine = di % 2 === 0;
+          let anim: TargetAndTransition;
+          let tr: Transition;
+          if (phase === "cut") {
+            anim = { x: left ? -44 : 44, y: -lvl * 1.2, rotate: left ? -6 : 6, opacity: 1 };
+            tr = { duration: 0.4, ease: "easeOut", delay: lvl * 0.01 };
+          } else if (phase === "riffle") {
+            anim = {
+              x: [left ? -44 : 44, left ? -14 : 14, 0],
+              y: [-lvl * 1.2, -i * 0.8 - 6, -i * 0.6],
+              rotate: [left ? -6 : 6, left ? -14 : 14, 0],
+              opacity: 1,
+            };
+            tr = { duration: 0.5, delay: i * 0.02, ease: "easeInOut" };
+          } else if (dealt) {
+            const slot = Math.floor(di / 2);
+            anim = {
+              x: [0, (slot - 1) * 40 * 0.5, (slot - 1) * 40],
+              y: [-i * 0.6, mine ? 40 : -70, mine ? 190 : -190],
+              rotate: [0, mine ? 10 : -10, (slot - 1) * 6],
+              opacity: [1, 1, 0],
+            };
+            tr = { duration: 0.45, delay: di * 0.11, ease: "easeOut", times: [0, 0.5, 1] };
+          } else {
+            anim = { x: 0, y: -i * 0.6, rotate: 0, opacity: 1 };
+            tr = { duration: 0.2 };
+          }
+          return (
+            <motion.div
+              key={i}
+              className="absolute left-[-22px] top-[-31px] w-[44px] will-change-transform"
+              style={{ filter: "drop-shadow(0 2px 0 #000)", zIndex: i }}
+              initial={{ x: 0, y: 0, opacity: 0, rotate: 0 }}
+              animate={anim}
+              transition={tr}
+            >
+              <CardBack className="block h-auto w-full" />
+            </motion.div>
+          );
+        })}
+      </div>
+      <span className="absolute inset-x-0 bottom-3 text-center text-[11px] font-extrabold uppercase tracking-[0.12em] text-[color:var(--lime)]">
+        {label}
+      </span>
+    </motion.div>
+  );
+}
+
+export function TrucoShuffle({
+  handKey,
+  enabled,
+  label,
+}: {
+  handKey: string;
+  enabled: boolean;
+  label: string;
+}) {
+  const reduce = useReducedMotion();
+  const [open, setOpen] = useState<string | null>(enabled ? handKey : null);
+  const [last, setLast] = useState(handKey);
+  if (last !== handKey) {
+    setLast(handKey);
+    if (enabled) setOpen(handKey);
+  }
+  return (
+    <AnimatePresence>
+      {open && !reduce && <Overlay key={open} label={label} onDone={() => setOpen(null)} />}
+    </AnimatePresence>
+  );
+}

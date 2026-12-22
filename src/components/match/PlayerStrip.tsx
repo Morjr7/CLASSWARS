@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { sfx } from "@/lib/sfx";
 import { useTranslation } from "react-i18next";
-import { Avatar } from "@/components/brand/brand";
+import { StaffBadge, Avatar } from "@/components/brand/brand";
 import { clockAlert, formatClock, type ClockConfig } from "@/games/clock";
 import type { Seat } from "@/games/types";
 import type { ClockReading, PlayerInfo } from "./types";
@@ -143,7 +143,13 @@ export function PlayerStrip({
           ) : (
             <>
               {me && <span className="lime">{t("match.screen.you")}</span>}
-              {player?.schoolName && <span>{player.schoolName}</span>}
+              {player?.schoolName &&
+                ((player as { schoolNetwork?: string | null }).schoolNetwork === "equipe" ||
+                /^administrador$/i.test(player.schoolName.trim()) ? (
+                  <StaffBadge size={16} />
+                ) : (
+                  <span>{player.schoolName}</span>
+                ))}
               <span className="mono">
                 {player?.rating != null ? player.rating : t("match.screen.noRating")}
               </span>

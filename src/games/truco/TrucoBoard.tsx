@@ -1,4 +1,5 @@
 // Mesa do truco 1×1 (serve para paulista e mineiro). Mesa preta fosca com linhas finas, mobile-first.
+import { TrucoShuffle } from "./Shuffle";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -304,7 +305,7 @@ function ViraColumn({
             key={handKey}
             initial={reduce ? false : { rotateY: 180 }}
             animate={{ rotateY: 0 }}
-            transition={{ delay: 0.45, duration: 0.45, ease: "easeInOut" }}
+            transition={{ delay: reduce ? 0 : 2.3, duration: 0.55, ease: [0.3, 1.4, 0.5, 1] }}
             style={{ transformStyle: "preserve-3d" }}
             className="relative w-full"
           >
@@ -643,10 +644,15 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
 
   return (
     <section
-      className="mx-auto flex w-full max-w-[560px] select-none flex-col items-stretch overflow-hidden rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg)] text-[color:var(--text)]"
+      className="relative mx-auto flex w-full max-w-[560px] select-none flex-col items-stretch overflow-hidden rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg)] text-[color:var(--text)]"
       aria-label={t(`truco.name.${view.id}`)}
       style={{ alignItems: "stretch" }}
     >
+      <TrucoShuffle
+        handKey={`h${view.handNo}`}
+        enabled={!view.result && !showing}
+        label={t("truco.shuffling")}
+      />
       <ScoreBar view={view} seat={seat} rounds={rounds} />
 
       {/* Adversário */}

@@ -2,6 +2,7 @@
 import { searchBestMove } from "./search";
 import type { BotLevel } from "../types";
 import type { Side } from "./rules";
+import type { SearchStyle } from "./search";
 
 interface Req {
   id: number;
@@ -9,10 +10,11 @@ interface Req {
   side: Side;
   level: BotLevel;
   seed: string;
+  style?: SearchStyle;
 }
 
 self.onmessage = (ev: MessageEvent<Req>) => {
-  const { id, board, side, level, seed } = ev.data;
-  const m = searchBestMove(board, side, level, seed);
+  const { id, board, side, level, seed, style } = ev.data;
+  const m = searchBestMove(board, side, level, seed, style);
   (self as unknown as Worker).postMessage({ id, path: m ? m.path : null });
 };

@@ -1,0 +1,85 @@
+{
+  "pt-BR": {
+    "home": {
+      "kicker": "Temporada 01 · aberta",
+      "title1": "Sua escola",
+      "title2": "contra",
+      "title3": "todas.",
+      "lead": "Xadrez, damas, dominó, batalha naval e dois trucos. Cada vitória sua sobe a sua escola no ranking. Testa aqui: uma jogada e você já sente.",
+      "ctaWon": "Entrar com Google e jogar valendo",
+      "example": "exemplo",
+      "puzzle": {
+        "chip": "Desafio",
+        "title": "Brancas jogam e dão mate em 1",
+        "aria": "Tabuleiro do desafio: brancas jogam e dão xeque-mate em um lance",
+        "square": "{{sq}}, {{piece}}",
+        "stamp": "Xeque-mate!",
+        "again": "Jogar de novo",
+        "pieces": { "wk": "rei branco", "wr": "torre branca", "wp": "peão branco", "bk": "rei preto", "bp": "peão preto", "bn": "cavalo preto" },
+        "status": {
+          "idle": "Toque numa peça branca.",
+          "picked": "Boa. Agora escolha a casa.",
+          "miss": "Não foi dessa vez. Tenta outra.",
+          "won": "Mate! Olha sua escola subindo."
+        }
+      },
+      "mascot": {
+        "idle": "Acha o mate. Tô de olho.",
+        "picked": "Hmm… a torre. Pra onde?",
+        "miss": "Ai. Essa doeu.",
+        "won": "GOOOL! Quer dizer… MATE!"
+      },
+      "rank": { "title": "Ranking da rodada", "you": "Sua escola" },
+      "ticker": { "label": "Rolando agora", "aria": "Partidas de exemplo, com jogadores e escolas fictícios" },
+      "album": {
+        "title": "Complete o álbum da sua escola",
+        "text": "Cada aluno que entra vira figurinha do time. Estes são fictícios."
+      },
+      "facts": { "games": "Modalidades" },
+      "signin": {
+        "title": "Bora entrar em campo",
+        "hint": "Um toque e você está dentro."
+      }
+    }
+  },
+  "en": {
+    "home": {
+      "kicker": "Season 01 · open",
+      "title1": "Your school",
+      "title2": "against",
+      "title3": "all.",
+      "lead": "Chess, checkers, dominoes, battleship and two kinds of truco. Every win pushes your school up the ranking. Try it right here: one move.",
+      "ctaWon": "Sign in with Google and play for real",
+      "example": "example",
+      "puzzle": {
+        "chip": "Challenge",
+        "title": "White to move, mate in 1",
+        "aria": "Challenge board: white to move and checkmate in one",
+        "square": "{{sq}}, {{piece}}",
+        "stamp": "Checkmate!",
+        "again": "Play again",
+        "pieces": { "wk": "white king", "wr": "white rook", "wp": "white pawn", "bk": "black king", "bp": "black pawn", "bn": "black knight" },
+        "status": {
+          "idle": "Tap a white piece.",
+          "picked": "Nice. Now pick the square.",
+          "miss": "Not this time. Try again.",
+          "won": "Mate! Watch your school climb."
+        }
+      },
+      "mascot": {
+        "idle": "Find the mate. I'm watching.",
+        "picked": "Hmm… the rook. Where to?",
+        "miss": "Ouch. That hurt.",
+        "won": "GOAL! I mean… MATE!"
+      },
+      "rank": { "title": "Round ranking", "you": "Your school" },
+      "ticker": { "label": "Live now", "aria": "Example matches with fictional players and schools" },
+      "album": {
+        "title": "Complete your school's album",
+        "text": "Every student who joins becomes a team sticker. These are fictional."
+      },
+      "facts": { "games": "Games" },
+      "signin": { "title": "Let's get on the field", "hint": "One tap and you're in." }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { errorKey, normalizeUserCode, reportRisk } from "./api";
+import { errorKey, filterInbox, groupByDay, inboxTab, normalizeUserCode, reportRisk, type InboxItem } from "./api";
 import { highlightRanges, normalizeSearch } from "@/components/classwars/school-search";
 
 describe("normalizeUserCode", () => {
@@ -39,5 +39,35 @@ describe("busca de escolas", () => {
   });
   it("sem palavras válidas não destaca", () => {
     expect(highlightRanges("Escola", "a")).toEqual([]);
+  });
+});
+
+const item = (o: Partial<InboxItem>): InboxItem => ({
+  kind: "ticket", id: "x", created_at: "2026-12-22T10:00:00Z", title: null, body: null, status: "open", pending: true, grave: false,
+  ref_id: null, user_name: null, user_code: null, target_name: null, target_code: null, read: false, ...o,
+});
+
+describe("caixa de entrada", () => {
+  it("cada tipo abre na aba certa", () => {
+    expect(inboxTab("ticket_reply")).toBe("suporte");
+    expect(inboxTab("report")).toBe("denuncias");
+    expect(inboxTab("suggestion")).toBe("escolas");
+    expect(inboxTab("school_change")).toBe("trocas");
+  });
+  it("filtra não lidos, pendentes e suporte (com réplicas)", () => {
+    const list = [item({ id: "a", read: true }), item({ id: "b", kind: "ticket_reply" }), item({ id: "c", kind: "report", pending: false })];
+    expect(filterInbox(list, "unread").map((i) => i.id)).toEqual(["b", "c"]);
+    expect(filterInbox(list, "pending").map((i) => i.id)).toEqual(["a", "b"]);
+    expect(filterInbox(list, "ticket").map((i) => i.id)).toEqual(["a", "b"]);
+  });
+  it("agrupa por dia", () => {
+    const now = new Date(2026, 11, 22, 12);
+    const g = groupByDay([item({ created_at: new Date(2026, 11, 22, 9).toISOString() }), item({ created_at: new Date(2026, 11, 21, 9).toISOString() }), item({ created_at: new Date(2026, 11, 1).toISOString() })], now);
+    expect(g.map((x) => x.day).slice(0, 2)).toEqual(["today", "yesterday"]);
+    expect(g).toHaveLength(3);
+  });
+  it("erros novos do banco têm tradução", () => {
+    expect(errorKey("school_reserved")).toBe("school_reserved");
+    expect(errorKey("cannot_remove_self")).toBe("cannot_remove_self");
   });
 });

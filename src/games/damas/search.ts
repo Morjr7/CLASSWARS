@@ -89,12 +89,23 @@ const LEVELS: Record<BotLevel, { depth: number; nodes: number; blunder: number; 
   dificil: { depth: 12, nodes: 150_000, blunder: 0, noise: 0 },
 };
 
+/** Estilo opcional (persona): muda desempates e variedade, nunca a legalidade. */
+export interface SearchStyle {
+  /** 0..1 prefere capturas/avançar */
+  aggression: number;
+  /** 0..1 ruído extra na escolha */
+  chaos: number;
+  /** lances já jogados na partida (abertura mais variada no começo) */
+  ply: number;
+}
+
 /** Escolhe o lance (caminho em índices) para `side` no tabuleiro de 64 caracteres. */
 export function searchBestMove(
   board: string,
   side: Side,
   level: BotLevel,
   seed: string,
+  style?: SearchStyle,
 ): RawMove | null {
   const b = boardFromString(board);
   const moves = generateMoves(b, side);
@@ -126,12 +137,26 @@ export function searchBestMove(
   }
   let bestI = order[0]!;
   let bestVal = -Infinity;
+  // abertura: lances quase equivalentes viram sorteio (não repete sempre a mesma linha)
+  const opening = style && style.ply < 8 ? 24 : 0;
+  const noise = cfg.noise + opening + (style ? style.chaos * 10 : 0);
   for (const i of order) {
-    const val = (bestScores[i] ?? -Infinity) + (cfg.noise ? (rng.next() - 0.5) * cfg.noise : 0);
+    const m = moves[i]!;
+    const lean = style
+      ? (style.aggression - 0.5) * (m.captures.length * 12 + advance(m.path, side) * 3)
+      : 0;
+    const val = (bestScores[i] ?? -Infinity) + lean + (noise ? (rng.next() - 0.5) * noise : 0);
     if (val > bestVal) {
       bestVal = val;
       bestI = i;
     }
   }
   return moves[bestI]!;
+}
+
+/** Quantas fileiras o lance avança para `side`. */
+function advance(path: number[], side: Side): number {
+  const a = path[0]! >> 3;
+  const b = path[path.length - 1]! >> 3;
+  return side === 1 ? b - a : a - b;
 }

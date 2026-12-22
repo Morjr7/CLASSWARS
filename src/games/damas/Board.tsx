@@ -21,41 +21,63 @@ import {
 import { DAMAS_CSS } from "./boardCss";
 
 const FILES = "abcdefgh";
+const oppColorOf = (c: "w" | "b") => (c === "w" ? "b" : "w");
 const SEG_MS = 190;
 const reducedMotion = () =>
   typeof window !== "undefined" &&
   !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export function Disc({ color, king }: { color: "w" | "b"; king: boolean }) {
-  const fill = color === "w" ? "#f4f4ef" : "#161616";
-  const ink = color === "w" ? "#161616" : "#e8e8e3";
+  // pedra com relevo: aro externo, canaletas concêntricas e sombra sólida curta (sem gradiente)
+  const fill = color === "w" ? "#f6f5ee" : "#191919";
+  const rim = color === "w" ? "#d9d7cc" : "#2c2c2c";
+  const ink = "#0b0b0b";
+  const groove = color === "w" ? "#0b0b0b" : "#ecece5";
   return (
     <svg viewBox="0 0 100 100" className="cwd-svg" aria-hidden="true" focusable="false">
-      <circle cx="50" cy="54" r="40" fill={ink} opacity={0.35} />
-      <circle cx="50" cy="48" r="40" fill={fill} stroke={ink} strokeWidth="4.5" />
-      <circle cx="50" cy="48" r="27" fill="none" stroke={ink} strokeWidth="3" opacity={0.55} />
-      {king && (
-        // dama: duas divisas (o "W" do ClassWars) em limão
-        <g className="cwd-crown">
-          <path
-            d="M30 40 L40 58 L50 44 L60 58 L70 40"
-            fill="none"
-            stroke="#c8f135"
-            strokeWidth="8"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-          <path
-            d="M30 40 L40 58 L50 44 L60 58 L70 40"
-            fill="none"
-            stroke={ink}
-            strokeWidth="2"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            opacity={0.6}
-          />
-        </g>
-      )}
+      {/* sombra / espessura da pedra */}
+      <ellipse cx="52" cy="57" rx="41" ry="39" fill="#000" opacity={0.3} />
+      <circle cx="50" cy="53" r="40" fill={rim} stroke={ink} strokeWidth="5" />
+      {king && <circle cx="50" cy="58" r="40" fill={rim} stroke={ink} strokeWidth="5" />}
+      <g transform={king ? "translate(0 -5)" : undefined}>
+        <circle cx="50" cy="47" r="40" fill={fill} stroke={ink} strokeWidth="5" />
+        <circle cx="50" cy="47" r="31" fill="none" stroke={groove} strokeWidth="2.5" opacity={0.45} />
+        <circle cx="50" cy="47" r="23" fill="none" stroke={groove} strokeWidth="2" opacity={0.3} />
+        <circle cx="50" cy="47" r="15" fill="none" stroke={groove} strokeWidth="1.6" opacity={0.22} />
+        {/* brilho chapado no topo */}
+        <path
+          d="M24 34 A30 30 0 0 1 46 19"
+          fill="none"
+          stroke="#fff"
+          strokeWidth="4"
+          strokeLinecap="round"
+          opacity={color === "w" ? 0.9 : 0.35}
+        />
+        {king && (
+          // dama: coroa das duas divisas (o "W" do ClassWars) em limão
+          <g className="cwd-crown">
+            <path
+              d="M27 36 L38 60 L50 42 L62 60 L73 36"
+              fill="none"
+              stroke={ink}
+              strokeWidth="14"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            <path
+              d="M27 36 L38 60 L50 42 L62 60 L73 36"
+              fill="none"
+              stroke="#c8f135"
+              strokeWidth="7"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            <circle cx="27" cy="34" r="3" fill="#c8f135" stroke={ink} strokeWidth="2" />
+            <circle cx="50" cy="40" r="3" fill="#c8f135" stroke={ink} strokeWidth="2" />
+            <circle cx="73" cy="34" r="3" fill="#c8f135" stroke={ink} strokeWidth="2" />
+          </g>
+        )}
+      </g>
     </svg>
   );
 }
@@ -75,6 +97,18 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
   const skipAnim = useRef(false);
 
   const over = !!view.result;
+  const [intro, setIntro] = useState(() => view.history.length === 0 && !view.result);
+  useEffect(() => {
+    if (!intro) return;
+    const id = window.setTimeout(() => setIntro(false), 1500);
+    return () => window.clearTimeout(id);
+  }, [intro]);
+  const loserColor =
+    view.result && view.result.winner !== null
+      ? view.result.winner === seat
+        ? oppColorOf(myColor)
+        : myColor
+      : null;
   const pieces = useMemo(() => piecesOf(view.board), [view.board]);
   const pieceAt = useMemo(() => new Map(pieces.map((p) => [p.square, p])), [pieces]);
   const legal: DamasDetailedMove[] = useMemo(
@@ -311,16 +345,24 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DamasView, Dama
                 drag?.moved && drag.from === p.square ? "cwd-ghost" : "",
                 partial[0] === p.square && !drag?.moved ? "cwd-lifted" : "",
                 crowned ? "cwd-crowned" : "",
+                intro ? "cwd-intro" : "",
+                loserColor === p.color ? "cwd-topple" : "",
               ].join(" ")}
               style={{
                 left: `${c * 12.5}%`,
                 top: `${r * 12.5}%`,
+                ["--d" as string]: intro
+                  ? `${r * 80 + c * 20}ms`
+                  : `${((c * 3 + r * 5) % 9) * 70}ms`,
+                ["--rot" as string]: (c + r) % 4 < 2 ? "-1" : "1",
                 ...(crowned
                   ? { ["--delay" as string]: `${SEG_MS * ((last?.path.length ?? 2) - 1)}ms` }
                   : {}),
               }}
             >
-              <Disc color={p.color} king={p.king} />
+              <span className="cwd-fx">
+                <Disc color={p.color} king={p.king} />
+              </span>
             </div>
           );
         })}

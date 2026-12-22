@@ -40,24 +40,36 @@ function Half({
   oy,
   s,
   rotate,
+  ink,
 }: {
   n: number;
   ox: number;
   oy: number;
   s: number;
   rotate: boolean;
+  ink: string;
 }) {
   return (
     <>
       {(PIPS[n] ?? []).map(([px, py], i) => {
-        const x = rotate ? py : px;
-        const y = rotate ? px : py;
-        return <circle key={i} cx={ox + x * s} cy={oy + y * s} r={s * 0.095} fill="#0a0a0a" />;
+        const x = ox + (rotate ? py : px) * s;
+        const y = oy + (rotate ? px : py) * s;
+        const r = s * 0.088;
+        // baixo-relevo: borda clara embaixo, sombra em cima, miolo
+        return (
+          <g key={i}>
+            <circle cx={x} cy={y + 0.7} r={r + 0.5} fill="rgba(255,255,255,.55)" />
+            <circle cx={x} cy={y} r={r} fill={ink} />
+            <circle cx={x - r * 0.25} cy={y - r * 0.3} r={r * 0.35} fill="rgba(0,0,0,.35)" />
+          </g>
+        );
       })}
     </>
   );
 }
 
+// Pedra marfim com espessura chapada (lateral inferior/direita), cantos arredondados,
+// linha central gravada e pino metálico. Verso preto com divisa limão.
 export function TileSvg({
   first,
   second,
@@ -72,8 +84,12 @@ export function TileSvg({
   className?: string;
 }) {
   const s = 40;
+  const d = 3.5; // espessura visível
   const w = orient === "h" ? 2 * s : s;
   const h = orient === "h" ? s : 2 * s;
+  const fw = w - d - 1;
+  const fh = h - d - 1;
+  const ink = "#121212";
   return (
     <svg
       viewBox={`0 0 ${w} ${h}`}
@@ -81,54 +97,61 @@ export function TileSvg({
       aria-hidden="true"
       style={{ display: "block", width: "100%", height: "100%" }}
     >
+      {/* corpo / lateral */}
+      <rect
+        x={1 + d * 0.6}
+        y={1 + d}
+        width={fw}
+        height={fh}
+        rx={7}
+        fill={faceDown ? "#000" : "#b9b2a0"}
+        stroke="#0a0a0a"
+        strokeWidth={1.5}
+      />
       {faceDown ? (
         <>
-          <rect
-            x={1}
-            y={1}
-            width={w - 2}
-            height={h - 2}
-            rx={6}
-            fill="#1c1c1c"
-            stroke="#3a3a3a"
-            strokeWidth={2}
-          />
-          {/* duas divisas (marca W) */}
+          <rect x={1} y={1} width={fw} height={fh} rx={7} fill="#161616" stroke="#0a0a0a" strokeWidth={1.5} />
+          <rect x={3.5} y={3.5} width={fw - 5} height={fh - 5} rx={5} fill="none" stroke="#2c2c2c" strokeWidth={1} />
           <g
-            transform={`translate(${w / 2} ${h / 2}) scale(${Math.min(w, h) / 40})`}
+            transform={`translate(${1 + fw / 2} ${1 + fh / 2}) scale(${Math.min(fw, fh) / 40})`}
             fill="none"
             stroke="#c8f135"
-            strokeWidth={3}
-            strokeLinejoin="miter"
+            strokeWidth={3.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            <path d="M-11 -5 -5.5 5 0 -5 5.5 5 11 -5" opacity={0.85} />
+            <path d="M-11 -5 -5.5 5 0 -5 5.5 5 11 -5" />
           </g>
         </>
       ) : (
         <>
-          <rect
-            x={1}
-            y={1}
-            width={w - 2}
-            height={h - 2}
-            rx={6}
-            fill="#f2f1ee"
-            stroke="#0a0a0a"
-            strokeWidth={2}
-          />
-          <rect x={3} y={h - 6} width={w - 6} height={3} rx={1.5} fill="#d8d6cf" />
+          <rect x={1} y={1} width={fw} height={fh} rx={7} fill="#f4efe2" stroke="#0a0a0a" strokeWidth={1.5} />
+          {/* brilho chapado na borda superior */}
+          <rect x={4} y={3} width={fw - 6} height={2} rx={1} fill="#fffdf6" />
+          {/* sombra interna inferior */}
+          <rect x={4} y={fh - 3} width={fw - 6} height={2} rx={1} fill="#e2dac6" />
           {orient === "h" ? (
-            <line x1={s} y1={6} x2={s} y2={h - 6} stroke="#0a0a0a" strokeWidth={2} />
+            <>
+              <line x1={1 + fw / 2} y1={6} x2={1 + fw / 2} y2={fh - 4} stroke="#8d8676" strokeWidth={1.6} />
+              <line x1={1.9 + fw / 2} y1={6} x2={1.9 + fw / 2} y2={fh - 4} stroke="#fffdf6" strokeWidth={0.8} />
+            </>
           ) : (
-            <line x1={6} y1={s} x2={w - 6} y2={s} stroke="#0a0a0a" strokeWidth={2} />
+            <>
+              <line x1={6} y1={1 + fh / 2} x2={fw - 4} y2={1 + fh / 2} stroke="#8d8676" strokeWidth={1.6} />
+              <line x1={6} y1={1.9 + fh / 2} x2={fw - 4} y2={1.9 + fh / 2} stroke="#fffdf6" strokeWidth={0.8} />
+            </>
           )}
-          <Half n={first} ox={0} oy={0} s={s} rotate={orient === "h"} />
+          {/* pino metálico */}
+          <circle cx={1 + fw / 2} cy={1 + fh / 2} r={3.2} fill="#5b5b5b" stroke="#0a0a0a" strokeWidth={1} />
+          <circle cx={0.3 + fw / 2} cy={0.3 + fh / 2} r={1.3} fill="#d9d9d9" />
+          <Half n={first} ox={1} oy={1} s={orient === "h" ? fw / 2 : fw} rotate={orient === "h"} ink={ink} />
           <Half
             n={second}
-            ox={orient === "h" ? s : 0}
-            oy={orient === "h" ? 0 : s}
-            s={s}
+            ox={orient === "h" ? 1 + fw / 2 : 1}
+            oy={orient === "h" ? 1 : 1 + fh / 2}
+            s={orient === "h" ? fw / 2 : fw}
             rotate={orient === "h"}
+            ink={ink}
           />
         </>
       )}

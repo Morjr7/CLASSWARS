@@ -137,7 +137,14 @@ function Figure({ rank, suit }: { rank: "K" | "Q" | "J"; suit: Suit }) {
         stroke={INK}
         strokeWidth="1.2"
       />
-      {/* faixa de fundo */}
+      {/* fundo hachurado + faixa */}
+      <defs>
+        <pattern id="cw-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="5" stroke={INK} strokeWidth="0.6" opacity="0.18" />
+        </pattern>
+      </defs>
+      <rect x="20" y="25" width="60" height="90" rx="3" fill="url(#cw-hatch)" />
+      <circle cx="50" cy="58" r="22" fill="#c8f135" opacity="0.55" />
       <rect x="20" y="88" width="60" height="27" fill={c} opacity="0.12" />
       {/* ombros */}
       <path d="M27 115 L27 104 Q29 84 50 80 Q71 84 73 104 L73 115Z" fill={c} />
@@ -160,6 +167,8 @@ function Figure({ rank, suit }: { rank: "K" | "Q" | "J"; suit: Suit }) {
       {rank === "K" && (
         <>
           <path d="M36 50 L36 36 L43 43 L50 32 L57 43 L64 36 L64 50Z" fill={INK} />
+          <circle cx="50" cy="44" r="2.4" fill="#c8f135" stroke={PAPER} strokeWidth="0.8" />
+          <rect x="35" y="48" width="30" height="3" fill={PAPER} stroke={INK} strokeWidth="0.8" />
           <path d="M42 67 Q50 76 58 67 L58 70 Q50 80 42 70Z" fill={INK} />
         </>
       )}
@@ -254,7 +263,16 @@ export function PlayingCard({ card, width = 72, className, style, label }: Playi
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
+      <defs>
+        <pattern id="cw-grain" width="7" height="7" patternUnits="userSpaceOnUse">
+          <circle cx="1.5" cy="1.5" r="0.45" fill={INK} opacity="0.07" />
+          <circle cx="5" cy="4.5" r="0.35" fill={INK} opacity="0.05" />
+          <path d="M0 7 L7 0" stroke={INK} strokeWidth="0.25" opacity="0.04" />
+        </pattern>
+      </defs>
       <rect x="1" y="1" width="98" height="138" rx="8" fill={PAPER} stroke={INK} strokeWidth="2" />
+      <rect x="2" y="2" width="96" height="136" rx="7" fill="url(#cw-grain)" />
+      <rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke={INK} strokeWidth="0.5" opacity="0.25" />
       <Corner rank={rank} suit={suit} />
       <g transform="rotate(180 50 70)">
         <Corner rank={rank} suit={suit} />

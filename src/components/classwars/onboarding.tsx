@@ -13,7 +13,7 @@ import { schoolOptions, type School } from "@/lib/classwars-data";
 import { classLabel, validName, publicName, ageAt } from "@/lib/classwars-rules";
 import { PublicHeader } from "@/components/layout/layout";
 import { Avatar, SchoolCrest } from "@/components/brand/brand";
-import { Button, Field, ProgressBar, Sheet, copyCode } from "./ui";
+import { Button, Celebration, Field, ProgressBar, Sheet, copyCode } from "./ui";
 import { SchoolSearch, ChoiceGroup } from "./school-search";
 export function Onboarding() {
   const { t } = useTranslation();
@@ -23,6 +23,7 @@ export function Onboarding() {
   const navigate = useNavigate();
   const [step, setStep] = useState(p.onboarding_step ?? 1);
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
   const [error, setError] = useState("");
   const [blocked, setBlocked] = useState(false);
   const [name, setName] = useState(p.full_name ?? "");
@@ -87,6 +88,8 @@ export function Onboarding() {
       await query.invalidateQueries({ queryKey: ["profile"] });
       await refresh();
       if (step === 8) {
+        setDone(true);
+        await new Promise((r) => setTimeout(r, 2200));
         await navigate({ to: "/inicio" });
       } else if (next) setStep(step + 1);
     } catch {
@@ -175,6 +178,8 @@ export function Onboarding() {
             <h1>{t("auth.blocked")}</h1>
             <Button onClick={() => void navigate({ to: "/" })}>{t("nav.home")}</Button>
           </div>
+        ) : done ? (
+          <Celebration title="Vestiu a camisa!" subtitle="Bem-vindo ao time. Bora jogar pela sua escola." />
         ) : (
           <>
             <div className="between">

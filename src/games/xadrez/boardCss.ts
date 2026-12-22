@@ -3,23 +3,29 @@ export const BOARD_CSS = `
 .cwx-root{width:100%;max-width:min(92vw,620px);margin:0 auto;display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none}
 .cwx-board{position:relative;width:100%;aspect-ratio:1/1;touch-action:none;border:3px solid #0a0a0a;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px var(--border-strong)}
 .cwx-sq{position:absolute;width:12.5%;height:12.5%;border:0;padding:0;margin:0;outline:none;transition:background-color .15s}
-.cwx-light{background:#e4e4de}
-.cwx-dark{background:#8c8c86}
+.cwx-light{background-color:#ebe9df}
+.cwx-dark{background-color:#7d7d76}
+.cwx-board:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E\");background-size:120px;opacity:.16;mix-blend-mode:multiply}
 .cwx-sq:focus-visible{box-shadow:inset 0 0 0 3px var(--lime);z-index:3}
-.cwx-last.cwx-light{background:#d9ec9a}
-.cwx-last.cwx-dark{background:#a3b75a}
+.cwx-last.cwx-light{background-color:#dcef9c}
+.cwx-last.cwx-dark{background-color:#a2b850}
 .cwx-sel{box-shadow:inset 0 0 0 4px var(--lime)}
 .cwx-pre{background:#4a4a46!important;box-shadow:inset 0 0 0 3px var(--lime)}
 .cwx-hover{box-shadow:inset 0 0 0 4px #0a0a0a88}
-.cwx-check{background:#ff4d3d!important;animation:cwx-pulse 0.9s ease-in-out infinite alternate}
-.cwx-rank,.cwx-file{position:absolute;font:700 10px/1 "JetBrains Mono",monospace;pointer-events:none;opacity:.8}
-.cwx-rank{top:3px;left:3px}.cwx-file{bottom:3px;right:4px}
-.cwx-light .cwx-rank,.cwx-light .cwx-file{color:#6f6f6a}.cwx-dark .cwx-rank,.cwx-dark .cwx-file{color:#ececE6}
+.cwx-check{background-color:#ff4d3d!important}
+.cwx-check:after{content:"";position:absolute;inset:8%;border-radius:50%;border:4px solid #fff;animation:cwx-checkring .9s ease-out infinite;pointer-events:none}
+.cwx-rank,.cwx-file{position:absolute;font:800 clamp(8px,2.2vw,11px)/1 "JetBrains Mono",monospace;pointer-events:none;letter-spacing:-.02em;text-transform:uppercase;z-index:2}
+.cwx-rank{top:4%;left:5%}.cwx-file{bottom:4%;right:6%}
+.cwx-light .cwx-rank,.cwx-light .cwx-file{color:#7d7d76}.cwx-dark .cwx-rank,.cwx-dark .cwx-file{color:#ebe9df}
 .cwx-dot{position:absolute;left:50%;top:50%;width:28%;height:28%;margin:-14% 0 0 -14%;border-radius:50%;background:#0a0a0a55;animation:cwx-pop .18s cubic-bezier(.3,1.6,.5,1) both;pointer-events:none}
 .cwx-ring{position:absolute;inset:4%;border-radius:50%;border:5px solid #0a0a0a55;animation:cwx-pop .18s cubic-bezier(.3,1.6,.5,1) both;pointer-events:none}
 .cwx-circle{position:absolute;inset:6%;border-radius:50%;border:4px solid var(--lime);opacity:.9;pointer-events:none;animation:cwx-pop .2s ease-out both}
 .cwx-piece{position:absolute;width:12.5%;height:12.5%;pointer-events:none;z-index:2;will-change:transform}
-.cwx-svg{width:100%;height:100%;display:block;padding:6%}
+.cwx-fx{display:block;width:100%;height:100%}
+.cwx-intro .cwx-fx{animation:cwx-land .42s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--d,0ms)}
+.cwx-topple .cwx-fx{transform-origin:50% 88%;animation:cwx-topple .7s cubic-bezier(.5,0,.7,1.4) both;animation-delay:var(--d,0ms)}
+.cwx-topple-k .cwx-fx{animation-duration:1s}
+.cwx-svg{width:100%;height:100%;display:block;padding:5%;overflow:visible}
 .cwx-ghost{opacity:.3}
 .cwx-piece .cwx-svg{transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .16s}
 .cwx-lifted .cwx-svg{transform:translateY(-7%) scale(1.1);filter:drop-shadow(0 6px 3px #0007)}
@@ -27,7 +33,7 @@ export const BOARD_CSS = `
 .cwx-drag{position:absolute;width:12.5%;height:12.5%;transform:translate(-50%,-62%) scale(1.22);pointer-events:none;z-index:20;filter:drop-shadow(0 10px 6px #0008);transition:transform .08s}
 .cwx-burst{position:absolute;width:12.5%;height:12.5%;pointer-events:none;z-index:4}
 .cwx-burst:before{content:"";position:absolute;inset:20%;border-radius:50%;border:4px solid var(--lime);animation:cwx-shock .45s ease-out both}
-.cwx-burst i{position:absolute;left:50%;top:50%;width:12%;height:12%;background:#0a0a0a;border:2px solid var(--lime);transform:rotate(var(--a)) translateY(0);animation:cwx-shard .5s cubic-bezier(.2,.8,.3,1) both}
+.cwx-burst i{position:absolute;left:44%;top:44%;width:12%;height:12%;background:#0a0a0a;border:2px solid var(--lime);clip-path:polygon(50% 0,100% 70%,20% 100%);transform:rotate(var(--a)) translateY(0);animation:cwx-shard .5s cubic-bezier(.2,.8,.3,1) both}
 .cwx-check-badge{position:absolute;width:12.5%;height:12.5%;display:flex;align-items:flex-start;justify-content:center;pointer-events:none;z-index:6;font:900 11px/1 "Archivo",sans-serif;text-transform:uppercase;color:#fff;letter-spacing:.02em}
 .cwx-check-badge{animation:cwx-badge 1.1s ease-out both}
 .cwx-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
@@ -64,6 +70,9 @@ export const BOARD_CSS = `
 .cwx-confetti i{position:absolute;top:-8%;width:10px;height:14px;background:var(--lime);border:2px solid #0a0a0a;animation:cwx-fall 1.6s cubic-bezier(.3,.6,.4,1) both}
 .cwx-confetti i:nth-child(3n){background:#fff}
 .cwx-premove-chip:hover{transform:scale(1.05)}
+@keyframes cwx-checkring{from{transform:scale(.55);opacity:1}to{transform:scale(1.15);opacity:0}}
+@keyframes cwx-land{0%{transform:translateY(-140%) scale(1.15);opacity:0}60%{transform:translateY(6%) scale(1,.92);opacity:1}100%{transform:none}}
+@keyframes cwx-topple{0%{transform:none}30%{transform:rotate(-8deg)}100%{transform:rotate(var(--rot,84deg)) translateY(-6%);opacity:.55}}
 @keyframes cwx-pulse{from{box-shadow:inset 0 0 0 0 #fff0}to{box-shadow:inset 0 0 18px 4px #fff8}}
 @keyframes cwx-pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes cwx-fade{from{opacity:0}to{opacity:1}}
@@ -76,7 +85,7 @@ export const BOARD_CSS = `
 @keyframes cwx-rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 @keyframes cwx-fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(900%) rotate(540deg);opacity:.2}}
 @media (prefers-reduced-motion: reduce){
-  .cwx-root *,.cwx-root *:before{animation-duration:1ms!important;animation-iteration-count:1!important;transition:none!important}
+  .cwx-root *,.cwx-root *:before,.cwx-root *:after{animation-duration:1ms!important;animation-iteration-count:1!important;transition:none!important}
   .cwx-confetti,.cwx-burst{display:none}
 }
 `;

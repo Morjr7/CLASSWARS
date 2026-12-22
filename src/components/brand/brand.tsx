@@ -257,3 +257,16 @@ export function Chip({ game }: { game: string }) {
     </span>
   );
 }
+
+/** Selo da escola especial da equipe (network === 'equipe'): escudo dourado sobre preto. */
+export function StaffBadge({ size = 38 }: { size?: number }) {
+  return (
+    <span className="cw-staff-badge" role="img" aria-label="Equipe ClassWars">
+      <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 3 42 9v14c0 11-8 19-18 22C14 42 6 34 6 23V9z" fill="#0b0b0b" stroke="var(--gold, #d4a017)" strokeWidth="3" />
+        <path d="m24 13 3.2 6.6 7.2 1-5.2 5 1.3 7.2L24 29.4l-6.5 3.4 1.3-7.2-5.2-5 7.2-1z" fill="var(--gold, #d4a017)" />
+      </svg>
+      <b>EQUIPE CLASSWARS</b>
+    </span>
+  );
+}

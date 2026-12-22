@@ -5,6 +5,7 @@ import { createRng, type Rng } from "../rng";
 import type { BotLevel, GameBot, GameEngine, Seat } from "../types";
 import { DECK, cardStrength, type Card, type ManilhaRule } from "./cards";
 import type { Round, TrucoMove, TrucoState, TrucoView } from "./core";
+import { personaFromSeed } from "../persona";
 
 interface LevelCfg {
   /** chance de uma jogada aleatória (erro proposital) */
@@ -211,10 +212,19 @@ export function createTrucoBot(engine: GameEngine<TrucoState, TrucoMove, TrucoVi
 
     const myPts = v.score[seat];
     const oppPts = v.score[other(seat)];
+    const persona = personaFromSeed(rngSeed);
+    // placar: perdendo fica mais ousado, ganhando joga mais seguro
+    const gap = (oppPts - myPts) / Math.max(1, v.target);
+    const boldness = Math.max(-0.3, Math.min(0.4, gap * 1.2));
+    const bluff = Math.min(0.6, cfg.bluff * (0.4 + persona.bluff * 2.2) * (1 + boldness * 1.5));
+    const raiseAt = cfg.raiseAt + (persona.caution - 0.5) * 0.12 - boldness * 0.15;
 
-    // Mão de onze / dez
+    // Mão de onze / dez: risco = o que perde se jogar e perder vs. o que entrega correndo
     if (v.phase === "decide") {
-      return (p >= 0.4 ? has("accept") : has("run")) ?? (legal[0] as TrucoMove);
+      const oppNear = v.target - oppPts <= 3; // adversário perto de fechar
+      let th = 0.42 + (persona.caution - 0.5) * 0.12 - boldness * 0.2;
+      if (oppNear) th -= 0.08; // correr dá pontos a quem já está quase lá
+      return (p >= th ? has("accept") : has("run")) ?? (legal[0] as TrucoMove);
     }
 
     // Responder a um pedido
@@ -225,8 +235,13 @@ export function createTrucoBot(engine: GameEngine<TrucoState, TrucoMove, TrucoVi
       // se correr entrega a partida, aceita sempre
       if (oppPts + vPrev >= v.target) return has("accept") as TrucoMove;
       const raise = has("raise");
-      if (raise && (pAdj > 0.8 || (pAdj > 0.45 && rng.next() < cfg.bluff))) return raise;
-      const threshold = (1 - vPrev / vNew) / 2 + 0.05;
+      if (raise && (pAdj > 0.8 || (pAdj > 0.45 && rng.next() < bluff))) return raise;
+      // blefe de volta: mão fraca, mas aumenta de cara-de-pau às vezes
+      if (raise && pAdj < 0.3 && rng.next() < bluff * 0.35) return raise;
+      const threshold = (1 - vPrev / vNew) / 2 + 0.05 + (persona.caution - 0.5) * 0.1 - boldness * 0.1;
+      // mão média: o cauteloso às vezes corre mesmo assim
+      if (pAdj >= threshold && pAdj < threshold + 0.12 && rng.next() < persona.caution * 0.25)
+        return (has("run") ?? has("accept")) as TrucoMove;
       return (pAdj >= threshold ? has("accept") : has("run")) ?? (legal[0] as TrucoMove);
     }
 
@@ -234,8 +249,13 @@ export function createTrucoBot(engine: GameEngine<TrucoState, TrucoMove, TrucoVi
     const raise = has("raise");
     if (raise && v.nextStake !== null) {
       const enough = myPts + v.stake >= v.target; // já ganha a partida com o valor atual
-      const wantRaise = p >= cfg.raiseAt || (p > 0.2 && rng.next() < cfg.bluff);
-      if (!enough && wantRaise && rng.next() < 0.85) return raise;
+      // "trucar no escuro": antes de qualquer carta na mesa, por pura provocação
+      const dark =
+        v.rounds.length === 1 &&
+        v.rounds[0]!.plays.every((x) => !x) &&
+        rng.next() < persona.bluff * 0.12 * (1 + boldness);
+      const wantRaise = dark || p >= raiseAt || (p > 0.15 && rng.next() < bluff);
+      if (!enough && wantRaise && rng.next() < 0.75 + persona.aggression * 0.2) return raise;
     }
 
     // Escolher a carta

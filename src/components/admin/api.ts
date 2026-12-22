@@ -143,6 +143,25 @@ export type AuditEntry = {
   actor_code: string | null;
 };
 
+export type InboxKind = "ticket" | "ticket_reply" | "report" | "suggestion" | "school_change";
+export type InboxItem = {
+  kind: InboxKind;
+  id: string;
+  created_at: string;
+  title: string | null;
+  body: string | null;
+  status: string | null;
+  pending: boolean;
+  grave: boolean;
+  ref_id: string | null;
+  user_name: string | null;
+  user_code: string | null;
+  target_name: string | null;
+  target_code: string | null;
+  read: boolean;
+};
+export type UserFlags = { staff_school: boolean; roles: string[] };
+
 const as = <T,>(data: Json | null) => data as unknown as T;
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -196,6 +215,22 @@ export const threadOptions = (ticket: string) =>
 export const auditOptions = () =>
   queryOptions({ queryKey: ["admin", "audit"], queryFn: () => call<AuditEntry[]>("admin_list_audit", { _limit: 200 }) });
 
+export const inboxOptions = () =>
+  queryOptions({
+    queryKey: ["admin", "inbox"],
+    queryFn: () => call<InboxItem[]>("admin_inbox", { _limit: 100 }),
+    refetchInterval: 30_000,
+  });
+/** Não lidos da caixa (0 para quem não é da equipe). O cabeçalho pode usar esta mesma query. */
+export const unreadCountOptions = () =>
+  queryOptions({
+    queryKey: ["admin", "unread"],
+    queryFn: () => call<number>("admin_unread_count"),
+    refetchInterval: 30_000,
+  });
+export const userFlagsOptions = (userId: string) =>
+  queryOptions({ queryKey: ["admin", "flags", userId], queryFn: () => call<UserFlags>("admin_user_flags", { _user: userId }) });
+
 export const adminApi = {
   reviewSuggestion: (id: string, action: "approve" | "merge" | "reject", fields: Record<string, string>) =>
     call<{ ok: boolean }>("admin_review_school_suggestion", { _suggestion: id, _action: action, _fields: fields }),
@@ -207,6 +242,13 @@ export const adminApi = {
     call<{ ok: boolean }>("admin_reply_ticket", { _ticket: ticket, _body: body, _status: status }),
   updateTicket: (ticket: string, status: string, notes: string | null) =>
     call<{ ok: boolean }>("admin_update_ticket", { _ticket: ticket, _status: status, _notes: notes }),
+  inboxMore: (before: string) => call<InboxItem[]>("admin_inbox", { _limit: 100, _before: before }),
+  markRead: (kind: InboxKind | "all", id: string | null = null) =>
+    call<{ ok: boolean; unread: number }>("admin_mark_read", { _kind: kind, _id: id }),
+  setStaffSchool: (user: string, on: boolean) =>
+    call<{ ok: boolean; changed: boolean }>("admin_set_staff_school", { _target: user, _on: on }),
+  setRole: (user: string, role: "moderator" | "admin", on: boolean) =>
+    call<{ ok: boolean; changed: boolean }>("admin_set_role", { _target: user, _role: role, _on: on }),
   findUser: (code: string, includePrivate = false) =>
     call<FoundUser | null>("admin_find_user", { _code: code, _include_private: includePrivate }),
 };
@@ -237,6 +279,47 @@ export function errorKey(message: string): string {
     "nothing_to_review",
     "not_allowed",
     "invalid_city",
+    "school_reserved",
+    "staff_school_locked",
+    "cannot_remove_self",
+    "last_admin",
+    "invalid_role",
   ];
   return known.find((k) => message.includes(k)) ?? "generic";
+}
+
+/** Aba do painel onde cada tipo de item da caixa é resolvido. */
+export function inboxTab(kind: InboxKind): "suporte" | "denuncias" | "escolas" | "trocas" {
+  if (kind === "ticket" || kind === "ticket_reply") return "suporte";
+  if (kind === "report") return "denuncias";
+  if (kind === "suggestion") return "escolas";
+  return "trocas";
+}
+
+export type InboxFilter = "all" | "unread" | "pending" | InboxKind;
+export function filterInbox(items: InboxItem[], f: InboxFilter): InboxItem[] {
+  if (f === "all") return items;
+  if (f === "unread") return items.filter((i) => !i.read);
+  if (f === "pending") return items.filter((i) => i.pending);
+  if (f === "ticket") return items.filter((i) => i.kind === "ticket" || i.kind === "ticket_reply");
+  return items.filter((i) => i.kind === f);
+}
+
+/** Agrupa por dia ("Hoje", "Ontem" ou a data), mantendo a ordem. */
+export function groupByDay(items: InboxItem[], now = new Date()): { day: string; items: InboxItem[] }[] {
+  const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  const today = key(now);
+  const y = new Date(now);
+  y.setDate(y.getDate() - 1);
+  const yesterday = key(y);
+  const out: { day: string; items: InboxItem[] }[] = [];
+  for (const it of items) {
+    const d = new Date(it.created_at);
+    const k = key(d);
+    const day = k === today ? "today" : k === yesterday ? "yesterday" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+    const last = out[out.length - 1];
+    if (last && last.day === day) last.items.push(it);
+    else out.push({ day, items: [it] });
+  }
+  return out;
 }

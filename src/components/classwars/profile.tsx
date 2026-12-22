@@ -4,7 +4,7 @@ import { Link, useParams } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
-import { Copy, ClockCounterClockwise, UserCircle, ArrowRight } from "@phosphor-icons/react";
+import { Copy, ClockCounterClockwise, UserCircle, ArrowRight, ArrowsClockwise } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { usePlayer } from "@/hooks/use-player";
 import { useAuth } from "@/hooks/use-auth";
@@ -19,9 +19,9 @@ import {
   type PublicProfile,
 } from "@/lib/classwars-data";
 import { supabase } from "@/integrations/supabase/client";
-import { Avatar, SchoolCrest, GameIcon, Medal } from "@/components/brand/brand";
+import { Avatar, SchoolCrest, GameIcon, Medal, StaffBadge } from "@/components/brand/brand";
 import { PublicHeader, Footer } from "@/components/layout/layout";
-import { Button, Tabs, ProgressBar, Sheet, Empty, copyCode } from "./ui";
+import { Button, Tabs, ProgressBar, Sheet, Empty, ScoreNumber, copyCode } from "./ui";
 export function PlayerCard({
   player,
   own = false,
@@ -33,8 +33,21 @@ export function PlayerCard({
   const school = useSuspenseQuery(schoolOptions(player.school_id)).data;
   const xp = "xp" in player ? player.xp : 0;
   const progress = levelProgress(xp ?? 0);
+  const [flipped, setFlipped] = useState(false);
+  const staff = (school as { network?: string | null } | null)?.network === "equipe";
   return (
-    <section className="card player-card">
+    <div className="sticker" data-flipped={flipped ? "1" : undefined} data-staff={staff ? "1" : undefined}>
+      <button
+        type="button"
+        className="sticker-flip"
+        aria-pressed={flipped}
+        onClick={() => setFlipped(!flipped)}
+      >
+        <ArrowsClockwise size={16} weight="bold" />
+        {flipped ? "Frente" : "Verso"}
+      </button>
+      <div className="sticker-inner">
+    <section className="card player-card sticker-front">
       <p className="label" style={{ marginBottom: 20 }}>
         {t("profile.codeTitle")}
       </p>
@@ -57,7 +70,11 @@ export function PlayerCard({
         </button>
       </div>
       <div className="flex" style={{ justifyContent: "center", margin: "20px 0" }}>
-        <SchoolCrest id={player.school_id ?? ""} name={school?.name ?? ""} size={38} />
+        {(school as { network?: string | null } | null)?.network === "equipe" ? (
+          <StaffBadge size={38} />
+        ) : (
+          <SchoolCrest id={player.school_id ?? ""} name={school?.name ?? ""} size={38} />
+        )}
         <div style={{ textAlign: "left" }}>
           <strong>{school?.short_name ?? school?.name}</strong>
           <p className="help">
@@ -72,6 +89,35 @@ export function PlayerCard({
       </div>
       {own && <ProgressBar value={progress.current} max={progress.needed} />}
     </section>
+    <section className="card player-card sticker-back" aria-hidden={!flipped}>
+      <p className="label">Ficha do jogador</p>
+      <h2>{player.public_name}</h2>
+      <dl className="sticker-stats">
+        <div>
+          <dt>Nível</dt>
+          <dd>
+            <ScoreNumber value={own ? progress.level : (player.level ?? 1)} />
+          </dd>
+        </div>
+        <div>
+          <dt>XP total</dt>
+          <dd>
+            <ScoreNumber value={xp ?? 0} />
+          </dd>
+        </div>
+        <div>
+          <dt>Escola</dt>
+          <dd>{school?.short_name ?? school?.name ?? "—"}</dd>
+        </div>
+        <div>
+          <dt>Turma</dt>
+          <dd>{classLabel(player.grade, player.class_letter)}</dd>
+        </div>
+      </dl>
+      <p className="mono help">{player.user_code}</p>
+    </section>
+      </div>
+    </div>
   );
 }
 function ProfileBody({ player, own = false }: { player: Profile | PublicProfile; own?: boolean }) {

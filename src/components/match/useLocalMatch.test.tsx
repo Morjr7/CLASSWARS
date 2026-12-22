@@ -62,7 +62,7 @@ describe("useLocalMatch (jogo de teste)", () => {
       }),
     );
     await waitFor(() => expect(result.current.active).toContain(0), { timeout: 2000 });
-    now += 16_000;
+    now += 61_000; // contra o computador o tempo por jogada é 60 s
     await waitFor(() => expect(result.current.status).toBe("finished"), { timeout: 3000 });
     expect(result.current.result).toEqual({ winner: 1, reason: "timeout" });
   });

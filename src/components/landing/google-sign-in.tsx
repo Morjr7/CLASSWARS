@@ -12,7 +12,7 @@ export function GoogleSignIn({
 }: {
   returnTo?: string | null | undefined;
   className?: string;
-  label?: string;
+  label?: string | undefined;
 }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);

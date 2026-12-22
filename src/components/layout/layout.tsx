@@ -10,15 +10,18 @@ import {
   Gear,
   SignOut,
   Lifebuoy,
+  ShieldStar,
 } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "framer-motion";
-import { useQueryClient } from "@tanstack/react-query";
-import { Logo, Avatar } from "@/components/brand/brand";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { schoolOptions } from "@/lib/classwars-data";
+import { Logo, Avatar, StaffBadge } from "@/components/brand/brand";
 import { ThemeSwitch, useLocalTheme } from "@/components/layout/ThemeSwitch";
 import { PixelBurst } from "@/components/layout/motion";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { SoundToggle } from "@/components/classwars/sound-toggle";
 /** Páginas abertas a todos: sem cabeçalho do app e sem desvio obrigatório para o cadastro. */
 const PUBLIC_PATHS = ["/", "/entrar", "/termos", "/privacidade", "/sobre", "/faq", "/verificar"];
 const PUBLIC_PREFIXES = ["/u/", "/desafio/"];
@@ -143,6 +146,23 @@ export function AppHeader() {
   const reduced = useReducedMotion();
   const query = useQueryClient();
   const navigate = useNavigate();
+  const mySchool = useQuery(schoolOptions(profile?.school_id ?? null)).data as
+    | { network?: string | null }
+    | null
+    | undefined;
+  const [staff, setStaff] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    void (supabase.rpc as unknown as (n: string) => Promise<{ data: unknown }>)("my_staff_role")
+      .then(({ data }) => {
+        if (alive) setStaff(typeof data === "string" ? data : null);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [user]);
   const items = [
     { to: "/inicio" as const, label: t("nav.home"), icon: House },
     { to: "/ranking" as const, label: t("nav.ranking"), icon: Trophy },
@@ -212,6 +232,17 @@ export function AppHeader() {
           })}
         </nav>
         <div className="flex">
+          {mySchool?.network === "equipe" && (
+            <span className="cw-staff-head">
+              <StaffBadge size={22} />
+            </span>
+          )}
+          {staff && (
+            <a href="/admin" className="icon-btn cw-staff-link" aria-label="Admin" title="Admin">
+              <ShieldStar size={20} weight="fill" />
+            </a>
+          )}
+          <SoundToggle className="icon-btn" />
           <Link to="/notificacoes" className="icon-btn" aria-label={t("nav.notifications")}>
             <Bell size={20} weight="bold" />
           </Link>

@@ -43,6 +43,13 @@
       "when": 1797901049467,
       "tag": "0005_apply_pending_github_migrations",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797987449467,
+      "tag": "0006_escola_equipe_e_caixa",
+      "breakpoints": true
     }
   ]
 }

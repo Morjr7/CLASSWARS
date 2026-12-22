@@ -2,7 +2,8 @@
 import type { BotLevel, GameBot, Seat } from "../types";
 import type { DamasMove, DamasView } from "./engine";
 import { sqName, type Side } from "./rules";
-import { searchBestMove } from "./search";
+import { searchBestMove, type SearchStyle } from "./search";
+import { personaFromSeed } from "../persona";
 
 let worker: Worker | null = null;
 let workerBroken = false;
@@ -39,6 +40,7 @@ function runInWorker(
   side: Side,
   level: BotLevel,
   seed: string,
+  style: SearchStyle,
 ): Promise<number[] | null> {
   return new Promise((resolve) => {
     const id = nextId++;
@@ -50,28 +52,25 @@ function runInWorker(
       clearTimeout(timer);
       resolve(p);
     });
-    w.postMessage({ id, board, side, level, seed });
+    w.postMessage({ id, board, side, level, seed, style });
   });
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const MIN_THINK_MS: Record<BotLevel, number> = { facil: 450, medio: 550, dificil: 300 };
 
 export const bot: GameBot<DamasView, DamasMove> = {
   async chooseMove(view, seat: Seat, level, rngSeed) {
     if (view.result || view.turn !== seat) throw new Error("bot-not-its-turn");
     const side: Side = seat === 0 ? 1 : -1;
+    const p = personaFromSeed(rngSeed);
+    const style: SearchStyle = { aggression: p.aggression, chaos: p.chaos, ply: view.history.length };
     const w = getWorker();
     let path: number[] | null = null;
-    if (w) {
-      const started = typeof performance !== "undefined" ? performance.now() : 0;
-      path = await runInWorker(w, view.board, side, level, rngSeed);
-      const elapsed = (typeof performance !== "undefined" ? performance.now() : 0) - started;
-      if (elapsed < MIN_THINK_MS[level]) await wait(MIN_THINK_MS[level] - elapsed);
-    }
+    // O tempo de pensar humano fica em persona.ts/useLocalMatch.
+    if (w) path = await runInWorker(w, view.board, side, level, rngSeed, style);
     if (!path) {
       await wait(0); // deixa a tela respirar antes da busca síncrona
-      path = searchBestMove(view.board, side, level, rngSeed)?.path ?? null;
+      path = searchBestMove(view.board, side, level, rngSeed, style)?.path ?? null;
     }
     if (!path) throw new Error("bot-no-moves");
     return { path: path.map(sqName) };

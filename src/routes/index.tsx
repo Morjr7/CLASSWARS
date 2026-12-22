@@ -1,12 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PublicHeader, Footer } from "@/components/layout/layout";
-import { Reveal } from "@/components/layout/motion";
-import { Scoreboard } from "@/components/landing/scoreboard";
-import { GAME_IDS, PixelGameIcon } from "@/components/landing/pixel-icons";
 import { GoogleSignIn } from "@/components/landing/google-sign-in";
 import { pageHead } from "@/components/landing/seo";
-import "@/components/landing/landing.css";
+import { MatePuzzle, type PuzzleState } from "@/components/landing/mate-puzzle";
+import { Mascot } from "@/components/landing/mascot";
+import { RankClimb } from "@/components/landing/rank-climb";
+import { LiveTicker } from "@/components/landing/live-ticker";
+import { Stickers } from "@/components/landing/stickers";
+import "@/components/landing/home.css";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -22,86 +25,71 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const { t } = useTranslation();
+  const [mood, setMood] = useState<PuzzleState>("idle");
+  const won = mood === "won";
+  // A barra fixa só aparece depois que o botão do topo sai da tela.
+  const [dock, setDock] = useState(false);
+  useEffect(() => {
+    const on = () => setDock(window.scrollY > 420);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   return (
-    <div className="cw-public cw-landing">
+    <div className={`cw-public hm ${won ? "is-won" : ""}`}>
       <PublicHeader />
-      <main className="cw-landing-main">
-        <section className="cw-hero" aria-labelledby="cw-hero-title">
-          <div className="cw-hero-copy">
-            <p className="cw-kicker">
-              <span className="cw-kicker-dot" aria-hidden="true" />
-              {t("site.hero.kicker")}
-            </p>
-            <h1 id="cw-hero-title" className="cw-hero-title">
-              <span className="cw-line">
-                <span>{t("site.hero.line1")}</span>
-              </span>
-              <span className="cw-line">
-                <span>{t("site.hero.line2")}</span>
-              </span>
-              <span className="cw-line">
-                <span>
-                  {t("site.hero.line3")}
-                  <span className="cw-hero-dot">.</span>
-                </span>
-              </span>
+      <main className="hm-main">
+        <section className="hm-hero" aria-labelledby="hm-title">
+          <div className="hm-copy">
+            <p className="hm-kicker">{t("home.kicker")}</p>
+            <h1 id="hm-title" className="hm-title">
+              <span className="hm-w hm-w1">{t("home.title1")}</span>{" "}
+              <span className="hm-w hm-w2">{t("home.title2")}</span>{" "}
+              <span className="hm-w hm-w3">{t("home.title3")}</span>
             </h1>
-            <p className="cw-hero-text">{t("site.hero.text")}</p>
-            <div className="cw-hero-actions">
-              <GoogleSignIn />
-              <p className="cw-hero-legal">
+            <p className="hm-lead">{t("home.lead")}</p>
+            <div className="hm-cta hm-cta-top">
+              <GoogleSignIn label={won ? t("home.ctaWon") : undefined} />
+              <p className="hm-legal">
                 {t("site.hero.legal1")} <Link to="/termos">{t("site.footer.terms")}</Link>{" "}
                 {t("site.hero.legal2")} <Link to="/privacidade">{t("site.footer.privacy")}</Link>.
               </p>
             </div>
           </div>
-          <div className="cw-hero-board">
-            <Scoreboard />
+
+          <div className="hm-play">
+            <div className="hm-play-head">
+              <p className="hm-play-title">
+                <span className="hm-chip">{t("home.puzzle.chip")}</span>
+                {t("home.puzzle.title")}
+              </p>
+            </div>
+            <div className="hm-play-row">
+              <MatePuzzle onState={setMood} />
+              <Mascot mood={mood} line={t(`home.mascot.${mood}`)} />
+            </div>
+            <RankClimb active={won} />
           </div>
         </section>
 
-        <section className="cw-games" aria-labelledby="cw-games-title">
-          <h2 id="cw-games-title" className="cw-section-label">
-            {t("site.gamesTitle")}
-            <span>06</span>
-          </h2>
-          <ul className="cw-games-grid">
-            {GAME_IDS.map((id, i) => (
-              <Reveal as="li" key={id} delay={i * 70} className="cw-game-cell">
-                <span className="cw-game-num">{String(i + 1).padStart(2, "0")}</span>
-                <PixelGameIcon game={id} size={40} />
-                <span className="cw-game-name">{t(`site.games.${id}`)}</span>
-                <span className="cw-game-note">{t(`site.gameNotes.${id}`)}</span>
-              </Reveal>
-            ))}
-          </ul>
-        </section>
+        <LiveTicker />
+        <Stickers />
 
-        <Reveal as="section" className="cw-trust" aria-label={t("site.trust.label")}>
+        <section className="hm-facts" aria-label={t("site.trust.label")}>
           <ul>
-            <li>
-              <b>13+</b>
-              <span>{t("site.trust.age")}</span>
-            </li>
-            <li>
-              <b>R$ 0</b>
-              <span>{t("site.trust.free")}</span>
-            </li>
-            <li>
-              <b>{t("site.trust.nameExample")}</b>
-              <span>{t("site.trust.name")}</span>
-            </li>
-            <li>
-              <b>{t("site.trust.noLinkTitle")}</b>
-              <span>{t("site.trust.noLink")}</span>
-            </li>
+            <li><b>13+</b><span>{t("site.trust.age")}</span></li>
+            <li><b>R$ 0</b><span>{t("site.trust.free")}</span></li>
+            <li><b>6</b><span>{t("home.facts.games")}</span></li>
+            <li><b>{t("site.trust.noLinkTitle")}</b><span>{t("site.trust.noLink")}</span></li>
           </ul>
-          <Link to="/faq" className="cw-trust-more">
-            {t("site.trust.more")}
-            <span aria-hidden="true">→</span>
+          <Link to="/faq" className="hm-more">
+            {t("site.trust.more")} <span aria-hidden="true">→</span>
           </Link>
-        </Reveal>
+        </section>
       </main>
+      <div className="hm-dock" data-show={dock ? "1" : "0"} aria-hidden={!dock}>
+        <GoogleSignIn label={won ? t("home.ctaWon") : undefined} />
+      </div>
       <Footer />
     </div>
   );

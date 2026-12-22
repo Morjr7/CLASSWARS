@@ -25,6 +25,7 @@
         "truco-mineiro": "Melou"
       },
       "vira": "Vira",
+      "shuffling": "Embaralhando… toque para pular",
       "manilha": "Manilha",
       "manilhas": "Manilhas",
       "manilhaOf": "Manilha: {{rank}}",
@@ -173,6 +174,7 @@
         "truco-mineiro": "Tie"
       },
       "vira": "Turn-up",
+      "shuffling": "Shuffling… tap to skip",
       "manilha": "Trump",
       "manilhas": "Trumps",
       "manilhaOf": "Trump: {{rank}}",

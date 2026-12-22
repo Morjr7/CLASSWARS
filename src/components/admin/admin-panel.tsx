@@ -5,12 +5,13 @@ import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import { LockKey } from "@phosphor-icons/react";
 import { Empty, Loading, Tabs } from "@/components/classwars/ui";
-import { overviewOptions, staffRoleOptions, type Overview, type StaffRole } from "./api";
+import { overviewOptions, staffRoleOptions, unreadCountOptions, type Overview, type StaffRole } from "./api";
 import { SchoolChangesQueue, SuggestionsQueue } from "./schools";
 import { ReportsQueue, UserLookup } from "./moderation";
 import { AuditLog, SupportQueue } from "./support";
+import { AnimatedCount, Inbox, InboxBadge } from "./inbox";
 
-export const ADMIN_TABS = ["resumo", "escolas", "trocas", "denuncias", "suporte", "usuarios", "auditoria"] as const;
+export const ADMIN_TABS = ["caixa", "resumo", "escolas", "trocas", "denuncias", "suporte", "usuarios", "auditoria"] as const;
 export type AdminTab = (typeof ADMIN_TABS)[number];
 
 const route = getRouteApi("/_authenticated/admin");
@@ -34,10 +35,11 @@ function Panel({ role }: { role: StaffRole }) {
   const { aba } = route.useSearch();
   const navigate = useNavigate();
   const tabs = ADMIN_TABS.filter((x) => x !== "auditoria" || role === "admin");
-  const tab: AdminTab = aba && tabs.includes(aba) ? aba : "resumo";
+  const tab: AdminTab = aba && tabs.includes(aba) ? aba : "caixa";
+  const unread = useQuery(unreadCountOptions()).data ?? 0;
   const go = (v: string) => void navigate({ to: "/admin", search: { aba: v as AdminTab }, replace: true });
 
-  // Atalhos: teclas 1–7 trocam de aba (fora de campos de texto).
+  // Atalhos: teclas 1–8 trocam de aba (fora de campos de texto).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
@@ -55,13 +57,16 @@ function Panel({ role }: { role: StaffRole }) {
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{t(`admin.roles.${role}`)}</p>
-          <h1 className="display">{t("admin.title")}</h1>
+          <h1 className="display flex items-center gap-2">
+            {t("admin.title")} <InboxBadge />
+          </h1>
         </div>
         <p className="hidden font-mono text-[11px] text-muted-foreground sm:block">{t("admin.shortcuts", { n: tabs.length })}</p>
       </header>
-      <div className="overflow-x-auto">
-        <Tabs value={tab} onChange={go} label={t("admin.title")} options={tabs.map((v) => ({ value: v, label: t(`admin.tabs.${v}`) }))} />
+      <div className="w-full max-w-full overflow-x-auto">
+        <Tabs value={tab} onChange={go} label={t("admin.title")} options={tabs.map((v) => ({ value: v, label: v === "caixa" && unread ? `${t("admin.tabs.caixa")} · ${unread >= 99 ? "99+" : unread}` : t(`admin.tabs.${v}`) }))} />
       </div>
+      {tab === "caixa" && <Inbox onOpen={go} />}
       {tab === "resumo" && <OverviewTiles onOpen={go} />}
       {tab === "escolas" && <SuggestionsQueue />}
       {tab === "trocas" && <SchoolChangesQueue />}
@@ -105,14 +110,14 @@ function OverviewTiles({ onOpen }: { onOpen: (tab: string) => void }) {
             className={`rounded-md border p-3 text-left ${tile.alert ? "border-destructive" : "border-border"} bg-card`}
           >
             <span className={`block font-mono text-3xl font-bold ${tile.alert ? "text-destructive" : Number(d[tile.key]) > 0 ? "text-primary" : ""}`}>
-              {String(d[tile.key])}
+              <AnimatedCount value={Number(d[tile.key])} />
             </span>
             <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(`admin.overview.${tile.key}`)}</span>
           </motion.button>
         ))}
       </div>
       <p className="font-mono text-xs text-muted-foreground">
-        {t("admin.overview.catalog", { schools: d.schools.toLocaleString("pt-BR"), cities: d.cities.toLocaleString("pt-BR") })}
+        {t("admin.overview.catalog", { schools: Number(d.schools ?? 0).toLocaleString("pt-BR"), cities: Number(d.cities ?? 0).toLocaleString("pt-BR") })}
       </p>
     </section>
   );

@@ -11,6 +11,8 @@ import type { MatchMode, MatchSource } from "./types";
 import { PlayerStrip, shortName } from "./PlayerStrip";
 import { VersusIntro } from "./VersusIntro";
 import { ResultPanel } from "./ResultPanel";
+import { useGameSounds } from "./useGameSounds";
+import { SoundToggle } from "@/components/classwars/sound-toggle";
 
 export const RECONNECT_MS = 60_000;
 /** Jogos com sorteio (cartas, peças, frota) que podem ser verificados no fim. */
@@ -58,6 +60,7 @@ export function MatchScreen({
   const [showIntro, setShowIntro] = useState(
     intro && (source.status === "waiting" || source.status === "active") && !source.result,
   );
+  useGameSounds(definition.id, source.view, seat, source.result);
   const prevStatus = useRef(source.status);
   useEffect(() => {
     // revanche local: a partida volta para "waiting" → entrada de novo
@@ -168,6 +171,7 @@ export function MatchScreen({
           <strong>{gameName}</strong>
           <span className="ms-mode">{modeLabel}</span>
         </div>
+        <SoundToggle className="ms-iconbtn cw-press" />
         {playing && !source.result ? (
           <button
             type="button"

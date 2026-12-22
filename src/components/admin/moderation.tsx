@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { getRouteApi } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { CaretDown, Eye, Gavel, MagnifyingGlass, ShieldWarning, Prohibit, ArrowCounterClockwise } from "@phosphor-icons/react";
 import { Empty } from "@/components/classwars/ui";
@@ -15,6 +16,7 @@ import {
   type StaffRole,
 } from "./api";
 import { ActionButton, Pill, Row, StatusFilter, TextBox, formatDate, useRun } from "./common";
+import { StaffControls } from "./staff";
 
 export function ReportsQueue({ role }: { role: StaffRole }) {
   const { t } = useTranslation();
@@ -171,6 +173,7 @@ export function ModerationActions({ userId, role, status, next }: { userId: stri
 
 export function UserLookup({ role }: { role: StaffRole }) {
   const { t } = useTranslation();
+  const { userId: selfId } = getRouteApi("/_authenticated").useRouteContext();
   const [code, setCode] = useState("");
   const [user, setUser] = useState<FoundUser | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
@@ -258,6 +261,11 @@ export function UserLookup({ role }: { role: StaffRole }) {
           <div className="mt-3">
             <ModerationActions userId={user.id} role={role} status={user.status} next={user.next_sanction} />
           </div>
+          {role === "admin" && (
+            <div className="mt-3">
+              <StaffControls userId={user.id} self={user.id === selfId} />
+            </div>
+          )}
         </Row>
       )}
     </section>

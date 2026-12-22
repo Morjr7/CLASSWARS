@@ -15,7 +15,8 @@
         "denuncias": "Denúncias",
         "suporte": "Suporte",
         "usuarios": "Usuários",
-        "auditoria": "Auditoria"
+        "auditoria": "Auditoria",
+        "caixa": "Caixa"
       },
       "overview": {
         "grave_reports": "Denúncias graves",
@@ -58,7 +59,12 @@
         "nothing_to_review": "Não há denúncias abertas para descartar.",
         "not_allowed": "Você não pode fazer isso na própria conta.",
         "invalid_city": "Cidade inválida.",
-        "generic": "Algo deu errado. Tente de novo."
+        "generic": "Algo deu errado. Tente de novo.",
+        "school_reserved": "A escola ADMINISTRADOR é só da equipe.",
+        "staff_school_locked": "Quem está na equipe só sai pelo painel do admin.",
+        "cannot_remove_self": "Você não pode tirar o próprio papel de admin.",
+        "last_admin": "Precisa sobrar pelo menos um admin.",
+        "invalid_role": "Papel inválido."
       },
       "schools": {
         "empty": "Nenhuma sugestão aqui.",
@@ -166,6 +172,53 @@
         "action": "Ação",
         "target": "Alvo",
         "system": "Automático"
+      },
+      "inbox": {
+        "unread": "não lidos",
+        "markAll": "Marcar tudo como lido",
+        "markRead": "Marcar como lido",
+        "empty": "Nada por aqui ainda. Quando alguém mandar algo, aparece aqui.",
+        "allRead": "Tudo lido. Bom trabalho.",
+        "today": "Hoje",
+        "yesterday": "Ontem",
+        "grave": "grave",
+        "pending": "pendente",
+        "from": "de",
+        "more": "Carregar mais",
+        "reportTitle": "Denúncia ({{reason}}) contra {{who}}",
+        "filters": {
+          "all": "Tudo",
+          "unread": "Não lidos",
+          "pending": "Pendentes",
+          "ticket": "Suporte",
+          "report": "Denúncias",
+          "suggestion": "Escolas",
+          "school_change": "Trocas"
+        },
+        "kinds": {
+          "ticket": "Chamado de suporte",
+          "ticket_reply": "Resposta no suporte",
+          "report": "Denúncia",
+          "suggestion": "Sugestão de escola",
+          "school_change": "Pedido de troca de escola"
+        },
+        "open": {
+          "suporte": "Abrir no suporte",
+          "denuncias": "Abrir denúncias",
+          "escolas": "Abrir escolas",
+          "trocas": "Abrir trocas"
+        }
+      },
+      "staff": {
+        "title": "Equipe",
+        "inTeam": "escola ADMINISTRADOR",
+        "addTeam": "Colocar na equipe",
+        "removeTeam": "Tirar da equipe",
+        "addMod": "Dar papel de moderador",
+        "removeMod": "Tirar papel de moderador",
+        "teamHelp": "Na equipe, a pessoa passa a representar a escola ADMINISTRADOR (fora da busca e dos rankings de escola). Ao tirar, ela volta para a escola anterior.",
+        "selfHelp": "Esta é a sua conta. Você pode entrar na equipe, mas nunca perde o próprio admin.",
+        "confirmRemove": "Tirar esta pessoa da equipe? Ela volta para a escola anterior."
       }
     },
     "notifications": {
@@ -192,7 +245,8 @@
         "denuncias": "Reports",
         "suporte": "Support",
         "usuarios": "Users",
-        "auditoria": "Audit"
+        "auditoria": "Audit",
+        "caixa": "Inbox"
       },
       "overview": {
         "grave_reports": "Serious reports",
@@ -235,7 +289,12 @@
         "nothing_to_review": "No open reports to dismiss.",
         "not_allowed": "You can't do this to your own account.",
         "invalid_city": "Invalid city.",
-        "generic": "Something went wrong. Try again."
+        "generic": "Something went wrong. Try again.",
+        "school_reserved": "The ADMINISTRADOR school is staff only.",
+        "staff_school_locked": "Staff members can only leave through the admin panel.",
+        "cannot_remove_self": "You can't remove your own admin role.",
+        "last_admin": "At least one admin must remain.",
+        "invalid_role": "Invalid role."
       },
       "schools": {
         "empty": "No suggestions here.",
@@ -343,6 +402,53 @@
         "action": "Action",
         "target": "Target",
         "system": "Automatic"
+      },
+      "inbox": {
+        "unread": "unread",
+        "markAll": "Mark all as read",
+        "markRead": "Mark as read",
+        "empty": "Nothing here yet. When someone sends something, it shows up here.",
+        "allRead": "All read. Nice work.",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "grave": "serious",
+        "pending": "pending",
+        "from": "from",
+        "more": "Load more",
+        "reportTitle": "Report ({{reason}}) against {{who}}",
+        "filters": {
+          "all": "All",
+          "unread": "Unread",
+          "pending": "Pending",
+          "ticket": "Support",
+          "report": "Reports",
+          "suggestion": "Schools",
+          "school_change": "Changes"
+        },
+        "kinds": {
+          "ticket": "Support ticket",
+          "ticket_reply": "Support reply",
+          "report": "Report",
+          "suggestion": "School suggestion",
+          "school_change": "School change request"
+        },
+        "open": {
+          "suporte": "Open support",
+          "denuncias": "Open reports",
+          "escolas": "Open schools",
+          "trocas": "Open changes"
+        }
+      },
+      "staff": {
+        "title": "Staff",
+        "inTeam": "ADMINISTRADOR school",
+        "addTeam": "Add to staff",
+        "removeTeam": "Remove from staff",
+        "addMod": "Make moderator",
+        "removeMod": "Remove moderator",
+        "teamHelp": "On staff, the person represents the ADMINISTRADOR school (hidden from search and school rankings). Removing restores their previous school.",
+        "selfHelp": "This is your account. You can join the staff, but never lose your own admin.",
+        "confirmRemove": "Remove this person from staff? They go back to their previous school."
       }
     },
     "notifications": {

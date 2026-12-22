@@ -4,6 +4,7 @@
       "name": "Dominó",
       "board": {
         "label": "Mesa de dominó",
+        "shuffling": "Embaralhando… toque para pular",
         "you": "Você",
         "opponent": "Adversário",
         "yourTurn": "Sua vez",
@@ -70,6 +71,7 @@
       "name": "Dominoes",
       "board": {
         "label": "Domino table",
+        "shuffling": "Shuffling… tap to skip",
         "you": "You",
         "opponent": "Opponent",
         "yourTurn": "Your turn",

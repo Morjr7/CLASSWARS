@@ -4,14 +4,15 @@ export const DAMAS_CSS = `
 .cwd-board{position:relative;width:100%;aspect-ratio:1/1;touch-action:none;border:3px solid #0a0a0a;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px var(--border-strong)}
 .cwd-sq{position:absolute;width:12.5%;height:12.5%;border:0;padding:0;margin:0;outline:none;transition:background-color .15s}
 .cwd-sq:disabled{opacity:1;cursor:default}
-.cwd-light{background:#e4e4de}
-.cwd-dark{background:#5e5e5a}
+.cwd-light{background-color:#ebe9df}
+.cwd-dark{background-color:#5a5a55}
+.cwd-board:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E\");background-size:120px;opacity:.16;mix-blend-mode:multiply}
 .cwd-sq:focus-visible{box-shadow:inset 0 0 0 3px var(--lime);z-index:3}
-.cwd-last.cwd-dark{background:#7f8f45}
+.cwd-last.cwd-dark{background-color:#7f9440}
 .cwd-sel{box-shadow:inset 0 0 0 4px var(--lime)}
 .cwd-must{animation:cwd-must 0.8s ease-in-out infinite alternate}
-.cwd-rank,.cwd-file{position:absolute;font:700 10px/1 "JetBrains Mono",monospace;pointer-events:none;opacity:.8}
-.cwd-rank{top:3px;left:3px}.cwd-file{bottom:3px;right:4px}
+.cwd-rank,.cwd-file{position:absolute;font:800 clamp(8px,2.2vw,11px)/1 "JetBrains Mono",monospace;pointer-events:none;text-transform:uppercase;z-index:2}
+.cwd-rank{top:4%;left:5%}.cwd-file{bottom:4%;right:6%}
 .cwd-light .cwd-rank,.cwd-light .cwd-file{color:#6f6f6a}.cwd-dark .cwd-rank,.cwd-dark .cwd-file{color:#e4e4de}
 .cwd-dot{position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;border-radius:50%;background:#0a0a0a77;animation:cwd-pop .18s cubic-bezier(.3,1.6,.5,1) both;pointer-events:none}
 .cwd-dot-cap{background:var(--lime);box-shadow:0 0 0 3px #0a0a0a}
@@ -19,7 +20,10 @@ export const DAMAS_CSS = `
 .cwd-x:before,.cwd-x:after{content:"";position:absolute;left:45%;top:-10%;width:10%;height:120%;background:#ff4d3d;border-radius:2px;transform:rotate(45deg)}
 .cwd-x:after{transform:rotate(-45deg)}
 .cwd-piece,.cwd-victim{position:absolute;width:12.5%;height:12.5%;pointer-events:none;z-index:2;will-change:transform}
-.cwd-svg{width:100%;height:100%;display:block;padding:8%}
+.cwd-svg{width:100%;height:100%;display:block;padding:7%;overflow:visible}
+.cwd-fx{display:block;width:100%;height:100%}
+.cwd-intro .cwd-fx{animation:cwd-land .42s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--d,0ms)}
+.cwd-topple .cwd-fx{animation:cwd-topple .8s cubic-bezier(.5,0,.7,1.3) both;animation-delay:var(--d,0ms)}
 .cwd-ghost{opacity:.3}
 .cwd-piece .cwd-svg{transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .16s}
 .cwd-lifted .cwd-svg{transform:translateY(-7%) scale(1.1);filter:drop-shadow(0 6px 3px #0007)}
@@ -53,7 +57,9 @@ export const DAMAS_CSS = `
 @keyframes cwd-fade{from{opacity:0}to{opacity:1}}
 @keyframes cwd-vanish{0%{transform:scale(1);opacity:1}40%{transform:scale(1.18);opacity:1}100%{transform:scale(0);opacity:0}}
 @keyframes cwd-shock{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.7);opacity:0}}
-@keyframes cwd-crown{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
+@keyframes cwd-crown{0%{transform:translateY(-60%) scale(0) rotate(-30deg)}55%{transform:translateY(4%) scale(1.35) rotate(6deg)}100%{transform:none}}
+@keyframes cwd-land{0%{transform:translateY(-140%) scale(1.15);opacity:0}60%{transform:translateY(5%) scale(1.06,.9);opacity:1}100%{transform:none}}
+@keyframes cwd-topple{0%{transform:none}35%{transform:translateY(-10%) rotate(calc(var(--rot,1) * 12deg))}100%{transform:translate(calc(var(--rot,1) * 14%),8%) rotate(calc(var(--rot,1) * 70deg)) scale(.82,.5);opacity:.45}}
 @keyframes cwd-flash{0%{filter:brightness(1)}40%{filter:brightness(1.8)}100%{filter:none}}
 @keyframes cwd-wiggle{0%{transform:scale(.6)}50%{transform:scale(1.1) rotate(-2deg)}100%{transform:none}}
 @keyframes cwd-slam{0%{transform:scale(2.2) rotate(-6deg);opacity:0}60%{transform:scale(.94) rotate(1deg);opacity:1}100%{transform:none}}

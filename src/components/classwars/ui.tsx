@@ -97,12 +97,30 @@ export function ProgressBar({
           <i key={i} className={i < Math.ceil((pct / 100) * segments) ? "on" : ""} />
         ))
       ) : (
-        <div
-          className="progress-fill"
-          style={variant === "indeterminate" ? {} : { width: `${pct}%` }}
-        />
+        <GrowFill pct={pct} indeterminate={variant === "indeterminate"} />
       )}
     </div>
+  );
+}
+function GrowFill({ pct, indeterminate }: { pct: number; indeterminate: boolean }) {
+  // Começa em 0 e enche até o valor: a transição de largura do CSS faz a animação.
+  const [w, setW] = useState(0);
+  const [glow, setGlow] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setW(pct));
+    setGlow(true);
+    const off = setTimeout(() => setGlow(false), 1400);
+    return () => {
+      cancelAnimationFrame(id);
+      clearTimeout(off);
+    };
+  }, [pct]);
+  return (
+    <div
+      className="progress-fill"
+      data-glow={glow ? "1" : undefined}
+      style={indeterminate ? {} : { width: `${w}%` }}
+    />
   );
 }
 export function ScoreNumber({ value }: { value: number }) {
@@ -152,7 +170,17 @@ export function Empty({
 }) {
   return (
     <div className="empty">
-      {icon}
+      <span className="empty-art" aria-hidden="true">
+        <svg viewBox="0 0 160 90" width="160" height="90">
+          <rect x="4" y="8" width="152" height="78" rx="6" fill="none" stroke="currentColor" strokeWidth="2.5" />
+          <line x1="80" y1="8" x2="80" y2="86" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5" />
+          <circle cx="80" cy="47" r="14" fill="none" stroke="currentColor" strokeWidth="2" />
+          <rect x="4" y="32" width="16" height="30" fill="none" stroke="currentColor" strokeWidth="2" />
+          <rect x="140" y="32" width="16" height="30" fill="none" stroke="currentColor" strokeWidth="2" />
+          <circle className="empty-ball" cx="80" cy="47" r="5" fill="var(--lime, #c6ff3d)" />
+        </svg>
+        <span className="empty-icon">{icon}</span>
+      </span>
       <p>{children}</p>
       {action}
     </div>
@@ -301,5 +329,40 @@ export function GoogleMark() {
         d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
       />
     </svg>
+  );
+}
+
+/** Confete + camisa: celebração do fim do cadastro ("vestiu a camisa"). */
+export function Celebration({ title, subtitle }: { title: string; subtitle?: string }) {
+  const reduced = useReducedMotion();
+  return (
+    <div className="cw-celebrate" role="status">
+      {!reduced &&
+        Array.from({ length: 28 }, (_, i) => (
+          <i
+            key={i}
+            className="cw-confetti"
+            style={{
+              left: `${(i * 37) % 100}%`,
+              animationDelay: `${(i % 7) * 0.08}s`,
+              background: i % 3 === 0 ? "var(--lime, #c6ff3d)" : i % 3 === 1 ? "#fff" : "#111",
+            }}
+          />
+        ))}
+      <motion.svg
+        viewBox="0 0 120 110"
+        width="150"
+        height="138"
+        initial={reduced ? false : { y: -160, rotate: -12, opacity: 0 }}
+        animate={{ y: 0, rotate: 0, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 260, damping: 14 }}
+        aria-hidden="true"
+      >
+        <path d="M38 6 20 12 4 34l16 12 8-8v66h64V38l8 8 16-12-16-22-18-6c-2 8-10 14-22 14S40 14 38 6z" fill="#111" stroke="var(--lime, #c6ff3d)" strokeWidth="4" strokeLinejoin="round" />
+        <text x="60" y="76" textAnchor="middle" fontSize="30" fontWeight="900" fill="var(--lime, #c6ff3d)">CW</text>
+      </motion.svg>
+      <strong>{title}</strong>
+      {subtitle && <p className="help">{subtitle}</p>}
+    </div>
   );
 }

@@ -5,6 +5,7 @@
 import { createRng } from "../rng";
 import type { Rng } from "../rng";
 import type { BotLevel, GameBot, Seat } from "../types";
+import { personaFromSeed, type Persona } from "../persona";
 import { FLEET, GRID, SHIP_SIZE, randomFleet, shipCells } from "./engine";
 import type { Dir, NavalMove, NavalView, ShipPlacement } from "./engine";
 
@@ -12,9 +13,44 @@ const idx = (x: number, y: number) => y * GRID + x;
 const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < GRID && y < GRID;
 
 /** Posicionamento variado: às vezes nas bordas, às vezes espalhado, às vezes no meio. */
-export function botFleet(rng: Rng, level: BotLevel): ShipPlacement[] {
-  if (level === "facil") return randomFleet(rng);
-  const style = rng.int(4);
+export const FLEET_STYLES = 8;
+
+export function botFleet(rng: Rng, level: BotLevel, forced?: number): ShipPlacement[] {
+  if (level === "facil" && forced === undefined && rng.next() < 0.5) return randomFleet(rng);
+  const style = forced ?? rng.int(FLEET_STYLES);
+  const half = rng.int(4); // qual metade/canto
+  if (style === 4) {
+    // tudo num canto (aposta que o adversário espalha os tiros)
+    const cx = half & 1 ? GRID - 1 : 0;
+    const cy = half & 2 ? GRID - 1 : 0;
+    return randomFleet(rng, (p) => {
+      let d = 0;
+      for (const [x, y] of shipCells(p)) d += Math.abs(x - cx) + Math.abs(y - cy);
+      return 1 / (1 + d / shipCells(p).length) ** 3;
+    });
+  }
+  if (style === 5) {
+    // uma metade do tabuleiro
+    return randomFleet(rng, (p) => {
+      const inHalf = shipCells(p).filter(([x, y]) =>
+        half === 0 ? x < GRID / 2 : half === 1 ? x >= GRID / 2 : half === 2 ? y < GRID / 2 : y >= GRID / 2,
+      ).length;
+      return 1 + inHalf * 4;
+    });
+  }
+  if (style === 6) {
+    // tudo na mesma direção (h ou v)
+    const dir: Dir = half & 1 ? "h" : "v";
+    return randomFleet(rng, (p) => (p.dir === dir ? 12 : 1));
+  }
+  if (style === 7) {
+    // perto da diagonal principal ou secundária
+    return randomFleet(rng, (p) => {
+      let d = 0;
+      for (const [x, y] of shipCells(p)) d += half & 1 ? Math.abs(x - y) : Math.abs(x + y - (GRID - 1));
+      return 1 / (1 + d / shipCells(p).length) ** 2;
+    });
+  }
   if (style === 0) return randomFleet(rng);
   if (style === 1) {
     // bordas
@@ -171,7 +207,31 @@ function randomUnshot(shot: Set<number>, rng: Rng): number {
   return free[rng.int(free.length)]!;
 }
 
-export function chooseShot(view: NavalView, level: BotLevel, rng: Rng): { x: number; y: number } {
+/** Padrão de busca (sem acertos em aberto) por persona: xadrez, diagonais ou solto. */
+export type ShotPattern = "xadrez" | "diagonais" | "aleatorio" | "densidade";
+
+export function patternOf(p: Persona): ShotPattern {
+  if (p.id === "calculista" || p.id === "cauteloso") return "xadrez";
+  if (p.id === "agressivo") return "diagonais";
+  if (p.id === "imprevisivel") return "aleatorio";
+  return "densidade";
+}
+
+function patternWeight(cell: number, pat: ShotPattern, phase: number): number {
+  const x = cell % GRID;
+  const y = Math.floor(cell / GRID);
+  if (pat === "xadrez") return (x + y) % 2 === phase % 2 ? 1 : 0.15;
+  if (pat === "diagonais") return (x + y) % 4 === phase % 4 || (x - y + 40) % 4 === phase % 4 ? 1 : 0.3;
+  return 1;
+}
+
+export function chooseShot(
+  view: NavalView,
+  level: BotLevel,
+  rng: Rng,
+  pattern: ShotPattern = "densidade",
+  phase = 0,
+): { x: number; y: number } {
   const noTouch = level === "dificil";
   const k = knowledge(view, noTouch);
   let cell: number;
@@ -194,8 +254,16 @@ export function chooseShot(view: NavalView, level: BotLevel, rng: Rng): { x: num
         : randomUnshot(k.shot, rng);
   } else if (level === "medio" && k.hits.length === 0 && rng.next() < 0.15) {
     cell = randomUnshot(k.shot, rng);
+  } else if (k.hits.length === 0 && pattern === "aleatorio" && rng.next() < 0.35) {
+    // imprevisível: às vezes chuta longe do mapa de densidade
+    const heat = densityMap(k, noTouch);
+    const free = heat.flatMap((h, i) => (h > 0 && !k.shot.has(i) ? [i] : []));
+    cell = free.length ? free[rng.int(free.length)]! : pickMax(heat, k.shot, rng);
   } else {
     const heat = densityMap(k, noTouch);
+    if (k.hits.length === 0 && pattern !== "densidade") {
+      for (let i = 0; i < heat.length; i++) heat[i] = heat[i]! * patternWeight(i, pattern, phase);
+    }
     cell = pickMax(heat, k.shot, rng);
     if (cell < 0 || heat[cell] === 0) {
       // conhecimento incoerente (não deveria acontecer): cai para o mapa sem a regra de encostar
@@ -220,7 +288,9 @@ export function chooseNavalMove(
     return { type: "place", ships: botFleet(rng, level) };
   }
   if (view.phase !== "battle" || view.turn !== seat) throw new Error("not-my-turn");
-  const { x, y } = chooseShot(view, level, rng);
+  const persona = personaFromSeed(rngSeed);
+  const phase = createRng(`${rngSeed.split(":bot:")[0]}|naval-phase`).int(4);
+  const { x, y } = chooseShot(view, level, rng, patternOf(persona), phase);
   return { type: "fire", x, y };
 }
 
