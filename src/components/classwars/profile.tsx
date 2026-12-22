@@ -365,7 +365,7 @@ function ProfileBody({ player, own = false }: { player: Profile | PublicProfile;
 export function ProfilePage() {
   const p = usePlayer();
   return (
-    <main className="app-main">
+    <main className="app-main profile-page">
       <ProfileBody player={p} own />
     </main>
   );
