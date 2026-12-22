@@ -2428,3 +2428,199 @@
     transition: none !important;
   }
 }
+
+
+/* CLASSWARS · visual direction: restrained, useful, less decorative */
+.home-dashboard {
+  max-width: 1240px;
+  padding-top: 28px;
+}
+.home-command {
+  grid-template-columns: minmax(0, 1.5fr) minmax(250px, .8fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.home-command > .pg-hero {
+  min-height: 164px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: none;
+  background: var(--surface-1);
+}
+.home-command > .pg-hero::after { display: none; }
+.home-command .pg-hero-avatar .avatar {
+  width: 62px !important;
+  height: 62px !important;
+  border: 2px solid var(--border-strong);
+  box-shadow: none;
+}
+.home-command .pg-hero h1 {
+  max-width: none;
+  font-size: clamp(27px, 3.4vw, 40px);
+  letter-spacing: -.045em;
+}
+.home-command .pg-hero .label {
+  color: var(--text-2);
+  letter-spacing: .04em;
+}
+.home-command > .pg-xp {
+  min-height: 164px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-1);
+  box-shadow: none;
+}
+.home-command .pg-level {
+  box-shadow: none;
+  border-radius: 8px;
+}
+.home-command .pg-xp-track > *:first-child { height: 7px; }
+.home-dashboard > [aria-label] { display: none; }
+.home-dashboard .home-section-heading { margin-bottom: 15px; }
+.home-section-heading h2 { font-size: 21px; letter-spacing: -.025em; }
+.home-dashboard .card,
+.home-dashboard .home-school-card,
+.home-dashboard .home-leaderboard-card,
+.home-dashboard .home-friends-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-1);
+  box-shadow: none;
+}
+.home-dashboard .home-school-card::before,
+.home-dashboard .home-leaderboard-card::before,
+.home-dashboard .home-friends-card::before { display: none; }
+.home-dashboard .home-school-card > .home-section-heading,
+.home-dashboard .home-leaderboard-card > .between:first-child,
+.home-dashboard .home-friends-card > .home-section-heading {
+  border-bottom: 1px solid var(--border);
+}
+.home-dashboard .home-live-mark { display: none; }
+.home-dashboard .lobby-games { gap: 10px; }
+.home-dashboard .home-game-card {
+  min-height: 184px;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-1);
+  box-shadow: none;
+}
+.home-dashboard .home-game-card::after { display: none; }
+.home-dashboard .home-game-card .game-number {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+}
+.home-dashboard .home-game-card .home-game-art {
+  max-width: 88px;
+  height: 68px;
+  margin: 10px 0 8px;
+  filter: none;
+}
+.home-dashboard .home-game-card h3 {
+  font-size: 17px;
+  letter-spacing: -.02em;
+}
+.home-dashboard .home-game-card > .mono { color: var(--text-2); }
+.home-dashboard .home-side-column { gap: 12px; }
+.home-dashboard .home-leaderboard-card .friend-row { min-height: 46px; }
+.home-dashboard .home-friends-card .avatar { outline: none; }
+.home-dashboard .home-main-column > .card:last-child { display: none; }
+
+/* Páginas internas sem lettering gigante ou fundos cenográficos. */
+.ranking-intro,
+.friends-intro {
+  min-height: 0;
+  padding: 22px 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-1);
+  box-shadow: none !important;
+}
+.ranking-intro::after,
+.friends-intro::after { display: none !important; }
+.ranking-intro h1,
+.friends-intro h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -.045em;
+}
+.ranking-filter-panel {
+  border-radius: 11px;
+  background: var(--surface-1);
+  box-shadow: none;
+}
+.ranking-results .podium-col,
+.ranking-results .podium-col.first {
+  box-shadow: none;
+  border-radius: 11px;
+  background: var(--surface-1);
+}
+.ranking-results .rank-table {
+  box-shadow: none;
+  border-radius: 11px;
+}
+.friends-content {
+  border-radius: 11px;
+  box-shadow: none;
+}
+.friends-content .pg-friend-top {
+  border-radius: 9px;
+  box-shadow: none;
+  transition: border-color .15s ease;
+}
+.friends-content .pg-friend-top:hover {
+  transform: none;
+}
+.profile-page .player-card {
+  border-radius: 14px;
+  background: var(--surface-1);
+  box-shadow: none;
+}
+.profile-page .sticker-front > .avatar {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 3px;
+}
+.profile-page .statistics > .card,
+.profile-page .medal-card {
+  border-radius: 11px;
+  background: var(--surface-1);
+  box-shadow: none;
+}
+.profile-page .medal-card { min-height: 180px; }
+
+/* Interações discretas: sem saltos, brilhos ou animações demonstrativas. */
+.home-dashboard .home-game-card,
+.home-dashboard .home-game-card .home-game-art,
+.home-dashboard .home-game-card .game-arrow,
+.home-dashboard .home-friends-card .avatar {
+  transition: border-color .15s ease, color .15s ease;
+}
+.home-dashboard .home-game-card:hover,
+.home-dashboard .home-game-card:hover .home-game-art,
+.home-dashboard .home-game-card:hover .game-arrow,
+.home-dashboard .home-friends-card a:hover .avatar {
+  transform: none;
+  box-shadow: none;
+}
+.home-dashboard .home-game-card:hover { border-color: var(--text-3); }
+.home-dashboard .home-game-card:hover .game-arrow { color: var(--lime-text); }
+@media (max-width: 767px) {
+  .home-dashboard { padding-top: 18px; }
+  .home-command { grid-template-columns: 1fr; gap: 10px; }
+  .home-command > .pg-hero { min-height: 120px; padding: 17px; }
+  .home-command .pg-hero-avatar .avatar { width: 52px !important; height: 52px !important; }
+  .home-command > .pg-xp { min-height: 0; padding: 15px; }
+  .home-dashboard .home-game-card { min-height: 164px; }
+  .ranking-intro, .friends-intro { padding: 18px; }
+  .ranking-page .ranking-filter-panel { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-dashboard .home-game-card,
+  .home-dashboard .home-game-card .home-game-art,
+  .home-dashboard .home-game-card .game-arrow,
+  .home-dashboard .home-friends-card .avatar { transition: none !important; }
+}
