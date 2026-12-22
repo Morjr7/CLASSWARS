@@ -339,62 +339,137 @@ export function useMatchmaking(gameId: GameId): {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [elapsedMs, setElapsed] = useState(0);
   const statusRef = useRef(status);
+  const requestRef = useRef(0);
+  const joinPending = useRef(false);
   statusRef.current = status;
 
   const handle = useCallback((r: { status: "idle" | "searching" | "matched"; matchId: string | null }) => {
+    statusRef.current = r.status;
     setStatus(r.status);
     setMatchId(r.matchId);
+    setError(null);
+    if (r.status !== "searching") {
+      setStartedAt(null);
+      setElapsed(0);
+    }
   }, []);
 
   const join = useCallback(async () => {
-    if (statusRef.current === "searching") return;
+    // A referência síncrona impede dois cliques antes do próximo render.
+    if (statusRef.current === "searching" || joinPending.current) return;
+    const request = ++requestRef.current;
+    joinPending.current = true;
+    statusRef.current = "searching";
     setError(null);
+    setMatchId(null);
     setStartedAt(Date.now());
     setElapsed(0);
     setStatus("searching");
     try {
-      handle(await joinMatchQueue({ data: { gameId } }));
+      const result = await joinMatchQueue({ data: { gameId } });
+      if (request !== requestRef.current) return; // uma saída/cancelamento venceu a corrida
+      if (result.status === "idle") {
+        statusRef.current = "error";
+        setError("queue_lost");
+        setStatus("error");
+        setStartedAt(null);
+        setElapsed(0);
+        return;
+      }
+      handle(result);
     } catch (e) {
+      if (request !== requestRef.current) return;
+      statusRef.current = "error";
       setError(errCode(e));
       setStatus("error");
+      setStartedAt(null);
+      setElapsed(0);
+    } finally {
+      if (request === requestRef.current) joinPending.current = false;
     }
   }, [gameId, handle]);
 
   const leave = useCallback(async () => {
+    // Invalida imediatamente qualquer resposta tardia de join/poll.
+    const request = ++requestRef.current;
+    joinPending.current = false;
+    statusRef.current = "idle";
+    setStatus("idle");
+    setMatchId(null);
+    setStartedAt(null);
+    setElapsed(0);
+    setError(null);
     try {
-      const r = await leaveMatchQueue();
-      handle(r);
+      const result = await leaveMatchQueue();
+      if (request === requestRef.current) handle(result);
     } catch (e) {
+      if (request !== requestRef.current) return;
+      statusRef.current = "idle";
       setError(errCode(e));
       setStatus("idle");
     }
   }, [handle]);
 
-  // consulta a fila (o servidor tenta parear em cada consulta; a janela de rating abre a cada 10 s)
+  // Polling sequencial: evita acumular requisições se a rede responder lentamente.
   useEffect(() => {
     if (status !== "searching") return;
-    const poll = setInterval(() => {
-      void pollMatchQueue()
-        .then((r) => {
-          if (statusRef.current === "searching") handle(r.status === "idle" ? { status: "idle", matchId: null } : r);
-        })
-        .catch((e) => {
-          const code = errCode(e);
-          if (code !== "rate_limited") {
-            setError(code);
-            setStatus("error");
-          }
-        });
-    }, 2_500);
-    const tick = setInterval(() => setElapsed(startedAt ? Date.now() - startedAt : 0), 250);
+    const generation = requestRef.current;
+    let stopped = false;
+    let polling = false;
+    let pollTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const schedule = () => {
+      if (stopped || statusRef.current !== "searching") return;
+      pollTimer = setTimeout(() => void poll(), 2_500);
+    };
+
+    const poll = async () => {
+      if (stopped || polling || generation !== requestRef.current) return;
+      polling = true;
+      try {
+        const result = await pollMatchQueue();
+        if (stopped || generation !== requestRef.current || statusRef.current !== "searching") return;
+        if (result.status === "idle") {
+          // A fila sumiu no servidor; não deixa a interface fingir que ainda procura.
+          statusRef.current = "error";
+          setError("queue_lost");
+          setStatus("error");
+          setStartedAt(null);
+          setElapsed(0);
+        } else {
+          handle(result);
+        }
+      } catch (e) {
+        if (stopped || generation !== requestRef.current) return;
+        const code = errCode(e);
+        if (code !== "rate_limited") {
+          statusRef.current = "error";
+          setError(code);
+          setStatus("error");
+          setStartedAt(null);
+          setElapsed(0);
+        }
+      } finally {
+        polling = false;
+        schedule();
+      }
+    };
+
+    schedule();
+    const tick = setInterval(() => {
+      if (startedAt !== null) setElapsed(Math.max(0, Date.now() - startedAt));
+    }, 250);
     return () => {
-      clearInterval(poll);
+      stopped = true;
+      if (pollTimer) clearTimeout(pollTimer);
       clearInterval(tick);
     };
   }, [status, startedAt, handle]);
 
-  // saiu da tela procurando: sai da fila
+  // Se a tela for desmontada enquanto procura, remove a entrada no servidor.
   useEffect(() => () => {
+    requestRef.current += 1;
+    joinPending.current = false;
     if (statusRef.current === "searching") void leaveMatchQueue().catch(() => undefined);
   }, []);
 
