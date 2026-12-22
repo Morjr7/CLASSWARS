@@ -3,14 +3,14 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { SignOut, Trash, CheckCircle } from "@phosphor-icons/react";
+import { SignOut, Trash } from "@phosphor-icons/react";
 import { usePlayer } from "@/hooks/use-player";
 import { useAuth } from "@/hooks/use-auth";
 import { schoolOptions, type School } from "@/lib/classwars-data";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { Avatar } from "@/components/brand/brand";
-import { Button, ThemeSwitch, Toggle, Field, Sheet } from "./ui";
+import { AvatarPicker, Button, ThemeSwitch, Toggle, Field, Sheet } from "./ui";
 import { SchoolSearch, ChoiceGroup } from "./school-search";
 import { canChangeClass, classLabel, formatPhone } from "@/lib/classwars-rules";
 export function Settings() {
@@ -176,7 +176,9 @@ export function Settings() {
             />
           </div>
         ))}
-        <h3 style={{ color: "var(--danger)" }}>{t("settings.danger")}</h3>
+        <h3 className="pg-danger" style={{ color: "var(--danger)" }}>
+          {t("settings.danger")}
+        </h3>
         <div className="setting-row">
           <button
             className="ghost"
@@ -229,23 +231,11 @@ export function Settings() {
           )}
           {edit === "avatar" && (
             <>
-              <div className="avatar-grid">
-                {Array.from({ length: 12 }, (_, i) => {
-                  const id = `avatar-${String(i + 1).padStart(2, "0")}`;
-                  return (
-                    <button
-                      className="avatar-choice"
-                      key={id}
-                      aria-pressed={id === avatar}
-                      aria-label={t("common.avatar", { n: i + 1 })}
-                      onClick={() => setAvatar(id)}
-                    >
-                      <img src={`/avatars/${id}.svg`} alt={t("common.avatar", { n: i + 1 })} />
-                      {avatar === id && <CheckCircle className="check" size={22} weight="fill" />}
-                    </button>
-                  );
-                })}
+              <div className="flex pg-avatar-preview" key={avatar}>
+                <Avatar id={avatar} name={p.public_name ?? ""} size={56} />
+                <strong>{p.public_name}</strong>
               </div>
+              <AvatarPicker value={avatar} onChange={setAvatar} />
               <Button
                 variant="primary"
                 loading={busy}

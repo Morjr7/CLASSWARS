@@ -17,14 +17,20 @@ export function GoogleSignIn({
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  // Pressionar elástico: ao soltar, o botão "quica" (a classe sai no fim da animação).
+  const [boing, setBoing] = useState(0);
   return (
     <div className={`cw-google ${className}`}>
       <button
         type="button"
-        className="btn google cw-google-button"
+        className={`btn google cw-google-button ${boing ? "is-boing" : ""}`}
         aria-busy={busy}
         disabled={busy}
         data-burst
+        onPointerUp={() => setBoing((n) => n + 1)}
+        onAnimationEnd={(e) => {
+          if (e.animationName === "hm-boing") setBoing(0);
+        }}
         onClick={async () => {
           setBusy(true);
           setError(false);
@@ -41,6 +47,7 @@ export function GoogleSignIn({
           }
         }}
       >
+        <span className="cw-google-shine" aria-hidden="true" />
         <span className="cw-google-mark">
           <GoogleMark />
         </span>

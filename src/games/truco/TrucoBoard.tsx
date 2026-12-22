@@ -11,11 +11,13 @@ import {
   Trophy,
   ArrowFatLinesUp,
   Cards,
+  Robot,
 } from "@phosphor-icons/react";
 import type { BoardProps, Seat } from "../types";
 import { isRedSuit, manilhaName, rankOf, suitOf, type Card, type ManilhaRule } from "./cards";
 import type { TrucoMove, TrucoView, ViewHandEnd, ViewPlay, ViewRound } from "./core";
 import { CardBack, PlayingCard, SuitShape } from "./CardArt";
+import { trucoPhraseKey, type TrucoPhrase } from "./phrases";
 
 const other = (s: Seat): Seat => (s === 0 ? 1 : 0);
 
@@ -206,45 +208,90 @@ function TableCard({
           ? { opacity: 1 }
           : {
               opacity: 1,
-              y: [from * 190, from * -26, 0],
-              x: [dx, dx * 0.35, 0],
-              rotate: [from * -24, from * 8, tilt],
-              scale: [1.15, 1.05, 1],
+              y: [from * 190, from * 40, from * -34, 0],
+              x: [dx, dx * 0.6, dx * 0.2, 0],
+              rotate: [from * -24, from * 160, from * 330 + tilt, 360 * from + tilt],
+              scale: [1.15, 1.32, 1.08, 1],
             }
       }
-      transition={{ duration: 0.38, ease: "easeOut" }}
-      className={`relative w-full ${state === "lost" ? "opacity-45 grayscale" : ""}`}
+      transition={{ duration: 0.5, ease: "easeOut", times: [0, 0.4, 0.8, 1] }}
+      className={`relative w-full ${state === "lost" ? "grayscale" : ""}`}
     >
-      <div
-        className={`rounded-[7px] transition-shadow ${
-          state === "won"
-            ? "shadow-[0_0_0_2px_var(--lime)]"
-            : state === "tie"
-              ? "shadow-[0_0_0_2px_var(--text-2)]"
-              : ""
-        }`}
+      <motion.div
+        animate={
+          reduce
+            ? { opacity: state === "lost" ? 0.45 : 1 }
+            : state === "won"
+              ? { scale: [1, 1.14, 1.08], y: from * -4, opacity: 1 }
+              : state === "lost"
+                ? { scale: 0.9, y: from * 8, opacity: 0.45 }
+                : { scale: 1, y: 0, opacity: 1 }
+        }
+        transition={{ duration: 0.45, ease: "easeOut" }}
+        className="relative"
       >
-        {play.card && !play.covered ? (
-          <PlayingCard card={play.card} className="block h-auto w-full" label={label} />
-        ) : play.card && play.covered ? (
-          <div className="relative" role="img" aria-label={`${t("truco.card.covered")}: ${label}`}>
-            <CardBack className="block h-auto w-full" />
-            <div className="absolute inset-[18%] overflow-hidden rounded-[4px] opacity-60">
-              <PlayingCard card={play.card} className="block h-auto w-full" />
-            </div>
-            <EyeSlash
-              className="absolute right-1 top-1 text-[color:var(--lime)]"
-              size={14}
-              weight="bold"
-            />
-          </div>
-        ) : (
-          <div role="img" aria-label={t("truco.card.covered")}>
-            <CardBack className="block h-auto w-full" />
-          </div>
+        {state === "won" && !reduce && (
+          <motion.span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-1 z-10 rounded-[9px] border-2 border-[var(--lime)]"
+            animate={{ opacity: [0.3, 1, 0.3], scale: [1, 1.06, 1] }}
+            transition={{ duration: 1.2, repeat: Infinity }}
+          />
         )}
-      </div>
+        <div
+          className={`rounded-[7px] transition-shadow ${
+            state === "won"
+              ? "shadow-[0_0_0_2px_var(--lime)]"
+              : state === "tie"
+                ? "shadow-[0_0_0_2px_var(--text-2)]"
+                : ""
+          }`}
+        >
+          {play.card && !play.covered ? (
+            <PlayingCard card={play.card} className="block h-auto w-full" label={label} />
+          ) : play.card && play.covered ? (
+            <div
+              className="relative"
+              role="img"
+              aria-label={`${t("truco.card.covered")}: ${label}`}
+            >
+              <CardBack className="block h-auto w-full" />
+              <div className="absolute inset-[18%] overflow-hidden rounded-[4px] opacity-60">
+                <PlayingCard card={play.card} className="block h-auto w-full" />
+              </div>
+              <EyeSlash
+                className="absolute right-1 top-1 text-[color:var(--lime)]"
+                size={14}
+                weight="bold"
+              />
+            </div>
+          ) : (
+            <div role="img" aria-label={t("truco.card.covered")}>
+              <CardBack className="block h-auto w-full" />
+            </div>
+          )}
+        </div>
+      </motion.div>
     </motion.div>
+  );
+}
+
+/** Faixa branca chapada (sem gradiente) que atravessa a carta uma vez, quando ela é revelada. */
+function Shine({ delay }: { delay: number }) {
+  const reduce = useReducedMotion();
+  if (reduce) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-[inherit]"
+    >
+      <motion.span
+        className="absolute -inset-y-4 left-0 w-[28%] -skew-x-[20deg] bg-white/70"
+        initial={{ x: "-160%" }}
+        animate={{ x: ["-160%", "520%"] }}
+        transition={{ delay, duration: 0.55, ease: "easeInOut" }}
+      />
+    </span>
   );
 }
 
@@ -274,11 +321,12 @@ function ViraColumn({
           return (
             <div
               key={c}
-              className={`flex flex-col items-center rounded-[4px] border px-0.5 py-0.5 ${i === 0 ? "border-[var(--lime)]" : "border-[var(--border-strong)]"}`}
+              className={`relative flex flex-col items-center overflow-hidden rounded-[4px] border px-0.5 py-0.5 ${i === 0 ? "border-[var(--lime)]" : "border-[var(--border-strong)]"}`}
               title={label(c)}
               aria-label={`${name ? t(`truco.manilhaName.${name}`) : ""}: ${label(c)}`}
               role="img"
             >
+              <Shine key={`${handKey}-${c}`} delay={2.4 + i * 0.12} />
               <span className="flex items-center gap-0.5 font-mono text-[13px] font-bold leading-none">
                 {rankOf(c)}
                 <svg viewBox="0 0 100 100" width={11} height={11} aria-hidden="true">
@@ -309,12 +357,16 @@ function ViraColumn({
             style={{ transformStyle: "preserve-3d" }}
             className="relative w-full"
           >
-            <div style={{ backfaceVisibility: "hidden" }}>
+            <div
+              className="relative overflow-hidden rounded-[7px]"
+              style={{ backfaceVisibility: "hidden" }}
+            >
               <PlayingCard
                 card={vira}
                 className="block h-auto w-full"
                 label={`${t("truco.vira")}: ${label(vira)}`}
               />
+              <Shine key={handKey} delay={2.9} />
             </div>
             <div
               className="absolute inset-0"
@@ -326,12 +378,19 @@ function ViraColumn({
         </div>
       )}
       {view.manilhaRank && (
-        <span className="flex w-full flex-col items-center rounded-[4px] bg-[var(--lime)] px-1 py-0.5 text-center leading-none text-[color:var(--on-lime)]">
+        <motion.span
+          key={`m${handKey}`}
+          initial={reduce ? false : { scale: 0.6, opacity: 0 }}
+          animate={{ scale: [0.6, 1.18, 1], opacity: 1 }}
+          transition={{ delay: reduce ? 0 : 3.0, duration: 0.4 }}
+          className="relative flex w-full flex-col items-center overflow-hidden rounded-[4px] bg-[var(--lime)] px-1 py-0.5 text-center leading-none text-[color:var(--on-lime)]"
+        >
           <span className="text-[8px] font-bold uppercase tracking-[0.1em]">
             {t("truco.manilha")}
           </span>
           <span className="font-mono text-base font-bold">{view.manilhaRank}</span>
-        </span>
+          <Shine key={`s${handKey}`} delay={3.25} />
+        </motion.span>
       )}
     </div>
   );
@@ -489,8 +548,20 @@ function BigButton({
         <motion.span
           key="pulse"
           className={`flex min-w-0 items-center ${compact ? "flex-col gap-0.5" : "gap-2"}`}
-          animate={{ scale: [1, 1.08, 1], rotate: [0, -2, 2, 0] }}
-          transition={{ duration: 0.9, repeat: Infinity, repeatDelay: 0.7 }}
+          animate={
+            compact
+              ? { scale: [1, 1.08, 1], rotate: [0, -2, 2, 0] }
+              : {
+                  scale: [1, 1.14, 1.04, 1.12, 1],
+                  rotate: [0, -5, 5, -4, 4, -2, 0],
+                  x: [0, -3, 3, -2, 2, 0],
+                }
+          }
+          transition={{
+            duration: compact ? 0.9 : 1.1,
+            repeat: Infinity,
+            repeatDelay: compact ? 0.7 : 0.35,
+          }}
         >
           {icon}
           <span className="truncate leading-none">{children}</span>
@@ -614,11 +685,62 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
 
   useEffect(() => setCover(false), [view.handNo, view.rounds.length]);
 
+  // Letreiro "MÃO DE ONZE!" / "MÃO DE FERRO!" quando a mão especial começa.
+  const [specialBanner, setSpecialBanner] = useState<string | null>(null);
+  useEffect(() => {
+    if (!view.special || view.result) return;
+    const k = `${view.handNo}-${view.special}`;
+    const on = setTimeout(() => setSpecialBanner(k), reduce ? 0 : 2500);
+    const off = setTimeout(() => setSpecialBanner(null), reduce ? 1200 : 4100);
+    return () => {
+      clearTimeout(on);
+      clearTimeout(off);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view.handNo, view.special]);
+
+  // Balão de fala do robô: uma frase pronta por acontecimento, cada uma com seu quique.
+  const [bubble, setBubble] = useState<{ k: string; p: TrucoPhrase } | null>(null);
+  const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const say = useCallback((k: string, pool: TrucoPhrase[]) => {
+    const p = pool[(k.length * 31 + k.charCodeAt(k.length - 1)) % pool.length]!;
+    setBubble({ k, p });
+    if (bubbleTimer.current) clearTimeout(bubbleTimer.current);
+    bubbleTimer.current = setTimeout(() => setBubble(null), 1900);
+  }, []);
+  useEffect(() => {
+    if (pendKey && view.pending && view.pending.by !== seat)
+      say(`c${pendKey}`, ["trucoMarreco", "vem", "medo", "peseis"]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendKey]);
+  useEffect(() => {
+    if (accepted && view.turn !== seat) say(`a${accepted}`, ["correNao", "vem", "desce"]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accepted]);
+  useEffect(() => {
+    if (ended && ended.winner !== null && ended.winner !== seat)
+      say(`e${ended.handNo}`, ["deNovo", "desce", "boa"]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ended]);
+  useEffect(
+    () => () => {
+      if (bubbleTimer.current) clearTimeout(bubbleTimer.current);
+    },
+    [],
+  );
+
   const showing = ended ?? null;
   const rounds = showing ? showing.rounds : view.rounds;
   const vira = showing ? showing.vira : view.vira;
   const handKey = `h${showing ? showing.handNo : view.handNo}`;
   const lastName = t(`truco.last.${view.lastHandAt}`);
+
+  // Robô reage a cada rodada: pula quando ganha, treme quando perde.
+  const lastRound = rounds[rounds.length - 1];
+  const moodKey =
+    lastRound && lastRound.winner !== null
+      ? `${handKey}-${rounds.length}-${lastRound.winner === opp ? "w" : lastRound.winner === "tie" ? "t" : "l"}`
+      : null;
 
   const legal = view.legal;
   const can = (m: TrucoMove) =>
@@ -663,7 +785,7 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
 
   return (
     <section
-      className="relative mx-auto flex w-full max-w-[560px] select-none flex-col items-stretch overflow-hidden rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg)] text-[color:var(--text)]"
+      className="relative mx-auto flex w-full max-w-[560px] select-none flex-col items-stretch overflow-clip rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--bg)] text-[color:var(--text)]"
       aria-label={t(`truco.name.${view.id}`)}
       style={{ alignItems: "stretch" }}
     >
@@ -679,11 +801,62 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
       {/* Adversário */}
       <div className="flex items-center justify-between px-3 pt-2">
         <div className="flex items-center gap-2">
-          <span
-            className={`size-2 rounded-full ${view.turn === opp && !view.result ? "bg-[var(--lime)] motion-safe:animate-pulse" : "bg-[var(--border-strong)]"}`}
-          />
+          <motion.span
+            key={moodKey ?? "idle"}
+            aria-hidden="true"
+            className={`flex size-8 items-center justify-center rounded-full border-2 ${view.turn === opp && !view.result ? "border-[var(--lime)]" : "border-[var(--border-strong)]"}`}
+            animate={
+              reduce || !moodKey
+                ? {}
+                : moodKey.endsWith("w")
+                  ? { y: [0, -16, 0, -7, 0], rotate: [0, -10, 10, 0], scale: [1, 1.2, 1] }
+                  : moodKey.endsWith("l")
+                    ? { x: [0, -6, 6, -5, 5, -3, 3, 0], rotate: [0, -8, 8, -4, 0] }
+                    : { rotate: [0, 15, -15, 0] }
+            }
+            transition={{ duration: 0.6, ease: "easeOut" }}
+          >
+            <motion.span
+              className="flex"
+              animate={view.turn === opp && !view.result && !reduce ? { y: [0, -2, 0] } : { y: 0 }}
+              transition={{ duration: 0.8, repeat: Infinity }}
+            >
+              <Robot size={18} weight={view.turn === opp ? "fill" : "bold"} />
+            </motion.span>
+          </motion.span>
           <span className="text-xs font-bold uppercase tracking-[0.14em]">
             {t("truco.opponent")}
+          </span>
+          <span className="relative">
+            <AnimatePresence>
+              {bubble && (
+                <motion.span
+                  key={bubble.k}
+                  role="status"
+                  className="absolute left-[-60px] top-6 z-50 whitespace-nowrap rounded-[12px] border-[3px] border-black bg-white px-3 py-1.5 text-[16px] font-black leading-tight shadow-[4px_4px_0_#000]"
+                  style={{ color: "#000", transformOrigin: "20% 0%" }}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.2, y: 10, rotate: -12 }}
+                  animate={
+                    reduce
+                      ? { opacity: 1 }
+                      : {
+                          opacity: 1,
+                          scale: [0.2, 1.25, 0.9, 1.06, 1],
+                          y: [10, -6, 2, -1, 0],
+                          rotate: [-12, 6, -3, 1, -2],
+                        }
+                  }
+                  exit={{ opacity: 0, scale: 0.6, y: -8, transition: { duration: 0.18 } }}
+                  transition={{ duration: 0.55, ease: "easeOut" }}
+                >
+                  {t(trucoPhraseKey(bubble.p))}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-[9px] left-[70px] size-3.5 rotate-45 border-l-[3px] border-t-[3px] border-black bg-white"
+                  />
+                </motion.span>
+              )}
+            </AnimatePresence>
           </span>
           {!iAmStarter && (
             <span className="whitespace-nowrap rounded-[4px] border border-[var(--border-strong)] px-1 text-[9px] font-bold uppercase text-[color:var(--text-2)]">
@@ -738,7 +911,20 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
 
         <div className="relative flex items-stretch gap-2">
           <ViraColumn view={view} vira={vira} rule={rule} handKey={handKey} />
-          <div className="grid flex-1 grid-cols-3 gap-1.5 sm:gap-2" aria-label={t("truco.table")}>
+          <motion.div
+            className="grid flex-1 grid-cols-3 gap-1.5 sm:gap-2"
+            aria-label={t("truco.table")}
+            animate={
+              showing && !reduce && showing.winner !== null
+                ? { y: showing.winner === seat ? 140 : -140, opacity: 0, scale: 0.7 }
+                : { y: 0, opacity: 1, scale: 1 }
+            }
+            transition={
+              showing && !reduce
+                ? { delay: 1.35, duration: 0.5, ease: [0.5, 0, 0.75, 0] }
+                : { duration: 0 }
+            }
+          >
             {[0, 1, 2].map((i) => {
               const r = rounds[i];
               const current = !showing && i === curRoundIdx && !view.result;
@@ -802,7 +988,7 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
                 </div>
               );
             })}
-          </div>
+          </motion.div>
         </div>
 
         {/* Faixa de mão especial */}
@@ -823,6 +1009,32 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
           </div>
         )}
 
+        {view.special &&
+          view.special !== "iron" &&
+          view.phase === "decide" &&
+          !showing &&
+          !reduce && (
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10 rounded-[var(--r-md)]"
+              style={{ boxShadow: "inset 0 0 60px 18px rgba(0,0,0,0.85)" }}
+              animate={{ opacity: [0.55, 1, 0.7, 1, 0.55], scale: [1, 1.012, 1, 1.008, 1] }}
+              transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
+            />
+          )}
+        <AnimatePresence>
+          {shout && !reduce && (
+            <motion.span
+              key={`wave${shout.k}`}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 z-20 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-[6px] border-[var(--lime)]"
+              initial={{ scale: 0.2, opacity: 0.9 }}
+              animate={{ scale: 6, opacity: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.7, ease: "easeOut", delay: 0.1 }}
+            />
+          )}
+        </AnimatePresence>
         <AnimatePresence>
           {shout && (
             <Shout
@@ -830,6 +1042,47 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
               text={t(`truco.call.${shout.level}`)}
               fromOpp={shout.by !== seat}
             />
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {specialBanner && !shout && !showing && (
+            <motion.div
+              key={`sb${specialBanner}`}
+              role="alert"
+              className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/65"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            >
+              <motion.div
+                initial={reduce ? { opacity: 0 } : { scale: 4, rotate: 14, opacity: 0 }}
+                animate={
+                  reduce
+                    ? { opacity: 1 }
+                    : {
+                        scale: [4, 0.88, 1.08, 1],
+                        rotate: [14, -6, -3, -3],
+                        opacity: 1,
+                        x: [0, 0, -12, 12, -8, 8, -3, 0],
+                      }
+                }
+                transition={{ duration: 0.6, ease: "easeOut" }}
+                className="border-[3px] border-black bg-[var(--text)] px-4 py-1 shadow-[6px_6px_0_var(--lime)]"
+              >
+                <span
+                  className="block whitespace-nowrap font-black uppercase leading-none"
+                  style={{
+                    color: "var(--bg)",
+                    fontSize: "clamp(34px, 11vw, 60px)",
+                    fontStretch: "75%",
+                    fontVariationSettings: '"wdth" 75',
+                    letterSpacing: "-0.02em",
+                  }}
+                >
+                  {view.special === "iron" ? t("truco.iron.title") : lastName}!
+                </span>
+              </motion.div>
+            </motion.div>
           )}
         </AnimatePresence>
         <AnimatePresence>
@@ -889,6 +1142,29 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
               animate={{ opacity: 1 }}
               transition={{ delay: reduce ? 0 : 0.5 }}
             >
+              {won &&
+                !reduce &&
+                Array.from({ length: 14 }, (_, i) => {
+                  const a = (i / 14) * Math.PI * 2 + 0.3;
+                  return (
+                    <motion.div
+                      key={`burst${i}`}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 top-1/2 w-[46px] -translate-x-1/2 -translate-y-1/2"
+                      initial={{ x: 0, y: 0, rotate: 0, scale: 0.3, opacity: 0 }}
+                      animate={{
+                        x: Math.cos(a) * (170 + (i % 3) * 40),
+                        y: Math.sin(a) * (150 + (i % 2) * 50),
+                        rotate: (i % 2 ? 1 : -1) * (200 + i * 25),
+                        scale: [0.3, 1.2, 1],
+                        opacity: [0, 1, 1, 0],
+                      }}
+                      transition={{ delay: 0.55 + (i % 4) * 0.04, duration: 1.4, ease: "easeOut" }}
+                    >
+                      <CardBack className="block h-auto w-full" />
+                    </motion.div>
+                  );
+                })}
               {won && (
                 <motion.div
                   initial={reduce ? false : { y: -40, rotate: -20, scale: 0 }}
@@ -906,9 +1182,13 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
                       ? t("truco.result.win")
                       : t("truco.result.lose")}
                 </div>
-                <div className="font-mono text-lg font-bold">
+                <motion.div
+                  className="font-mono text-lg font-bold"
+                  animate={reduce ? {} : { scale: [1, 1.18, 1] }}
+                  transition={{ delay: 1.2, duration: 0.7, repeat: Infinity, repeatDelay: 0.5 }}
+                >
                   {t("truco.result.score", { a: view.score[seat], b: view.score[opp] })}
-                </div>
+                </motion.div>
               </Stamp>
               <span className="text-xs text-[color:var(--text-2)]">
                 {t(`truco.result.reason.${view.result.reason}`, {
@@ -973,14 +1253,14 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
                 initial={
                   reduce
                     ? { opacity: 0 }
-                    : { y: Math.abs(fan) / 2, x: 0, rotate: fan, opacity: 0, scale: 1 }
+                    : { y: 70, x: (1 - slot) * 90, rotate: 0, opacity: 0, scale: 0.8 }
                 }
                 animate={{ y: Math.abs(fan) / 2, x: 0, rotate: fan, opacity: 1, scale: 1 }}
                 transition={{
-                  delay: 0,
+                  delay: reduce ? 0 : slot * 0.09,
                   type: "spring",
-                  stiffness: 260,
-                  damping: 20,
+                  stiffness: 240,
+                  damping: 15,
                 }}
                 {...(enabled && !reduce
                   ? {
@@ -995,13 +1275,33 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
                 {c === "hidden" ? (
                   <CardBack className="block h-auto w-full" />
                 ) : (
-                  <div className="relative">
-                    <PlayingCard card={c} className="block h-auto w-full" />
-                    {cover && coverAllowed && enabled && (
-                      <div className="absolute inset-0 flex items-center justify-center rounded-[8px] bg-background/80">
-                        <EyeSlash size={28} weight="bold" color="var(--lime)" />
+                  <div className="relative [perspective:700px]">
+                    <motion.div
+                      className="relative"
+                      style={{ transformStyle: "preserve-3d" }}
+                      initial={false}
+                      animate={{ rotateY: cover && coverAllowed && enabled ? 180 : 0 }}
+                      transition={
+                        reduce
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 200, damping: 16, delay: slot * 0.06 }
+                      }
+                    >
+                      <div style={{ backfaceVisibility: "hidden" }}>
+                        <PlayingCard card={c} className="block h-auto w-full" />
                       </div>
-                    )}
+                      <div
+                        className="absolute inset-0"
+                        style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
+                      >
+                        <CardBack className="block h-auto w-full" />
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <span className="flex size-11 items-center justify-center rounded-full border-2 border-black bg-[var(--lime)]">
+                            <EyeSlash size={24} weight="bold" color="var(--on-lime)" />
+                          </span>
+                        </div>
+                      </div>
+                    </motion.div>
                   </div>
                 )}
                 {manilha && (
@@ -1022,7 +1322,7 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
       </div>
 
       {/* Ações */}
-      <div className="flex min-h-[72px] items-center gap-2 border-t border-[var(--border)] px-3 py-2.5">
+      <div className="sticky bottom-0 z-30 flex min-h-[72px] items-center gap-2 border-t border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         {view.phase === "decide" && view.decider === seat && !showing ? (
           <>
             <BigButton

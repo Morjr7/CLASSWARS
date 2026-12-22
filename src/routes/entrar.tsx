@@ -6,6 +6,9 @@ import { GoogleSignIn } from "@/components/landing/google-sign-in";
 import { pageHead } from "@/components/landing/seo";
 import { Mascot } from "@/components/landing/mascot";
 import { LiveTicker } from "@/components/landing/live-ticker";
+import { HeroTitle } from "@/components/landing/hero-title";
+import { FloatField } from "@/components/landing/float-field";
+import type { CSSProperties } from "react";
 import "@/components/landing/home.css";
 
 type Search = { voltar?: string };
@@ -34,11 +37,16 @@ function SignIn() {
   return (
     <div className="cw-public hm">
       <PublicHeader />
+      <FloatField className="is-signin" />
       <main className="hm-main hm-signin">
         <div className="hm-signin-box">
-          <Mascot mood="picked" line={t("home.signin.hint")} />
+          <Mascot mood="wave" line={t("home.signin.hint")} />
           <p className="hm-kicker">{t("site.signin.kicker")}</p>
-          <h1 className="hm-title hm-title-sm">{t("home.signin.title")}</h1>
+          <HeroTitle
+            className="hm-title-sm"
+            words={[t("home.signin.title1"), t("home.signin.title2")]}
+            stamp={1}
+          />
           <p className="hm-lead">
             {voltar ? t("site.signin.leadBack") : t("site.signin.lead")}
           </p>
@@ -50,9 +58,14 @@ function SignIn() {
             {t("site.hero.legal2")} <Link to="/privacidade">{t("site.footer.privacy")}</Link>.
           </p>
           <ul className="hm-signin-facts">
-            <li>{t("site.signin.age")}</li>
-            <li>{t("site.signin.name")}</li>
-            <li>{t("site.signin.google")}</li>
+            {[t("site.signin.age"), t("site.signin.name"), t("site.signin.google")].map((x, i) => (
+              <li key={i} style={{ "--k": i } as CSSProperties}>
+                <svg viewBox="0 0 16 16" className="hm-check" aria-hidden="true">
+                  <path d="M3 8.5 L6.5 12 L13 4.5" />
+                </svg>
+                {x}
+              </li>
+            ))}
           </ul>
         </div>
         <LiveTicker />

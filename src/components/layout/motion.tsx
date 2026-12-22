@@ -35,12 +35,12 @@ export function PixelBurst() {
     function onDown(event: PointerEvent) {
       if (reducedMotion() || !layer.current) return;
       const target = (event.target as Element | null)?.closest?.(
-        ".btn.primary, [data-burst]",
+        ".btn, .icon-btn, .nav-item, [role='tab'], .toggle, .game-card, [data-burst]",
       ) as HTMLElement | null;
       if (!target || target.matches(":disabled, [aria-disabled='true'], [aria-busy='true']"))
         return;
       const light = target.matches(".btn.primary") || target.dataset["burst"] === "lime";
-      const count = 10;
+      const count = light ? 12 : 7;
       for (let i = 0; i < count; i++) {
         const bit = document.createElement("i");
         const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
@@ -52,8 +52,39 @@ export function PixelBurst() {
         window.setTimeout(() => bit.remove(), 650);
       }
     }
+    // Inclinação (tilt) dos cartões de jogo e de ranking.
+    let tilted: HTMLElement | null = null;
+    function onMove(event: PointerEvent) {
+      if (reducedMotion()) return;
+      const card = (event.target as Element | null)?.closest?.(".game-card, .lb-card") as HTMLElement | null;
+      if (tilted && tilted !== card) {
+        delete tilted.dataset["tilt"];
+        tilted = null;
+      }
+      if (!card) return;
+      const box = card.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width - 0.5;
+      const y = (event.clientY - box.top) / box.height - 0.5;
+      card.style.setProperty("--tx", `${(x * 12).toFixed(2)}deg`);
+      card.style.setProperty("--ty", `${(-y * 12).toFixed(2)}deg`);
+      card.dataset["tilt"] = "";
+      tilted = card;
+    }
+    function onLeave() {
+      if (tilted) delete tilted.dataset["tilt"];
+      tilted = null;
+    }
     window.addEventListener("pointerdown", onDown, { passive: true });
-    return () => window.removeEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    const onUp = (e: PointerEvent) => e.pointerType !== "mouse" && onLeave();
+    window.addEventListener("pointerup", onUp, { passive: true });
+    document.addEventListener("pointerleave", onLeave);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      document.removeEventListener("pointerleave", onLeave);
+    };
   }, []);
   return <div ref={layer} className="cw-burst-layer" aria-hidden="true" />;
 }

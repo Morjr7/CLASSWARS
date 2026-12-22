@@ -170,8 +170,33 @@ async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<
     f: string,
     a: Record<string, unknown>,
   ) => Promise<{ data: Json | null; error: { message: string } | null }>)(fn, args);
-  if (error) throw new Error(error.message);
+  if (error) throw new RpcError(error.message, (error as { code?: string }).code);
   return as<T>(data);
+}
+
+/** Erro de uma função do banco, guardando o código do PostgREST (ex.: PGRST202). */
+export class RpcError extends Error {
+  code: string | undefined;
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = "RpcError";
+    this.code = code;
+  }
+}
+
+/** Não insiste quando a função não existe: o aviso aparece na hora. */
+const R = { retry: (n: number, e: unknown) => !isMissingFunction(e) && n < 2 };
+
+/** A função ainda não existe no banco (migração não aplicada): mostrar aviso, não erro. */
+export function isMissingFunction(e: unknown): boolean {
+  if (!e) return false;
+  const code = e instanceof RpcError ? e.code : undefined;
+  const msg = e instanceof Error ? e.message : String(e);
+  return (
+    code === "PGRST202" ||
+    code === "42883" ||
+    /could not find the function|schema cache|function .* does not exist/i.test(msg)
+  );
 }
 
 export const staffRoleOptions = (userId: string) =>
@@ -181,55 +206,72 @@ export const staffRoleOptions = (userId: string) =>
     staleTime: 60_000,
   });
 export const overviewOptions = () =>
-  queryOptions({ queryKey: ["admin", "overview"], queryFn: () => call<Overview>("admin_overview") });
+  queryOptions({ ...R, queryKey: ["admin", "overview"], queryFn: () => call<Overview>("admin_overview") });
 export const suggestionsOptions = (status: string) =>
   queryOptions({
+    ...R,
     queryKey: ["admin", "suggestions", status],
     queryFn: () => call<Suggestion[]>("admin_list_school_suggestions", { _status: status }),
   });
 export const changesOptions = (status: string) =>
   queryOptions({
+    ...R,
     queryKey: ["admin", "changes", status],
     queryFn: () => call<SchoolChange[]>("admin_list_school_changes", { _status: status }),
   });
 export const reportGroupsOptions = (status: string) =>
   queryOptions({
+    ...R,
     queryKey: ["admin", "reports", status],
     queryFn: () => call<ReportGroup[]>("admin_list_report_groups", { _status: status }),
   });
 export const userReportsOptions = (userId: string) =>
   queryOptions({
+    ...R,
     queryKey: ["admin", "user-reports", userId],
     queryFn: () => call<UserReports>("admin_user_reports", { _user: userId }),
   });
 export const ticketsOptions = (status: string) =>
   queryOptions({
+    ...R,
     queryKey: ["admin", "tickets", status],
     queryFn: () => call<Ticket[]>("admin_list_tickets", { _status: status }),
   });
 export const threadOptions = (ticket: string) =>
   queryOptions({
+    ...R,
     queryKey: ["admin", "thread", ticket],
     queryFn: () => call<Reply[]>("admin_ticket_thread", { _ticket: ticket }),
   });
 export const auditOptions = () =>
-  queryOptions({ queryKey: ["admin", "audit"], queryFn: () => call<AuditEntry[]>("admin_list_audit", { _limit: 200 }) });
+  queryOptions({ ...R, queryKey: ["admin", "audit"], queryFn: () => call<AuditEntry[]>("admin_list_audit", { _limit: 200 }) });
 
 export const inboxOptions = () =>
   queryOptions({
+    ...R,
     queryKey: ["admin", "inbox"],
     queryFn: () => call<InboxItem[]>("admin_inbox", { _limit: 100 }),
-    refetchInterval: 30_000,
+    refetchInterval: (q) => (isMissingFunction(q.state.error) ? false : 30_000),
   });
 /** Não lidos da caixa (0 para quem não é da equipe). O cabeçalho pode usar esta mesma query. */
 export const unreadCountOptions = () =>
   queryOptions({
+    ...R,
     queryKey: ["admin", "unread"],
-    queryFn: () => call<number>("admin_unread_count"),
-    refetchInterval: 30_000,
+    // Sem a migração 0006 a função não existe: conta 0 e para de perguntar a cada 30 s.
+    queryFn: async () => {
+      try {
+        return await call<number>("admin_unread_count");
+      } catch (e) {
+        if (isMissingFunction(e)) return -1;
+        throw e;
+      }
+    },
+    select: (n: number) => Math.max(0, n),
+    refetchInterval: (q) => (q.state.data === -1 ? false : 30_000),
   });
 export const userFlagsOptions = (userId: string) =>
-  queryOptions({ queryKey: ["admin", "flags", userId], queryFn: () => call<UserFlags>("admin_user_flags", { _user: userId }) });
+  queryOptions({ ...R, queryKey: ["admin", "flags", userId], queryFn: () => call<UserFlags>("admin_user_flags", { _user: userId }) });
 
 export const adminApi = {
   reviewSuggestion: (id: string, action: "approve" | "merge" | "reject", fields: Record<string, string>) =>
@@ -322,4 +364,26 @@ export function groupByDay(items: InboxItem[], now = new Date()): { day: string;
     else out.push({ day, items: [it] });
   }
   return out;
+}
+
+/** Quantos itens de cada dia (últimos `days`, o último é hoje). Alimenta os mini-gráficos. */
+export function dailySeries(items: Pick<InboxItem, "created_at">[], days = 7, now = new Date()): number[] {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const out = Array.from({ length: days }, () => 0);
+  for (const it of items) {
+    const d = new Date(it.created_at);
+    const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const ago = Math.round((start - day) / 86_400_000);
+    if (ago >= 0 && ago < days) out[days - 1 - ago]! += 1;
+  }
+  return out;
+}
+
+/** Saudação pela hora local. */
+export function greetingKey(d = new Date()): "morning" | "afternoon" | "evening" | "night" {
+  const h = d.getHours();
+  if (h >= 5 && h < 12) return "morning";
+  if (h >= 12 && h < 18) return "afternoon";
+  if (h >= 18) return "evening";
+  return "night";
 }

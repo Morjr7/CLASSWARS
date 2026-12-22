@@ -675,7 +675,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-height: calc(100dvh - 80px);
+  min-height: calc(100dvh - 92px - 24px);
 }
 .ms-top {
   display: flex;
@@ -1561,3 +1561,49 @@
 .rs-rewards { padding-block:12px; border-bottom:1px solid var(--border); }
 @media (max-width:390px) { .rs-actions { flex-wrap:wrap; } .rs-actions .btn { flex:1; } }
 @media (prefers-reduced-motion:reduce) { .vs-root.impact { animation:none !important; } }
+
+/* ---- Sprint 3 · VS mais explosivo ---- */
+.vs-shards { position:absolute; left:50%; top:50%; width:0; height:0; pointer-events:none; }
+.vs-shards i { position:absolute; width:8px; height:8px; margin:-4px; background:var(--lime); opacity:0;
+  animation: vs-shard .7s 1s cubic-bezier(.1,.7,.3,1) both; }
+.vs-shards i:nth-child(3n) { background:var(--text); width:5px; height:5px; }
+@keyframes vs-shard { 0% { opacity:1; transform: rotate(var(--a)) translateX(0) scale(1.4); } 100% { opacity:0; transform: rotate(var(--a)) translateX(var(--dist)) scale(.4); } }
+.vs-flash { position:absolute; inset:0; z-index:2; background:var(--text); opacity:0; pointer-events:none; animation: vs-flash .3s 1s ease-out both; }
+@keyframes vs-flash { 0% { opacity:.35; } 100% { opacity:0; } }
+.vs-side.top .vs-plate { animation: vs-from-right .55s .15s cubic-bezier(.2,1.3,.4,1) both; }
+.vs-side.bottom .vs-plate { animation: vs-from-left .55s .3s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes vs-from-right { from { transform: translateX(120vw) skewX(-12deg); } }
+@keyframes vs-from-left { from { transform: translateX(-120vw) skewX(12deg); } }
+@keyframes vs-tick { 0% { transform: scale(2.6); opacity:0; } 25% { transform: scale(.9); opacity:1; } 40% { transform: scale(1.05); } 85% { opacity:1; transform: scale(1); } 100% { opacity:0; transform: scale(.6); } }
+@media (prefers-reduced-motion: reduce) { .vs-shards, .vs-flash { display:none; } .vs-side .vs-plate { animation:none !important; } }
+
+/* ---- Sprint 3 · modos em cartões grandes ---- */
+.gm-modes { gap: 14px; }
+.gm-mode { position: relative; isolation: isolate; min-height: 112px; padding: 22px 20px; grid-template-columns: 64px 1fr auto;
+  box-shadow: 0 4px 0 var(--border-strong);
+  transition: transform .2s cubic-bezier(.34,1.7,.5,1), box-shadow .2s, border-color .2s; }
+.gm-mode::before { content:""; position:absolute; inset:0; z-index:-1; background: var(--surface-2); transform: scaleX(0); transform-origin:left; transition: transform .35s cubic-bezier(.7,0,.2,1); }
+.gm-mode-num { position:absolute; right:56px; bottom:-18px; z-index:-1; font: 900 96px/1 "Archivo", sans-serif; font-stretch:75%; color: var(--text); opacity:.06; transition: transform .4s cubic-bezier(.34,1.6,.5,1), opacity .3s; }
+.gm-mode-icon { width:64px; height:64px; }
+.gm-mode h3 { font-size: 26px; }
+@media (hover: hover) and (pointer: fine) {
+  .gm-mode:hover:not(:disabled) { transform: translateY(-4px); box-shadow: 6px 8px 0 var(--lime); border-color: var(--lime); }
+  .gm-mode:hover:not(:disabled)::before { transform: scaleX(1); }
+  .gm-mode:hover .gm-mode-num { transform: translateY(-10px) scale(1.1); opacity:.14; }
+  .gm-mode:hover .gm-mode-icon svg { animation: cw-wobble .5s cubic-bezier(.3,1.5,.5,1); }
+}
+.gm-mode:active:not(:disabled) { transform: translateY(3px) scale(.985); box-shadow: 0 0 0 var(--border-strong); transition-duration: .05s; }
+@media (prefers-reduced-motion: reduce) { .gm-mode, .gm-mode-num, .gm-mode::before { transition:none; } }
+
+/* ---- Sprint 3 · faixa do jogador ---- */
+.ms-strip .avatar, .ms-strip .ms-bot-avatar { position: relative; }
+.ms-strip[data-active="true"] :is(.avatar, .ms-bot-avatar) { box-shadow: 0 0 0 2px var(--lime); animation: ms-ring 1.4s ease-out infinite; }
+@keyframes ms-ring { 0% { box-shadow: 0 0 0 2px var(--lime), 0 0 0 2px color-mix(in srgb, var(--lime) 60%, transparent); } 100% { box-shadow: 0 0 0 2px var(--lime), 0 0 0 11px transparent; } }
+.ms-clock[data-alert="critical"][data-running="true"] { animation: ms-pulse 1s ease-in-out infinite, ms-blink 1s steps(1) infinite; }
+@keyframes ms-blink { 50% { background: transparent; color: var(--danger); } }
+@media (prefers-reduced-motion: reduce) { .ms-strip :is(.avatar, .ms-bot-avatar), .ms-clock { animation: none !important; } }
+/* número de fundo dos modos mais visível */
+.gm-mode-num { opacity: .13; color: transparent; -webkit-text-stroke: 1.5px var(--text); bottom: -14px; }
+.gm-mode:hover .gm-mode-num { opacity: .4; -webkit-text-stroke-color: var(--lime); }
+.gm-mode-num { bottom: auto; top: 50%; right: 44px; font-size: 88px; line-height: .8; opacity: .18; transform: translateY(-50%); }
+.gm-mode:hover .gm-mode-num { transform: translateY(-50%) translateX(-8px) scale(1.08); opacity: .5; }

@@ -37,7 +37,7 @@ interface Notice {
 }
 
 const CSS = `
-.dm-root{--u:24px;position:relative;display:flex;flex-direction:column;gap:12px;width:100%;max-width:960px;margin:0 auto;user-select:none;-webkit-user-select:none}
+.dm-root{--u:24px;position:relative;overflow-x:clip;display:flex;flex-direction:column;gap:12px;width:100%;max-width:960px;margin:0 auto;user-select:none;-webkit-user-select:none}
 .dm-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--surface-1);padding:8px 10px}
 .dm-score{display:flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;font-weight:700;font-size:22px;line-height:1}
 .dm-score small{font-family:"Archivo",sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);display:block;margin-bottom:3px;font-weight:700}
@@ -70,8 +70,8 @@ const CSS = `
 .dm-htile.sel::after{border-width:3px}
 .dm-htile.no{opacity:.42}
 .dm-hint{text-align:center;font-size:11px;color:var(--text-3);letter-spacing:.04em;min-height:16px}
-.dm-stamp{position:absolute;z-index:5;pointer-events:none;font-family:"Archivo",sans-serif;font-stretch:75%;font-weight:900;text-transform:uppercase;font-size:28px;letter-spacing:-.01em;border:3px solid currentColor;padding:2px 12px;border-radius:6px;background:var(--bg)}
-.dm-overlay{position:absolute;inset:-6px;z-index:30;display:flex;align-items:flex-start;justify-content:center;background:var(--overlay);padding:56px 12px 12px;border-radius:var(--r-lg);overflow:auto}
+.dm-stamp{position:absolute;z-index:5;pointer-events:none;font-family:"Archivo",sans-serif;font-stretch:75%;font-weight:900;text-transform:uppercase;font-size:28px;letter-spacing:-.01em;border:3px solid currentColor;padding:2px 12px;border-radius:6px;background:var(--bg);white-space:nowrap}
+.dm-overlay{position:absolute;inset:-6px;z-index:30;display:flex;align-items:flex-start;justify-content:center;background:color-mix(in srgb,var(--bg) 94%,transparent);padding:56px 12px 12px;border-radius:var(--r-lg);overflow:auto}
 .dm-card{width:100%;max-width:420px;background:var(--surface-1);border:1px solid var(--border-strong);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:12px;text-align:left}
 .dm-card h3{font-size:30px}
 .dm-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
@@ -85,7 +85,23 @@ const CSS = `
 .dm-shuffle-c{position:relative;width:0;height:0}
 .dm-shuffle-t{position:absolute;left:-12px;top:-24px;width:24px;height:48px;will-change:transform;filter:drop-shadow(0 2px 0 #000)}
 .dm-shuffle-skip{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--lime-text,#c8f135)}
-@media (prefers-reduced-motion: reduce){.dm-shake{animation:none}}
+.dm-wob{display:block;width:100%;height:100%;transform-origin:50% 90%}
+@keyframes dm-wob{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-5deg)}84%{transform:rotate(4deg)}92%{transform:rotate(-2deg)}}
+.dm-htile.ok:not(.sel) .dm-wob{animation:dm-wob 2.6s ease-in-out infinite}
+.dm-dust{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--text-3);pointer-events:none}
+.dm-btn{transition:transform .08s ease-out}
+.dm-glow{position:absolute;inset:-5px;border-radius:9px;border:3px solid var(--lime);box-shadow:0 0 14px var(--lime);pointer-events:none}
+.dm-dbl{position:absolute;left:50%;top:-6px;z-index:6;pointer-events:none;font-family:"Archivo",sans-serif;font-weight:900;text-transform:uppercase;font-size:10px;letter-spacing:.06em;white-space:nowrap;padding:1px 6px;border:1.5px solid var(--lime);color:var(--lime-text);border-radius:4px;background:var(--bg)}
+.dm-rain{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.dm-rain span{position:absolute;top:-90px;width:30px;height:60px;will-change:transform}
+.dm-bot{width:30px;height:30px;display:inline-block;color:var(--text)}
+.dm-endmark{position:absolute;pointer-events:none;border-radius:6px;border:2px solid var(--lime);opacity:.0;animation:dm-endp 1.2s ease-in-out infinite}
+@keyframes dm-endp{0%,100%{opacity:0;transform:scale(.8)}50%{opacity:.7;transform:scale(1)}}
+.dm-plus{position:absolute;left:0;top:-4px;font-size:13px;font-weight:900;color:var(--lime-text);pointer-events:none;white-space:nowrap}
+.dm-btn:active{transform:scale(.94)}
+.dm-bang{position:absolute;left:50%;top:22px;z-index:2;pointer-events:none;font-family:"Archivo",sans-serif;font-stretch:75%;font-weight:900;text-transform:uppercase;font-size:clamp(40px,13vw,72px);line-height:1;white-space:nowrap;padding:2px 16px;border:4px solid currentColor;border-radius:8px;background:var(--bg);display:flex;align-items:center;gap:10px}
+.dm-bang svg{width:.8em;height:.8em}
+@media (prefers-reduced-motion: reduce){.dm-shake{animation:none}.dm-endmark{animation:none;opacity:.6}.dm-htile .dm-wob{animation:none!important}}
 `;
 
 export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, DominoMove>) {
@@ -136,6 +152,15 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
 
   // avisos de passou / comprou
   const [notices, setNotices] = useState<Notice[]>([]);
+  const [double, setDouble] = useState<{ id: number; key: string } | null>(null);
+  useEffect(() => {
+    if (!double) return;
+    const id = double.id;
+    const tm = setTimeout(() => setDouble((d) => (d && d.id === id ? null : d)), 1300);
+    return () => clearTimeout(tm);
+  }, [double]);
+  // reação do robô: treme quando você bate, comemora quando ele bate
+  const [mood, setMood] = useState<{ id: number; kind: "sad" | "happy" } | null>(null);
   const logSeen = useRef<{ hand: number; len: number }>({
     hand: view.handNo,
     len: view.log.length,
@@ -147,6 +172,8 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
     logSeen.current = { hand: view.handNo, len: view.log.length };
     const add: Notice[] = [];
     for (const e of fresh) {
+      if (e.t === "play" && e.tile[0] === e.tile[1] && e.side !== "center")
+        setDouble({ id: ++noticeSeq, key: tileKey(e.tile) });
       if (e.t === "pass") add.push({ id: ++noticeSeq, seat: e.seat, kind: "pass", count: 0 });
       if (e.t === "draw") add.push({ id: ++noticeSeq, seat: e.seat, kind: "draw", count: e.count });
     }
@@ -165,9 +192,11 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
     if (lh && lh.handNo !== lastHandNo.current) {
       lastHandNo.current = lh.handNo;
       setSummary(lh);
+      if (lh.winner !== null)
+        setMood({ id: lh.handNo, kind: lh.winner === seat ? "sad" : "happy" });
       if (!view.result) setTimeout(() => setSummary((s) => (s === lh ? null : s)), 5000);
     }
-  }, [view.lastHand, view.result]);
+  }, [view.lastHand, view.result, seat]);
 
   useEffect(() => {
     if (!myTurn) setSelected(null);
@@ -302,6 +331,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
           <span className="mono" style={{ marginLeft: 6, fontWeight: 700, color: "var(--text-2)" }}>
             {view.opponentCount}
           </span>
+          <BotFace mood={mood} reduced={!!reduced} />
         </div>
         <TurnPill mine={view.turn === seat} active={view.turn !== null} reduced={!!reduced} />
         <div
@@ -309,7 +339,14 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
           aria-label={t("domino.board.boneyardCount", { n: view.boneyardCount })}
           role="img"
         >
-          <div className="dm-bone-stack" aria-hidden="true">
+          <motion.div
+            key={`b${view.boneyardCount}`}
+            className="dm-bone-stack"
+            aria-hidden="true"
+            initial={reduced || !view.line.center ? false : { x: 0, rotate: 0 }}
+            animate={{ x: [0, -6, 3, 0], rotate: [0, -8, 4, 0] }}
+            transition={{ duration: 0.45 }}
+          >
             {[0, 1, 2].map((i) => (
               <span
                 key={i}
@@ -321,7 +358,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
                 <TileSvg first={0} second={0} orient="v" faceDown />
               </span>
             ))}
-          </div>
+          </motion.div>
           <span>
             <span className="dm-bone-word">{t("domino.board.boneyard")} </span>
             <b className="mono" style={{ color: "var(--text)" }}>
@@ -376,7 +413,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
                       ? {
                           left: (tl.x + offX) * u,
                           top: fromBelow ? fieldH + 160 : -160,
-                          rotate: fromBelow ? 35 : -35,
+                          rotate: fromBelow ? 160 : -160,
                           scale: 1.35,
                           opacity: 0,
                         }
@@ -394,6 +431,35 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
                 >
                   <TileSvg first={tl.first} second={tl.second} orient={tl.orient} />
                   {tl.key === lastKey && <span className="dm-last" aria-hidden="true" />}
+                  {isFresh && !reduced && <Dust />}
+                  {double?.key === tl.key && !reduced && (
+                    <motion.span
+                      className="dm-glow"
+                      aria-hidden="true"
+                      initial={{ opacity: 0, scale: 1.6 }}
+                      animate={{ opacity: [0, 1, 1, 0], scale: 1 }}
+                      transition={{ duration: 1.3, times: [0, 0.2, 0.7, 1] }}
+                    />
+                  )}
+                  {double?.key === tl.key && (
+                    <motion.span
+                      className="dm-dbl"
+                      role="status"
+                      initial={
+                        reduced
+                          ? { opacity: 0, x: "-50%" }
+                          : { opacity: 0, x: "-50%", y: 6, scale: 0.6 }
+                      }
+                      animate={
+                        reduced
+                          ? { opacity: [0, 1, 1, 0], x: "-50%" }
+                          : { opacity: [0, 1, 1, 0], x: "-50%", y: -16, scale: 1 }
+                      }
+                      transition={{ duration: 0.9, times: [0, 0.15, 0.7, 1], ease: "easeOut" }}
+                    >
+                      {t("domino.board.double")}
+                    </motion.span>
+                  )}
                   {isFresh && !reduced && (
                     <motion.span
                       className="dm-ring"
@@ -406,6 +472,24 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
                 </motion.div>
               );
             })}
+            {myTurn &&
+              !activeTile &&
+              !!view.line.center &&
+              lay.ghosts
+                .filter((g) => view.legal.some((m) => m.side === g.side))
+                .map((g) => (
+                  <span
+                    key={`end-${g.side}`}
+                    className="dm-endmark"
+                    aria-hidden="true"
+                    style={{
+                      left: (g.x + offX) * u,
+                      top: (g.y + offY) * u,
+                      width: (g.orient === "h" ? 2 : 1) * u,
+                      height: (g.orient === "h" ? 1 : 2) * u,
+                    }}
+                  />
+                ))}
             {lay.ghosts.map((g) => {
               const show = activeSides.includes(g.side) || (!view.line.center && !!activeTile);
               const w = (g.orient === "h" ? 2 : 1) * u;
@@ -465,10 +549,12 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
             exit={{ opacity: 0 }}
             onClick={() => !view.result && setSummary(null)}
           >
+            {!reduced && <Bang s={summary} seat={seat} />}
             <HandCard s={summary} seat={seat} reduced={!!reduced} result={view.result} />
           </motion.div>
         )}
       </AnimatePresence>
+      {view.result?.winner === seat && !reduced && <TileRain />}
       {/* minha mão */}
       <div style={{ position: "relative" }}>
         <AnimatePresence>
@@ -550,7 +636,9 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
                   }}
                   onClick={() => tapTile(tile)}
                 >
-                  <TileSvg first={tile[0]} second={tile[1]} orient="v" />
+                  <span className="dm-wob" style={{ animationDelay: `${(i % 5) * 0.35}s` }}>
+                    <TileSvg first={tile[0]} second={tile[1]} orient="v" />
+                  </span>
                 </motion.button>
               );
             })}
@@ -586,6 +674,36 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
 }
 
 function ScoreNum({ n, reduced, lime }: { n: number; reduced: boolean; lime?: boolean }) {
+  const prev = useRef(n);
+  const [plus, setPlus] = useState<{ id: number; d: number } | null>(null);
+  useEffect(() => {
+    const d = n - prev.current;
+    prev.current = n;
+    if (d > 0 && !reduced) setPlus({ id: n, d });
+  }, [n, reduced]);
+  return (
+    <span style={{ position: "relative", display: "inline-block" }}>
+      <AnimatePresence>
+        {plus && (
+          <motion.span
+            key={plus.id}
+            className="dm-plus mono"
+            aria-hidden="true"
+            initial={{ y: 30, opacity: 0, scale: 1.6 }}
+            animate={{ y: -22, opacity: [0, 1, 1, 0], scale: 1 }}
+            transition={{ duration: 1.4, ease: "easeOut" }}
+            onAnimationComplete={() => setPlus(null)}
+          >
+            +{plus.d}
+          </motion.span>
+        )}
+      </AnimatePresence>
+      <ScoreVal n={n} reduced={reduced} lime={!!lime} />
+    </span>
+  );
+}
+
+function ScoreVal({ n, reduced, lime }: { n: number; reduced: boolean; lime?: boolean }) {
   return (
     <motion.span
       key={n}
@@ -640,7 +758,7 @@ function Stamp({ n, mine, reduced }: { n: Notice; mine: boolean; reduced: boolea
         top: mine ? -20 : 4,
         x: "-50%",
         color: n.kind === "pass" ? "var(--text)" : "var(--lime-text)",
-        fontSize: mine && n.kind === "draw" ? 18 : 28,
+        fontSize: mine && n.kind === "draw" ? 16 : 26,
       }}
       initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 2.4, rotate: -14 }}
       animate={{ opacity: 1, scale: 1, rotate: -6 }}
@@ -679,9 +797,11 @@ function HandCard({
       className="dm-card"
       role="dialog"
       aria-label={t("domino.board.handOver", { n: s.handNo })}
-      initial={reduced ? false : { y: 60, scale: 0.85, rotate: -2 }}
-      animate={{ y: 0, scale: 1, rotate: 0 }}
-      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 20 }}
+      initial={reduced ? false : { y: 60, scale: 0.85, rotate: -2, opacity: 0 }}
+      animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }}
+      transition={
+        reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 20, delay: 0.95 }
+      }
     >
       <div className="label">
         {result ? t("domino.board.matchOver") : t("domino.board.handOver", { n: s.handNo })}
@@ -710,10 +830,17 @@ function HandCard({
             reduced ? { duration: 0 } : { delay: 0.2, type: "spring", stiffness: 500, damping: 12 }
           }
         >
-          {t("domino.board.pointsFor", {
-            n: s.points,
-            who: won ? t("domino.board.you") : t("domino.board.opponent"),
-          })}
+          <CountUp
+            to={s.points}
+            delay={reduced ? 0 : 1}
+            instant={reduced}
+            render={(n) =>
+              t("domino.board.pointsFor", {
+                n,
+                who: won ? t("domino.board.you") : t("domino.board.opponent"),
+              })
+            }
+          />
         </motion.div>
       )}
       {result && (
@@ -734,7 +861,7 @@ function HandCard({
                 className="dm-mini"
                 initial={reduced ? false : { rotateY: 90, opacity: 0 }}
                 animate={{ rotateY: 0, opacity: 1 }}
-                transition={reduced ? { duration: 0 } : { delay: 0.25 + i * 0.06 }}
+                transition={reduced ? { duration: 0 } : { delay: 1 + i * 0.08 }}
               >
                 <TileSvg first={tile[0]} second={tile[1]} orient="v" />
               </motion.div>
@@ -769,6 +896,188 @@ function WinBurst() {
           animate={{ x: p.x, y: p.y + 40, scale: 0, opacity: 0, rotate: 180 }}
           transition={{ duration: 0.9, delay: 0.15 + (i % 5) * 0.02, ease: [0.15, 0.8, 0.3, 1] }}
         />
+      ))}
+    </div>
+  );
+}
+
+/** Poeirinha quando a pedra bate na mesa ("clack"). */
+function Dust() {
+  return (
+    <span aria-hidden="true">
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * Math.PI * 2;
+        return (
+          <motion.span
+            key={i}
+            className="dm-dust"
+            initial={{ x: 0, y: 0, scale: 1.2, opacity: 0 }}
+            animate={{ x: Math.cos(a) * 34, y: Math.sin(a) * 22, scale: 0, opacity: [0, 0.8, 0] }}
+            transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
+/** "BATEU!" / "TRANCOU!" estourando antes do resumo da mão. */
+function Bang({ s, seat }: { s: HandSummary; seat: Seat }) {
+  const { t } = useTranslation();
+  const locked = s.reason !== "domino";
+  const won = s.winner === seat;
+  return (
+    <motion.div
+      className="dm-bang"
+      role="status"
+      style={{ x: "-50%", color: won ? "var(--lime-text)" : "var(--text)" }}
+      initial={{ scale: 3.2, opacity: 0, rotate: -18 }}
+      animate={{
+        scale: [3.2, 0.9, 1, 1, 0.5],
+        opacity: [0, 1, 1, 1, 0],
+        rotate: [-18, -6, -6, -6, -10],
+        y: [0, 0, 0, 0, -60],
+      }}
+      transition={{ duration: 1.3, times: [0, 0.25, 0.35, 0.75, 1], ease: "easeOut" }}
+    >
+      {locked && (
+        <motion.svg
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          initial={{ y: -120, rotate: -30 }}
+          animate={{ y: [-120, 0, -10, 0], rotate: [-30, 0, 6, 0] }}
+          transition={{ duration: 0.7, delay: 0.25 }}
+        >
+          <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="2" />
+          <rect x="3" y="7" width="10" height="8" rx="1" fill="currentColor" />
+        </motion.svg>
+      )}
+      {locked ? t("domino.board.locked") : t("domino.board.bang")}
+    </motion.div>
+  );
+}
+
+/** Número que conta de 0 até o valor. */
+function CountUp({
+  to,
+  delay = 0,
+  instant,
+  render,
+}: {
+  to: number;
+  delay?: number;
+  instant?: boolean;
+  render: (n: number) => string;
+}) {
+  const [n, setN] = useState(instant ? to : 0);
+  useEffect(() => {
+    if (instant) return setN(to);
+    let raf = 0;
+    let start = 0;
+    const dur = 700;
+    const tick = (ts: number) => {
+      if (!start) start = ts + delay * 1000;
+      const k = Math.max(0, Math.min(1, (ts - start) / dur));
+      setN(Math.round(to * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to, delay, instant]);
+  return <>{render(n)}</>;
+}
+
+/** Carinha pixel do robô que reage ao fim de cada mão. */
+function BotFace({
+  mood,
+  reduced,
+}: {
+  mood: { id: number; kind: "sad" | "happy" } | null;
+  reduced: boolean;
+}) {
+  const happy = mood?.kind === "happy";
+  const sad = mood?.kind === "sad";
+  return (
+    <motion.svg
+      key={mood ? `${mood.id}-${mood.kind}` : "idle"}
+      viewBox="0 0 16 16"
+      className="dm-bot"
+      aria-hidden="true"
+      style={{ marginLeft: 8 }}
+      initial={false}
+      animate={
+        reduced || !mood
+          ? {}
+          : happy
+            ? { y: [0, -10, 0, -6, 0], rotate: [0, -10, 10, -6, 0], scale: [1, 1.2, 1, 1.1, 1] }
+            : { x: [0, -3, 3, -3, 3, -2, 0], rotate: [0, -4, 4, -3, 0] }
+      }
+      transition={{ duration: happy ? 0.9 : 0.6, delay: 0.3 }}
+    >
+      <rect x="7" y="0" width="2" height="2" fill="currentColor" />
+      <rect
+        x="2"
+        y="3"
+        width="12"
+        height="10"
+        rx="1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      {sad ? (
+        <>
+          <rect x="4.5" y="6" width="2.5" height="1.2" fill="currentColor" />
+          <rect x="9" y="6" width="2.5" height="1.2" fill="currentColor" />
+          <rect x="5.5" y="10" width="5" height="1.2" fill="currentColor" />
+          <rect x="4.5" y="9" width="1.2" height="1.2" fill="currentColor" />
+          <rect x="10.3" y="9" width="1.2" height="1.2" fill="currentColor" />
+        </>
+      ) : (
+        <>
+          <rect x="5" y="5.5" width="2" height="2" fill={happy ? "var(--lime)" : "currentColor"} />
+          <rect x="9" y="5.5" width="2" height="2" fill={happy ? "var(--lime)" : "currentColor"} />
+          {happy ? (
+            <>
+              <rect x="4.5" y="9" width="1.2" height="1.2" fill="currentColor" />
+              <rect x="10.3" y="9" width="1.2" height="1.2" fill="currentColor" />
+              <rect x="5.5" y="10" width="5" height="1.2" fill="currentColor" />
+            </>
+          ) : (
+            <rect x="5.5" y="9.5" width="5" height="1.2" fill="currentColor" />
+          )}
+        </>
+      )}
+    </motion.svg>
+  );
+}
+
+/** Chuva de pedras quando o aluno ganha a partida. */
+function TileRain() {
+  const drops = useMemo(
+    () =>
+      Array.from({ length: 26 }, (_, i) => ({
+        left: (i * 37) % 100,
+        a: i % 7,
+        b: (i * 3) % 7,
+        delay: (i % 9) * 0.18 + Math.floor(i / 9) * 0.5,
+        dur: 1.8 + (i % 4) * 0.35,
+        rot: (i % 2 ? 1 : -1) * (180 + (i % 5) * 60),
+      })),
+    [],
+  );
+  return (
+    <div className="dm-rain" aria-hidden="true">
+      {drops.map((d, i) => (
+        <motion.span
+          key={i}
+          style={{ left: `${d.left}%` }}
+          initial={{ y: 0, rotate: 0, opacity: 1 }}
+          animate={{ y: "115vh", rotate: d.rot, opacity: [1, 1, 0] }}
+          transition={{ duration: d.dur, delay: d.delay, ease: "easeIn" }}
+        >
+          <TileSvg first={d.a} second={d.b} orient="v" />
+        </motion.span>
       ))}
     </div>
   );

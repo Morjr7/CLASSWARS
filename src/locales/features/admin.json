@@ -27,7 +27,11 @@
         "tickets": "Chamados abertos",
         "suspended": "Suspensos",
         "banned": "Banidos",
-        "catalog": "{{schools}} escolas na lista · {{cities}} cidades"
+        "catalog": "{{schools}} escolas na lista · {{cities}} cidades",
+        "barTip": "{{count}} · D−{{ago}}",
+        "barsLabel": "{{label}}: chegadas nos últimos 7 dias",
+        "barsHelp": "Barras: chegadas nos últimos 7 dias (a verde é hoje).",
+        "latest": "Últimas chegadas"
       },
       "status": {
         "pending": "Pendentes",
@@ -153,7 +157,8 @@
         "email": "E-mail",
         "logged": "Esta visualização ficou registrada na auditoria.",
         "showPrivate": "Ver dados privados",
-        "privateHelp": "Só administradores. Cada visualização fica registrada com seu nome."
+        "privateHelp": "Só administradores. Cada visualização fica registrada com seu nome.",
+        "hint": "Digite o código do aluno (ex.: LUCAS#4821) para ver perfil, denúncias e punições."
       },
       "support": {
         "empty": "Nenhum chamado aqui.",
@@ -207,7 +212,9 @@
           "denuncias": "Abrir denúncias",
           "escolas": "Abrir escolas",
           "trocas": "Abrir trocas"
-        }
+        },
+        "live": "atualiza a cada 30 s",
+        "markAllConfirm": "Marcar tudo?"
       },
       "staff": {
         "title": "Equipe",
@@ -218,7 +225,49 @@
         "removeMod": "Tirar papel de moderador",
         "teamHelp": "Na equipe, a pessoa passa a representar a escola ADMINISTRADOR (fora da busca e dos rankings de escola). Ao tirar, ela volta para a escola anterior.",
         "selfHelp": "Esta é a sua conta. Você pode entrar na equipe, mas nunca perde o próprio admin.",
-        "confirmRemove": "Tirar esta pessoa da equipe? Ela volta para a escola anterior."
+        "confirmRemove": "Tirar esta pessoa da equipe? Ela volta para a escola anterior.",
+        "confirmRemoveShort": "Tirar da equipe?"
+      },
+      "command": "CENTRAL DE COMANDO",
+      "live": "ao vivo",
+      "greeting": {
+        "morning": "Bom dia, {{name}}. O campeonato acordou.",
+        "afternoon": "Boa tarde, {{name}}. Partidas rolando.",
+        "evening": "Boa noite, {{name}}. Hora de revisar a rodada.",
+        "night": "Madrugada, {{name}}. O ginásio está quieto."
+      },
+      "attention": {
+        "grave_one": "{{count}} denúncia grave esperando",
+        "grave_other": "{{count}} denúncias graves esperando",
+        "pending_one": "{{count}} item pede sua atenção",
+        "pending_other": "{{count}} itens pedem sua atenção",
+        "clear": "Tudo em ordem por aqui"
+      },
+      "setup": {
+        "title": "{{area}}: ainda não ligada",
+        "body": "A parte do banco que alimenta esta tela ainda não foi instalada (falta aplicar a migração 0006 no Supabase). Nada quebrou: o resto do painel funciona e esta tela acende sozinha quando a atualização entrar.",
+        "chip": "migração 0006 pendente",
+        "retry": "Verificar de novo",
+        "staff": "Os controles de equipe aparecem quando a migração 0006 for aplicada."
+      },
+      "stamp": {
+        "approved": "Aprovado",
+        "rejected": "Recusado",
+        "merged": "Unida",
+        "punished": "Punido",
+        "resolved": "Resolvido",
+        "sent": "Enviado",
+        "dismissed": "Descartado",
+        "lifted": "Liberado",
+        "saved": "Salvo"
+      },
+      "confirm": {
+        "approve": "Confirmar aprovação?",
+        "reject": "Confirmar recusa?",
+        "merge": "Unir mesmo?",
+        "punish": "Aplicar punição?",
+        "ban": "Banir de vez?",
+        "generic": "Tem certeza?"
       }
     },
     "notifications": {
@@ -257,7 +306,11 @@
         "tickets": "Open tickets",
         "suspended": "Suspended",
         "banned": "Banned",
-        "catalog": "{{schools}} schools listed · {{cities}} cities"
+        "catalog": "{{schools}} schools listed · {{cities}} cities",
+        "barTip": "{{count}} · D−{{ago}}",
+        "barsLabel": "{{label}}: arrivals in the last 7 days",
+        "barsHelp": "Bars: arrivals in the last 7 days (green is today).",
+        "latest": "Latest arrivals"
       },
       "status": {
         "pending": "Pending",
@@ -383,7 +436,8 @@
         "email": "Email",
         "logged": "This view was recorded in the audit log.",
         "showPrivate": "Show private data",
-        "privateHelp": "Admins only. Each view is recorded with your name."
+        "privateHelp": "Admins only. Each view is recorded with your name.",
+        "hint": "Type a student code (e.g. LUCAS#4821) to see profile, reports and sanctions."
       },
       "support": {
         "empty": "No tickets here.",
@@ -437,7 +491,9 @@
           "denuncias": "Open reports",
           "escolas": "Open schools",
           "trocas": "Open changes"
-        }
+        },
+        "live": "refreshes every 30 s",
+        "markAllConfirm": "Mark all?"
       },
       "staff": {
         "title": "Staff",
@@ -448,7 +504,49 @@
         "removeMod": "Remove moderator",
         "teamHelp": "On staff, the person represents the ADMINISTRADOR school (hidden from search and school rankings). Removing restores their previous school.",
         "selfHelp": "This is your account. You can join the staff, but never lose your own admin.",
-        "confirmRemove": "Remove this person from staff? They go back to their previous school."
+        "confirmRemove": "Remove this person from staff? They go back to their previous school.",
+        "confirmRemoveShort": "Remove from staff?"
+      },
+      "command": "COMMAND CENTER",
+      "live": "live",
+      "greeting": {
+        "morning": "Good morning, {{name}}. The league is waking up.",
+        "afternoon": "Good afternoon, {{name}}. Matches are on.",
+        "evening": "Good evening, {{name}}. Time to review the round.",
+        "night": "Late night, {{name}}. The gym is quiet."
+      },
+      "attention": {
+        "grave_one": "{{count}} serious report waiting",
+        "grave_other": "{{count}} serious reports waiting",
+        "pending_one": "{{count}} item needs you",
+        "pending_other": "{{count}} items need you",
+        "clear": "All clear"
+      },
+      "setup": {
+        "title": "{{area}}: not connected yet",
+        "body": "The database part behind this screen isn't installed yet (migration 0006 still needs to be applied in Supabase). Nothing is broken: the rest of the panel works and this screen lights up once the update lands.",
+        "chip": "migration 0006 pending",
+        "retry": "Check again",
+        "staff": "Staff controls show up once migration 0006 is applied."
+      },
+      "stamp": {
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "merged": "Merged",
+        "punished": "Sanctioned",
+        "resolved": "Resolved",
+        "sent": "Sent",
+        "dismissed": "Dismissed",
+        "lifted": "Lifted",
+        "saved": "Saved"
+      },
+      "confirm": {
+        "approve": "Confirm approval?",
+        "reject": "Confirm rejection?",
+        "merge": "Merge for real?",
+        "punish": "Apply sanction?",
+        "ban": "Ban for good?",
+        "generic": "Are you sure?"
       }
     },
     "notifications": {

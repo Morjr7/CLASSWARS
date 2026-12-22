@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MusicNotes, MusicNotesSimple, SpeakerHigh, SpeakerSlash } from "@phosphor-icons/react";
-import { getMix, onMixChange, onSoundChange, setMix, setSoundEnabled, sfx, soundEnabled, type SoundMix } from "@/lib/sfx";
+import {
+  getMix,
+  onMixChange,
+  onSoundChange,
+  setMix,
+  setSoundEnabled,
+  sfx,
+  soundEnabled,
+  type SoundMix,
+} from "@/lib/sfx";
 import { music, musicEnabled, onMusicChange, setMusicEnabled } from "@/lib/sfx-music";
 
 /** Botão de som ligado/desligado (salvo no aparelho). Desligar o som também para a música. */
@@ -30,7 +39,11 @@ export function SoundToggle({ className = "ghost" }: { className?: string }) {
         } else music.stop();
       }}
     >
-      {on ? <SpeakerHigh size={20} weight="bold" aria-hidden /> : <SpeakerSlash size={20} weight="bold" aria-hidden />}
+      {on ? (
+        <SpeakerHigh size={20} weight="bold" aria-hidden />
+      ) : (
+        <SpeakerSlash size={20} weight="bold" aria-hidden />
+      )}
     </button>
   );
 }
@@ -60,7 +73,11 @@ export function MusicToggle({ className = "ghost" }: { className?: string }) {
       title={t(on ? "sound.musicOff" : "sound.musicOn")}
       onClick={() => setMusicEnabled(!on)}
     >
-      {on ? <MusicNotes size={20} weight="bold" aria-hidden /> : <MusicNotesSimple size={20} weight="regular" aria-hidden />}
+      {on ? (
+        <MusicNotes size={20} weight="bold" aria-hidden />
+      ) : (
+        <MusicNotesSimple size={20} weight="regular" aria-hidden />
+      )}
     </button>
   );
 }

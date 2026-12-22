@@ -1,6 +1,6 @@
 // Estilos do tabuleiro de xadrez (escopo "cwx-"). Cores da paleta do ClassWars: preto, branco, cinza; limão só no destaque.
 export const BOARD_CSS = `
-.cwx-root{width:100%;max-width:min(92vw,620px);margin:0 auto;display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none}
+.cwx-root{width:100%;max-width:min(92vw,620px,max(300px,calc(100dvh - 270px)));margin:0 auto;display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none}
 .cwx-board{position:relative;width:100%;aspect-ratio:1/1;touch-action:none;border:3px solid #0a0a0a;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px var(--border-strong)}
 .cwx-sq{position:absolute;width:12.5%;height:12.5%;border:0;padding:0;margin:0;outline:none;transition:background-color .15s}
 .cwx-light{background-color:#ebe9df}
@@ -40,19 +40,19 @@ export const BOARD_CSS = `
 .cwx-arrow{stroke-linecap:round;animation:cwx-fade .15s ease-out both}
 .cwx-promo{position:absolute;inset:0;z-index:30;background:#0a0a0acc;animation:cwx-fade .15s both}
 .cwx-promo-col{position:absolute;top:0;width:12.5%;display:flex;flex-direction:column;z-index:2}
-.cwx-promo-btn{aspect-ratio:1/1;width:100%;border:0;background:#f2f2ee;border-bottom:2px solid #0a0a0a;animation:cwx-drop .25s cubic-bezier(.3,1.5,.5,1) both;transition:transform .12s,background-color .12s}
+.cwx-promo-btn{aspect-ratio:1/1;width:100%;border:0;background:#f2f2ee;border-bottom:2px solid #0a0a0a;transform-origin:50% 0;animation:cwx-fan .38s cubic-bezier(.3,1.5,.5,1) both;transition:transform .12s,background-color .12s}
 .cwx-promo-btn:hover,.cwx-promo-btn:focus-visible{background:var(--lime);transform:scale(1.08)}
 .cwx-promo-cancel{position:absolute;inset:0;background:transparent;border:0}
 .cwx-captured{display:flex;align-items:center;min-height:24px;gap:0;flex-wrap:wrap}
 .cwx-cap{width:20px;height:20px;margin-right:-6px;animation:cwx-pop .3s cubic-bezier(.3,1.6,.5,1) both}
 .cwx-cap .cwx-svg{padding:0}
 .cwx-cap svg *{stroke-width:3px}
-.cwx-lead{margin-left:12px;font:700 12px/1 "JetBrains Mono",monospace;color:var(--text-2)}
+.cwx-lead{animation:cwx-pop .35s cubic-bezier(.3,1.6,.5,1) both;margin-left:12px;font:700 12px/1 "JetBrains Mono",monospace;color:var(--text-2)}
 .cwx-premove-chip{align-self:center;display:inline-flex;align-items:center;gap:6px;transition:transform .12s;border:2px solid var(--border-strong);background:var(--surface-2);color:var(--text);border-radius:999px;padding:4px 12px;font:700 12px/1.2 "JetBrains Mono",monospace;animation:cwx-pop .2s both}
 .cwx-moves{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0;padding:4px 0;scrollbar-width:thin;font:600 12px/1.4 "JetBrains Mono",monospace;color:var(--text-2)}
 .cwx-move{white-space:nowrap;padding:2px 6px;border-radius:4px}
 .cwx-move-no{color:var(--text-3);margin-right:4px}
-.cwx-move-last{background:var(--lime);color:var(--on-lime);animation:cwx-pop .25s both}
+.cwx-move-last{background:var(--lime);color:var(--on-lime);animation:cwx-move-in .35s cubic-bezier(.3,1.5,.5,1) both}
 .cwx-end{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#0a0a0ab3;animation:cwx-fade .25s both;overflow:hidden}
 .cwx-end-card{background:#0a0a0a;color:#fff;border:3px solid #fff;border-radius:10px;padding:18px 22px;min-width:66%;text-align:center;animation:cwx-slam .5s cubic-bezier(.2,1.5,.4,1) both}
 .cwx-end-win .cwx-end-card{border-color:var(--lime)}
@@ -83,9 +83,44 @@ export const BOARD_CSS = `
 @keyframes cwx-promo-pop{0%{transform:scale(.4) rotate(-20deg)}70%{transform:scale(1.25) rotate(6deg)}100%{transform:none}}
 @keyframes cwx-slam{0%{transform:scale(2.2) rotate(-6deg);opacity:0}60%{transform:scale(.94) rotate(1deg);opacity:1}100%{transform:none}}
 @keyframes cwx-rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.cwx-trail{position:absolute;height:3.2%;margin-top:-1.6%;transform-origin:0 50%;background:var(--lime);opacity:0;border-radius:999px;pointer-events:none;z-index:1;animation:cwx-trail .55s ease-out both}
+.cwx-flyout{position:absolute;width:12.5%;height:12.5%;pointer-events:none;z-index:8;animation:cwx-flyout .75s cubic-bezier(.3,.1,.5,1) both}
+.cwx-flyout .cwx-svg{filter:drop-shadow(0 6px 3px #0008)}
+.cwx-mate .cwx-piece:not(.cwx-topple) .cwx-svg{animation:cwx-mate-glow 1.4s ease-in-out .2s both}
+.cwx-end-card{position:relative}
+.cwx-end-card:after{content:"";position:absolute;inset:-10px;border:3px solid currentColor;border-radius:14px;opacity:0;animation:cwx-stamp-ring .6s ease-out .25s both}
+.cwx-cap:last-child{animation:cwx-cap-in .5s cubic-bezier(.3,1.6,.5,1) both}
+.cwx-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cwx-tool{flex:none;width:36px;height:36px;display:grid;place-items:center;border:2px solid var(--border-strong);border-radius:10px;background:var(--surface-2);color:var(--text);box-shadow:0 3px 0 var(--border-strong);transition:transform .1s,box-shadow .1s,background-color .15s}
+.cwx-tool:hover{transform:translateY(-1px);box-shadow:0 4px 0 var(--border-strong)}
+.cwx-tool:active{transform:translateY(3px);box-shadow:0 0 0 var(--border-strong)}
+.cwx-tool[aria-pressed=true]{background:var(--lime);color:var(--on-lime);border-color:#0a0a0a}
+.cwx-tool:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.cwx-tool-ico{display:grid}
+.cwx-spin{animation:cwx-spin .45s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes cwx-spin{from{transform:rotate(-180deg) scale(.6)}to{transform:none}}
+.cwx-promo-up{top:auto;bottom:0;flex-direction:column-reverse}
+.cwx-promo-up .cwx-promo-btn{transform-origin:50% 100%;--dir:1}
+.cwx-promo-btn:first-child{box-shadow:inset 0 0 0 3px var(--lime)}
+.cwx-promo-burst{position:absolute;width:12.5%;height:12.5%;pointer-events:none;z-index:5}
+.cwx-promo-burst:before{content:"";position:absolute;inset:-30%;border-radius:50%;background:#fff;opacity:0;animation:cwx-flash .55s ease-out both}
+.cwx-promo-burst:after{content:"";position:absolute;inset:10%;border-radius:50%;border:4px solid var(--lime);animation:cwx-shock .6s ease-out both}
+.cwx-promo-burst i{position:absolute;left:46%;top:30%;width:8%;height:40%;background:var(--lime);border:1.5px solid #0a0a0a;border-radius:2px;transform-origin:50% 50%;animation:cwx-ray .6s cubic-bezier(.2,.8,.3,1) both}
+.cwx-promo-burst i:nth-child(odd){background:#fff}
+.cwx-castle-badge{color:var(--lime);text-shadow:0 2px 0 #0a0a0a}
+@keyframes cwx-fan{from{transform:translateY(calc(var(--k) * var(--dir,-1) * 100%)) rotate(calc(var(--k) * -16deg)) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes cwx-flash{0%{opacity:.85;transform:scale(.3)}100%{opacity:0;transform:scale(1.2)}}
+@keyframes cwx-ray{0%{transform:rotate(var(--a)) translateY(0) scaleY(.2);opacity:1}60%{opacity:1}100%{transform:rotate(var(--a)) translateY(-190%) scaleY(1);opacity:0}}
+@keyframes cwx-move-in{0%{transform:translateX(24px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+@media (min-width:900px){.cwx-root{max-width:min(620px,max(340px,calc(100dvh - 436px)))}}
+@keyframes cwx-trail{0%{opacity:0;clip-path:inset(0 100% 0 0)}25%{opacity:.75;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 0 100%)}}
+@keyframes cwx-flyout{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}35%{transform:translate(calc(var(--fx) * .3),-90%) rotate(200deg) scale(1.1);opacity:1}100%{transform:translate(var(--fx),120%) rotate(620deg) scale(.4);opacity:0}}
+@keyframes cwx-mate-glow{0%,100%{transform:none}50%{transform:translateY(-4%) scale(1.06)}}
+@keyframes cwx-stamp-ring{from{transform:scale(.8);opacity:.9}to{transform:scale(1.25);opacity:0}}
+@keyframes cwx-cap-in{0%{transform:translateY(-120%) rotate(-180deg) scale(.3);opacity:0}100%{transform:none;opacity:1}}
 @keyframes cwx-fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(900%) rotate(540deg);opacity:.2}}
 @media (prefers-reduced-motion: reduce){
   .cwx-root *,.cwx-root *:before,.cwx-root *:after{animation-duration:1ms!important;animation-iteration-count:1!important;transition:none!important}
-  .cwx-confetti,.cwx-burst{display:none}
+  .cwx-confetti,.cwx-burst,.cwx-trail,.cwx-flyout,.cwx-promo-burst{display:none}
 }
 `;

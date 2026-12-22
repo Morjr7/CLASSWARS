@@ -3,6 +3,8 @@
     "xadrez": {
       "name": "Xadrez",
       "board": "Tabuleiro de xadrez",
+      "flip": "Virar tabuleiro",
+      "castle": "Roque",
       "empty": "vazia",
       "white": "branco",
       "black": "preto",
@@ -52,6 +54,8 @@
     "xadrez": {
       "name": "Chess",
       "board": "Chess board",
+      "flip": "Flip board",
+      "castle": "Castle",
       "empty": "empty",
       "white": "white",
       "black": "black",

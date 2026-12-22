@@ -15,30 +15,70 @@
         "square": "{{sq}}, {{piece}}",
         "stamp": "Xeque-mate!",
         "again": "Jogar de novo",
-        "pieces": { "wk": "rei branco", "wr": "torre branca", "wp": "peão branco", "bk": "rei preto", "bp": "peão preto", "bn": "cavalo preto" },
+        "pieces": {
+          "wk": "rei branco",
+          "wr": "torre branca",
+          "wp": "peão branco",
+          "bk": "rei preto",
+          "bp": "peão preto",
+          "bn": "cavalo preto"
+        },
         "status": {
           "idle": "Toque numa peça branca.",
           "picked": "Boa. Agora escolha a casa.",
           "miss": "Não foi dessa vez. Tenta outra.",
-          "won": "Mate! Olha sua escola subindo."
+          "won": "Mate! Olha sua escola subindo.",
+          "hint": "Dica: começa pela torre que está piscando.",
+          "hint2": "Agora a casa que pisca. O rei não tem pra onde fugir."
         }
       },
       "mascot": {
         "idle": "Acha o mate. Tô de olho.",
         "picked": "Hmm… a torre. Pra onde?",
         "miss": "Ai. Essa doeu.",
-        "won": "GOOOL! Quer dizer… MATE!"
+        "won": "GOOOL! Quer dizer… MATE!",
+        "hint": "Psiu! Olha a torre ali…"
       },
-      "rank": { "title": "Ranking da rodada", "you": "Sua escola" },
-      "ticker": { "label": "Rolando agora", "aria": "Partidas de exemplo, com jogadores e escolas fictícios" },
+      "rank": {
+        "title": "Ranking da rodada",
+        "you": "Sua escola"
+      },
+      "ticker": {
+        "label": "Rolando agora",
+        "aria": "Partidas de exemplo, com jogadores e escolas fictícios",
+        "end": "Fim"
+      },
       "album": {
         "title": "Complete o álbum da sua escola",
-        "text": "Cada aluno que entra vira figurinha do time. Estes são fictícios."
+        "text": "Cada aluno que entra vira figurinha do time. Estes são fictícios.",
+        "flip": "Figurinha de {{name}}, {{game}}. Toque para virar.",
+        "rare": "Rara",
+        "rating": "Rating",
+        "wins": "Vitórias",
+        "streak": "Sequência",
+        "backFoot": "Temporada 01",
+        "hint": "Toque numa figurinha pra ver o verso."
       },
-      "facts": { "games": "Modalidades" },
+      "facts": {
+        "games": "Modalidades"
+      },
       "signin": {
         "title": "Bora entrar em campo",
-        "hint": "Um toque e você está dentro."
+        "hint": "Um toque e você está dentro.",
+        "title1": "Bora entrar",
+        "title2": "em campo"
+      },
+      "games": {
+        "title1": "Seis jogos.",
+        "title2": "Uma rivalidade.",
+        "tag": {
+          "xadrez": "Um mate vale pela escola inteira.",
+          "damas": "Regra brasileira: come pra trás, sim.",
+          "domino": "Bate a pedra e conta os pontos.",
+          "batalha-naval": "Ache a frota antes que achem a sua.",
+          "truco-paulista": "Grita truco e segura a cara.",
+          "truco-mineiro": "Manilha fixa: o zap manda."
+        }
       }
     }
   },
@@ -58,28 +98,71 @@
         "square": "{{sq}}, {{piece}}",
         "stamp": "Checkmate!",
         "again": "Play again",
-        "pieces": { "wk": "white king", "wr": "white rook", "wp": "white pawn", "bk": "black king", "bp": "black pawn", "bn": "black knight" },
+        "pieces": {
+          "wk": "white king",
+          "wr": "white rook",
+          "wp": "white pawn",
+          "bk": "black king",
+          "bp": "black pawn",
+          "bn": "black knight"
+        },
         "status": {
           "idle": "Tap a white piece.",
           "picked": "Nice. Now pick the square.",
           "miss": "Not this time. Try again.",
-          "won": "Mate! Watch your school climb."
+          "won": "Mate! Watch your school climb.",
+          "hint": "Hint: start with the blinking rook.",
+          "hint2": "Now the blinking square. The king has nowhere to run."
         }
       },
       "mascot": {
         "idle": "Find the mate. I'm watching.",
         "picked": "Hmm… the rook. Where to?",
         "miss": "Ouch. That hurt.",
-        "won": "GOAL! I mean… MATE!"
+        "won": "GOAL! I mean… MATE!",
+        "hint": "Psst! Look at that rook…"
       },
-      "rank": { "title": "Round ranking", "you": "Your school" },
-      "ticker": { "label": "Live now", "aria": "Example matches with fictional players and schools" },
+      "rank": {
+        "title": "Round ranking",
+        "you": "Your school"
+      },
+      "ticker": {
+        "label": "Live now",
+        "aria": "Example matches with fictional players and schools",
+        "end": "Final"
+      },
       "album": {
         "title": "Complete your school's album",
-        "text": "Every student who joins becomes a team sticker. These are fictional."
+        "text": "Every student who joins becomes a team sticker. These are fictional.",
+        "flip": "{{name}}'s sticker, {{game}}. Tap to flip.",
+        "rare": "Rare",
+        "rating": "Rating",
+        "wins": "Wins",
+        "streak": "Streak",
+        "backFoot": "Season 01",
+        "hint": "Tap a sticker to see the back."
       },
-      "facts": { "games": "Games" },
-      "signin": { "title": "Let's get on the field", "hint": "One tap and you're in." }
+      "facts": {
+        "games": "Games"
+      },
+      "signin": {
+        "title": "Let's get on the field",
+        "hint": "One tap and you're in.",
+        "title1": "Let's get",
+        "title2": "on the field"
+      },
+      "games": {
+        "title1": "Six games.",
+        "title2": "One rivalry.",
+        "tag": {
+          "xadrez": "One mate counts for the whole school.",
+          "damas": "Brazilian rules: yes, you capture backwards.",
+          "domino": "Slam the tile, count the points.",
+          "batalha-naval": "Find their fleet before they find yours.",
+          "truco-paulista": "Shout truco and keep a straight face.",
+          "truco-mineiro": "Fixed trumps: the zap rules."
+        }
+      }
     }
   }
 }

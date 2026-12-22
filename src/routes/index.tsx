@@ -9,6 +9,11 @@ import { Mascot } from "@/components/landing/mascot";
 import { RankClimb } from "@/components/landing/rank-climb";
 import { LiveTicker } from "@/components/landing/live-ticker";
 import { Stickers } from "@/components/landing/stickers";
+import { HeroTitle } from "@/components/landing/hero-title";
+import { FloatField } from "@/components/landing/float-field";
+import { Facts } from "@/components/landing/facts";
+import { GamesStrip } from "@/components/landing/games-strip";
+import { useInView } from "@/components/landing/fx";
 import "@/components/landing/home.css";
 
 export const Route = createFileRoute("/")({
@@ -26,7 +31,10 @@ export const Route = createFileRoute("/")({
 function Landing() {
   const { t } = useTranslation();
   const [mood, setMood] = useState<PuzzleState>("idle");
+  const [hint, setHint] = useState(false);
   const won = mood === "won";
+  const face = hint && (mood === "idle" || mood === "picked") ? "hint" : mood;
+  const [tickRef, tickIn] = useInView<HTMLDivElement>("0px");
   // A barra fixa só aparece depois que o botão do topo sai da tela.
   const [dock, setDock] = useState(false);
   useEffect(() => {
@@ -38,15 +46,16 @@ function Landing() {
   return (
     <div className={`cw-public hm ${won ? "is-won" : ""}`}>
       <PublicHeader />
+      <FloatField />
       <main className="hm-main">
         <section className="hm-hero" aria-labelledby="hm-title">
           <div className="hm-copy">
             <p className="hm-kicker">{t("home.kicker")}</p>
-            <h1 id="hm-title" className="hm-title">
-              <span className="hm-w hm-w1">{t("home.title1")}</span>{" "}
-              <span className="hm-w hm-w2">{t("home.title2")}</span>{" "}
-              <span className="hm-w hm-w3">{t("home.title3")}</span>
-            </h1>
+            <HeroTitle
+              id="hm-title"
+              words={[t("home.title1"), t("home.title2"), t("home.title3")]}
+              stamp={1}
+            />
             <p className="hm-lead">{t("home.lead")}</p>
             <div className="hm-cta hm-cta-top">
               <GoogleSignIn label={won ? t("home.ctaWon") : undefined} />
@@ -65,27 +74,19 @@ function Landing() {
               </p>
             </div>
             <div className="hm-play-row">
-              <MatePuzzle onState={setMood} />
-              <Mascot mood={mood} line={t(`home.mascot.${mood}`)} />
+              <MatePuzzle onState={setMood} onHint={setHint} />
+              <Mascot mood={face} line={t(`home.mascot.${face}`)} />
             </div>
             <RankClimb active={won} />
           </div>
         </section>
 
-        <LiveTicker />
+        <div ref={tickRef} className={`hm-wipe ${tickIn ? "is-in" : ""}`}>
+          <LiveTicker />
+        </div>
+        <GamesStrip />
         <Stickers />
-
-        <section className="hm-facts" aria-label={t("site.trust.label")}>
-          <ul>
-            <li><b>13+</b><span>{t("site.trust.age")}</span></li>
-            <li><b>R$ 0</b><span>{t("site.trust.free")}</span></li>
-            <li><b>6</b><span>{t("home.facts.games")}</span></li>
-            <li><b>{t("site.trust.noLinkTitle")}</b><span>{t("site.trust.noLink")}</span></li>
-          </ul>
-          <Link to="/faq" className="hm-more">
-            {t("site.trust.more")} <span aria-hidden="true">→</span>
-          </Link>
-        </section>
+        <Facts />
       </main>
       <div className="hm-dock" data-show={dock ? "1" : "0"} aria-hidden={!dock}>
         <GoogleSignIn label={won ? t("home.ctaWon") : undefined} />

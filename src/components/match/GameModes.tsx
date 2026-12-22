@@ -91,8 +91,11 @@ export function GameModes({
             disabled={!ready}
             onClick={() => setSheet(key)}
           >
+            <span className="gm-mode-num" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
             <span className="gm-mode-icon">
-              <Icon size={26} weight="bold" />
+              <Icon size={30} weight="bold" />
             </span>
             <span>
               <h3>{t(`match.modes.${key}`)}</h3>

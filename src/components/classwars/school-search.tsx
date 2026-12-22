@@ -20,13 +20,17 @@ export function normalizeSearch(text: string): string {
 
 /** Trechos do nome que batem com as palavras buscadas (ignorando acento e caixa). */
 export function highlightRanges(name: string, query: string): [number, number][] {
-  const words = normalizeSearch(query).split(" ").filter((w) => w.length >= 2);
+  const words = normalizeSearch(query)
+    .split(" ")
+    .filter((w) => w.length >= 2);
   if (!words.length) return [];
   // Normaliza letra a letra para manter as posições do texto original.
   const map: number[] = [];
   let norm = "";
   for (let i = 0; i < name.length; i++) {
-    const c = name[i]!.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const c = name[i]!.normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
     const piece = /[a-z0-9]/.test(c) ? c : " ";
     for (const ch of piece) {
       norm += ch;
@@ -113,13 +117,18 @@ export function SchoolSearch({
       if (!ids.length) return data;
       const cities = await supabase.from("cities").select("id,name").in("id", ids);
       const names = new Map((cities.data ?? []).map((c) => [c.id, c.name]));
-      return data.map((s) => ({ ...s, city_name: s.city_id ? (names.get(s.city_id) ?? null) : null }));
+      return data.map((s) => ({
+        ...s,
+        city_name: s.city_id ? (names.get(s.city_id) ?? null) : null,
+      }));
     },
   });
   useEffect(() => setActive(-1), [data]);
   useEffect(() => {
     if (active < 0) return;
-    listRef.current?.querySelectorAll<HTMLElement>("[role=option]")[active]?.scrollIntoView({ block: "nearest" });
+    listRef.current
+      ?.querySelectorAll<HTMLElement>("[role=option]")
+      [active]?.scrollIntoView({ block: "nearest" });
   }, [active]);
   const results = data ?? [];
   const tooShort = q.trim().length > 0 && normalizeSearch(q).length < 3 && !/^\d+$/.test(q.trim());
@@ -153,7 +162,9 @@ export function SchoolSearch({
           aria-expanded={results.length > 0}
           aria-controls={listId}
           aria-autocomplete="list"
-          {...(active >= 0 && results[active] ? { "aria-activedescendant": `${listId}-${results[active].id}` } : {})}
+          {...(active >= 0 && results[active]
+            ? { "aria-activedescendant": `${listId}-${results[active].id}` }
+            : {})}
           autoComplete="off"
           spellCheck={false}
         />
@@ -179,7 +190,13 @@ export function SchoolSearch({
         </div>
       )}
       {!!results.length && (
-        <div className="result-list" role="listbox" id={listId} ref={listRef} aria-label={t("onboarding.schoolSearch")}>
+        <div
+          className="result-list"
+          role="listbox"
+          id={listId}
+          ref={listRef}
+          aria-label={t("onboarding.schoolSearch")}
+        >
           <AnimatePresence initial={false}>
             {results.map((s, i) => (
               <motion.button
@@ -190,7 +207,12 @@ export function SchoolSearch({
                 aria-selected={s.id === selectedId}
                 aria-pressed={s.id === selectedId}
                 className="result"
-                {...(i === active ? { "data-active": true, style: { outline: "2px solid var(--lime)", outlineOffset: -2 } } : {})}
+                {...(i === active
+                  ? {
+                      "data-active": true,
+                      style: { outline: "2px solid var(--lime)", outlineOffset: -2 },
+                    }
+                  : {})}
                 onMouseEnter={() => setActive(i)}
                 onClick={() => onSelect(s)}
                 {...(reduced
@@ -198,7 +220,12 @@ export function SchoolSearch({
                   : {
                       initial: { opacity: 0, y: 8 },
                       animate: { opacity: 1, y: 0 },
-                      transition: { type: "spring", stiffness: 500, damping: 34, delay: Math.min(i, 8) * 0.025 },
+                      transition: {
+                        type: "spring",
+                        stiffness: 500,
+                        damping: 34,
+                        delay: Math.min(i, 8) * 0.025,
+                      },
                       whileTap: { scale: 0.97 },
                     })}
               >
@@ -223,9 +250,11 @@ export function SchoolSearch({
           </AnimatePresence>
         </div>
       )}
-      {!q && <p className="help">
-        <MagnifyingGlass size={14} /> {t("escolas.search.hint")}
-      </p>}
+      {!q && (
+        <p className="help">
+          <MagnifyingGlass size={14} /> {t("escolas.search.hint")}
+        </p>
+      )}
     </div>
   );
 }

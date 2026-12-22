@@ -24,7 +24,9 @@
         "agreement": "Empate combinado"
       },
       "stats": { "moves": "Lances", "captures": "Capturas", "kings": "Damas feitas" },
-      "showBoard": "Ver tabuleiro"
+      "showBoard": "Ver tabuleiro",
+      "combo": "COMBO",
+      "crowned": "DAMA!"
     }
   },
   "en": {
@@ -52,7 +54,9 @@
         "agreement": "Draw by agreement"
       },
       "stats": { "moves": "Moves", "captures": "Captures", "kings": "Kings made" },
-      "showBoard": "View board"
+      "showBoard": "View board",
+      "combo": "COMBO",
+      "crowned": "KINGED!"
     }
   }
 }

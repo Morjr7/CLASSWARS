@@ -2,10 +2,11 @@ import { ThemeSwitch as NewThemeSwitch } from "@/components/layout/ThemeSwitch";
 import { useId, useState, useEffect, type ReactNode, type ButtonHTMLAttributes } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X, ArrowRight, Moon, Sun, WarningCircle } from "@phosphor-icons/react";
+import { X, ArrowRight, Moon, Sun, WarningCircle, CheckCircle } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { EmptyMascot } from "@/components/brand/empty-mascot";
+import "./pages.css";
 export function Button({
   children,
   variant = "",
@@ -182,6 +183,11 @@ export function Empty({
   return (
     <div className="empty">
       <span className="empty-art" aria-hidden="true">
+        <span className="pg-empty-stars">
+          <b />
+          <b />
+          <b />
+        </span>
         <EmptyMascot pose={pose} />
         {icon && <span className="empty-kind">{icon}</span>}
       </span>
@@ -266,16 +272,56 @@ export function Toggle({
   onChange: (v: boolean) => void;
   label: string;
 }) {
+  // "touched" evita a animação de desligar na primeira pintura; "pulse" reinicia o estouro a cada toque.
+  const [pulse, setPulse] = useState(0);
   return (
     <button
-      className="toggle"
+      className="toggle pg-toggle"
       role="switch"
       aria-checked={checked}
       aria-label={label}
-      onClick={() => onChange(!checked)}
+      data-touched={pulse ? "1" : undefined}
+      onClick={() => {
+        setPulse((n) => n + 1);
+        onChange(!checked);
+      }}
     >
       <i />
+      {pulse > 0 && <span className="pg-toggle-burst" key={pulse} aria-hidden="true" />}
     </button>
+  );
+}
+/** Grade de avatares: entra em cascata e o escolhido dá um pulo. */
+export function AvatarPicker({
+  value,
+  onChange,
+  count = 12,
+}: {
+  value: string;
+  onChange: (id: string) => void;
+  count?: number;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="avatar-grid pg-avatars">
+      {Array.from({ length: count }, (_, i) => {
+        const id = `avatar-${String(i + 1).padStart(2, "0")}`;
+        return (
+          <button
+            type="button"
+            className="avatar-choice"
+            key={id}
+            style={{ ["--i" as string]: i }}
+            aria-pressed={id === value}
+            aria-label={t("common.avatar", { n: i + 1 })}
+            onClick={() => onChange(id)}
+          >
+            <img src={`/avatars/${id}.svg`} alt={t("common.avatar", { n: i + 1 })} />
+            {value === id && <CheckCircle className="check" size={22} weight="fill" />}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 /** Mantido por compatibilidade: usa o interruptor novo, com animação de pixels. */

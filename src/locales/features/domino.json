@@ -62,7 +62,10 @@
           "resign": "Desistência",
           "disconnect": "Desconexão",
           "hand-limit": "Limite de mãos"
-        }
+        },
+        "bang": "Bateu!",
+        "locked": "Trancou!",
+        "double": "Carroça!"
       }
     }
   },
@@ -129,7 +132,10 @@
           "resign": "Resigned",
           "disconnect": "Disconnected",
           "hand-limit": "Hand limit"
-        }
+        },
+        "bang": "Domino!",
+        "locked": "Locked!",
+        "double": "Double!"
       }
     }
   }

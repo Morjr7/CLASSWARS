@@ -114,7 +114,21 @@ export function VersusIntro({
       <div className="vs-mid">
         <span className="vs-word" aria-hidden="true">
           {t("match.screen.versus")}
+          {!reduced && (
+            <span className="vs-shards">
+              {Array.from({ length: 18 }, (_, i) => (
+                <i
+                  key={i}
+                  style={{
+                    ["--a" as string]: `${i * 20}deg`,
+                    ["--dist" as string]: `${90 + ((i * 37) % 70)}px`,
+                  }}
+                />
+              ))}
+            </span>
+          )}
         </span>
+        {!reduced && <span className="vs-flash" aria-hidden="true" />}
         <span className="vs-game">
           {gameName} · {modeLabel}
         </span>

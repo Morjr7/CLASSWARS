@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Bell, Lifebuoy, Check } from "@phosphor-icons/react";
+import { Bell, Lifebuoy, Check, Checks } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { usePlayer } from "@/hooks/use-player";
 import { supportOptions, notificationOptions, type School } from "@/lib/classwars-data";
@@ -82,8 +82,12 @@ export function Support() {
         <section className="card">
           <p className="label">{t("support.mine")}</p>
           {tickets.length ? (
-            tickets.map((ticket) => (
-              <div className="friend-row" key={ticket.id}>
+            tickets.map((ticket, ti) => (
+              <div
+                className="friend-row pg-in"
+                key={ticket.id}
+                style={{ ["--i" as string]: Math.min(ti, 8) }}
+              >
                 <div className="between">
                   <strong>{t(`support.subjects.${ticket.subject}`)}</strong>
                   <span className="badge">{t(`support.status.${ticket.status}`)}</span>
@@ -109,14 +113,48 @@ export function Notifications() {
   const p = usePlayer();
   const query = useQueryClient();
   const items = useSuspenseQuery(notificationOptions(p.id)).data;
+  // ids em animação de "lido": o traço verde recolhe e o check estoura antes de salvar
+  const [reading, setReading] = useState<string[]>([]);
+  const unread = items.filter((n) => !n.read_at && !reading.includes(n.id));
+  async function markRead(ids: string[]) {
+    if (!ids.length) return;
+    setReading((r) => [...r, ...ids]);
+    await new Promise((r) => setTimeout(r, 480));
+    const results = await Promise.all(
+      ids.map((id) => supabase.rpc("read_notification", { notification: id })),
+    );
+    if (results.some((r) => r.error)) toast.error(t("common.error"));
+    await query.invalidateQueries({ queryKey: ["notifications"] });
+    setReading((r) => r.filter((id) => !ids.includes(id)));
+  }
   return (
     <main className="app-main">
-      <div className="page-title">
-        <h1>{t("notifications.title")}</h1>
+      <div className="page-title pg-notif-head">
+        <h1>
+          {t("notifications.title")}
+          {unread.length > 0 && (
+            <span
+              className="pg-unread-count"
+              aria-label={t("pages.unread", { count: unread.length })}
+            >
+              {unread.length}
+            </span>
+          )}
+        </h1>
+        {items.filter((n) => !n.read_at).length > 1 && (
+          <button
+            className="ghost"
+            disabled={!unread.length}
+            onClick={() => void markRead(unread.map((n) => n.id))}
+          >
+            <Checks size={18} weight="bold" />
+            {t("pages.markAll")}
+          </button>
+        )}
       </div>
       <div className="card" style={{ padding: 0 }}>
         {items.length ? (
-          items.map((n) => {
+          items.map((n, i) => {
             const payload =
               n.payload && typeof n.payload === "object" && !Array.isArray(n.payload)
                 ? n.payload
@@ -124,10 +162,18 @@ export function Notifications() {
             const name = typeof payload["name"] === "string" ? payload["name"] : "";
             const medal =
               typeof payload["medal_id"] === "string" ? t(`medals.${payload["medal_id"]}`) : "";
+            const isReading = reading.includes(n.id);
             return (
-              <div className={`notification-row ${!n.read_at ? "unread" : ""}`} key={n.id}>
-                <Bell size={23} weight={n.read_at ? "bold" : "fill"} />
-                <div style={{ flex: 1 }}>
+              <div
+                className={`notification-row pg-notif ${!n.read_at ? "unread" : ""}`}
+                data-reading={isReading ? "1" : undefined}
+                style={{ ["--i" as string]: Math.min(i, 10) }}
+                key={n.id}
+              >
+                <span className="pg-notif-icon" aria-hidden="true">
+                  <Bell size={21} weight={n.read_at ? "bold" : "fill"} />
+                </span>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <p>
                     {t(`notifications.${n.type}`, { name, medal, defaultValue: t("common.empty") })}
                   </p>
@@ -140,17 +186,12 @@ export function Notifications() {
                 </div>
                 {!n.read_at && (
                   <button
-                    className="icon-btn"
+                    className="icon-btn pg-read-btn"
                     aria-label={t("notifications.read")}
-                    onClick={async () => {
-                      const { error } = await supabase.rpc("read_notification", {
-                        notification: n.id,
-                      });
-                      if (error) toast.error(t("common.error"));
-                      else await query.invalidateQueries({ queryKey: ["notifications"] });
-                    }}
+                    disabled={isReading}
+                    onClick={() => void markRead([n.id])}
                   >
-                    <Check size={20} />
+                    <Check size={20} weight="bold" />
                   </button>
                 )}
               </div>

@@ -1,0 +1,92 @@
+{
+  "pt-BR": {
+    "pages": {
+      "morning": "Bom dia",
+      "afternoon": "Boa tarde",
+      "evening": "Boa noite",
+      "heroLine": "Bora jogar, {{name}}",
+      "xpTitle": "Nível {{level}}",
+      "xpLeft": "Faltam {{count}} XP para o nível {{next}}",
+      "movesTitle": "Seu próximo movimento",
+      "moves": {
+        "bot": {
+          "title": "Treino contra o robô",
+          "copy": "Aquece antes de jogar valendo.",
+          "tag": "3 níveis"
+        },
+        "friend": {
+          "title": "Desafie um amigo",
+          "copy": "Manda o link no WhatsApp.",
+          "tag": "1 × 1"
+        },
+        "rank": {
+          "title": "Suba no ranking",
+          "copy": "Cada vitória empurra sua escola.",
+          "tag": "Hoje"
+        },
+        "medal": {
+          "title": "Caça às medalhas",
+          "copy": "Veja quais faltam no seu álbum.",
+          "tag": "Álbum"
+        }
+      },
+      "you": "VOCÊ",
+      "yourSpot": "Sua posição",
+      "challenge": "Desafiar",
+      "challengeAria": "Desafiar {{name}} para uma partida",
+      "markAll": "Marcar todas como lidas",
+      "unread": "{{count}} não lidas",
+      "winRate": "Vitórias",
+      "record": "V × D",
+      "tapMedal": "Toque para girar",
+      "nameOk": "Nome válido",
+      "stepOf": "Etapa {{step}} de 8",
+      "pickGame": "Escolha o jogo"
+    }
+  },
+  "en": {
+    "pages": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "heroLine": "Let's play, {{name}}",
+      "xpTitle": "Level {{level}}",
+      "xpLeft": "{{count}} XP to level {{next}}",
+      "movesTitle": "Your next move",
+      "moves": {
+        "bot": {
+          "title": "Train against the bot",
+          "copy": "Warm up before ranked games.",
+          "tag": "3 levels"
+        },
+        "friend": {
+          "title": "Challenge a friend",
+          "copy": "Send the link on WhatsApp.",
+          "tag": "1 × 1"
+        },
+        "rank": {
+          "title": "Climb the ranking",
+          "copy": "Every win pushes your school up.",
+          "tag": "Today"
+        },
+        "medal": {
+          "title": "Medal hunt",
+          "copy": "See which ones your album is missing.",
+          "tag": "Album"
+        }
+      },
+      "you": "YOU",
+      "yourSpot": "Your position",
+      "challenge": "Challenge",
+      "challengeAria": "Challenge {{name}} to a match",
+      "markAll": "Mark all as read",
+      "unread": "{{count}} unread",
+      "winRate": "Wins",
+      "record": "W × L",
+      "tapMedal": "Tap to spin",
+      "nameOk": "Valid name",
+      "stepOf": "Step {{step}} of 8",
+      "pickGame": "Pick a game"
+    }
+  }
+}

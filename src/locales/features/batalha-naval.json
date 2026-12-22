@@ -56,7 +56,14 @@
           "timeout": "Tempo esgotado",
           "resign": "Desistência",
           "disconnect": "Desconexão"
-        }
+        },
+        "placedCount": "{{n}} de {{total}} navios posicionados",
+        "placedLabel": "posicionados",
+        "sunkBig": "AFUNDOU!",
+        "theySunkSub": "Seu {{ship}}",
+        "revealed": "Frota inimiga revelada",
+        "enemyLeft": "Restam {{n}} de {{total}} navios inimigos",
+        "mineLeft": "{{n}} de {{total}} navios seus flutuando"
       }
     }
   },
@@ -117,7 +124,14 @@
           "timeout": "Time ran out",
           "resign": "Resigned",
           "disconnect": "Disconnected"
-        }
+        },
+        "placedCount": "{{n}} of {{total}} ships placed",
+        "placedLabel": "placed",
+        "sunkBig": "SUNK!",
+        "theySunkSub": "Your {{ship}}",
+        "revealed": "Enemy fleet revealed",
+        "enemyLeft": "{{n}} of {{total}} enemy ships left",
+        "mineLeft": "{{n}} of {{total}} of your ships afloat"
       }
     }
   }

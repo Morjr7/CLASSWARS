@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { Trophy, CaretUp, CaretDown } from "@phosphor-icons/react";
+import { Trophy, CaretUp, CaretDown, Crown } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { usePlayer } from "@/hooks/use-player";
 import { rankingOptions, adminOptions, gameIds } from "@/lib/classwars-data";
@@ -101,74 +101,97 @@ export function Ranking() {
           {t("common.example")}
         </div>
       )}
-      {rows.length ? (
-        <>
-          <div className="podium podium-anim" data-count={Math.min(3, rows.length)}>
-            {[1, 0, 2].map((i) => {
-              const r = rows[i];
-              return r ? (
-                <div
-                  className={`podium-col ${i === 0 ? "first" : i === 2 ? "third" : ""}`}
-                  key={r.entity_id}
-                >
-                  {category === "student" ? (
-                    <Avatar id={r.avatar_id} name={r.name ?? ""} size={52} />
-                  ) : (
-                    <SchoolCrest id={r.school_id ?? r.entity_id} name={r.name ?? ""} size={52} />
-                  )}
-                  <RankPosition value={i + 1} />
-                  <Trophy size={26} weight="fill" className="podium-trophy" aria-hidden="true" />
-                  <Trend move={moves[r.entity_id]} />
-                  <span className="podium-base" aria-hidden="true" />
-                  <strong>{r.name}</strong>
-                  <span className="mono">
-                    {Number(r.points).toLocaleString("pt-BR")}{" "}
-                    <span className="label">{t("common.points")}</span>
-                  </span>
-                </div>
-              ) : null;
-            })}
-          </div>
-          <div className="rank-table">
-            <div className="rank-header label">
-              <span>{t("ranking.position")}</span>
-              <span>{t("ranking.player")}</span>
-              <span>{t("ranking.points")}</span>
+      <div className="pg-swap" key={`${category}-${game}-${season}-${scope}-${demo ? 1 : 0}`}>
+        {rows.length ? (
+          <>
+            <div className="podium podium-anim pg-podium" data-count={Math.min(3, rows.length)}>
+              {rows.length > 0 && <PodiumConfetti />}
+              {[1, 0, 2].map((i) => {
+                const r = rows[i];
+                return r ? (
+                  <div
+                    className={`podium-col ${i === 0 ? "first" : i === 2 ? "third" : ""}`}
+                    key={r.entity_id}
+                    data-own={r.entity_id === own?.entity_id ? "1" : undefined}
+                  >
+                    {i === 0 && (
+                      <Crown size={24} weight="fill" className="pg-crown" aria-hidden="true" />
+                    )}
+                    {category === "student" ? (
+                      <Avatar id={r.avatar_id} name={r.name ?? ""} size={52} />
+                    ) : (
+                      <SchoolCrest id={r.school_id ?? r.entity_id} name={r.name ?? ""} size={52} />
+                    )}
+                    <RankPosition value={i + 1} />
+                    <span className="pg-trophy podium-trophy" aria-hidden="true">
+                      <Trophy size={26} weight="fill" />
+                      <b />
+                      <b />
+                      <b />
+                    </span>
+                    <Trend move={moves[r.entity_id]} />
+                    <span className="podium-base" aria-hidden="true" />
+                    <strong>
+                      {r.name}
+                      {r.entity_id === own?.entity_id && (
+                        <span className="pg-you">{t("pages.you")}</span>
+                      )}
+                    </strong>
+                    <span className="mono">
+                      {Number(r.points).toLocaleString("pt-BR")}{" "}
+                      <span className="label">{t("common.points")}</span>
+                    </span>
+                  </div>
+                ) : null;
+              })}
             </div>
-            {rows.slice(3).map((r, i) => (
-              <div
-                className="rank-row"
-                key={r.entity_id}
-                style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}
-              >
-                <span className="flex" style={{ gap: 4 }}>
-                  <RankPosition value={Number(r.position)} />
-                  <Trend move={moves[r.entity_id]} />
-                </span>
-                <div className="flex">
-                  <Avatar id={r.avatar_id} name={r.name ?? ""} size={36} />
-                  <span>{r.name}</span>
-                </div>
-                <span className="points mono">{Number(r.points).toLocaleString("pt-BR")}</span>
+            <div className="rank-table">
+              <div className="rank-header label">
+                <span>{t("ranking.position")}</span>
+                <span>{t("ranking.player")}</span>
+                <span>{t("ranking.points")}</span>
               </div>
-            ))}
-          </div>
-          {own && Number(own.position) > 3 && (
-            <div className="own-rank between">
-              <span>
-                {t("ranking.yours")} · {own.name}
-              </span>
-              <span className="mono">
-                {own.position} · {own.points}
-              </span>
+              {rows.slice(3).map((r, i) => (
+                <div
+                  className="rank-row pg-row"
+                  key={r.entity_id}
+                  data-own={r.entity_id === own?.entity_id ? "1" : undefined}
+                  style={{ ["--i" as string]: Math.min(i, 12) }}
+                >
+                  <span className="flex" style={{ gap: 4 }}>
+                    <RankPosition value={Number(r.position)} />
+                    <Trend move={moves[r.entity_id]} />
+                  </span>
+                  <div className="flex">
+                    <Avatar id={r.avatar_id} name={r.name ?? ""} size={36} />
+                    <span>
+                      {r.name}
+                      {r.entity_id === own?.entity_id && (
+                        <span className="pg-you">{t("pages.you")}</span>
+                      )}
+                    </span>
+                  </div>
+                  <span className="points mono">{Number(r.points).toLocaleString("pt-BR")}</span>
+                </div>
+              ))}
             </div>
-          )}
-        </>
-      ) : (
-        <div className="card" style={{ marginTop: 30 }}>
-          <Empty icon={<Trophy size={52} weight="bold" />}>{t("ranking.empty")}</Empty>
-        </div>
-      )}
+            {own && Number(own.position) > 3 && (
+              <div className="own-rank pg-own-bar">
+                <span className="pg-dot" aria-hidden="true" />
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  {t("pages.yourSpot")} · {own.name}
+                </span>
+                <RankPosition value={Number(own.position)} />
+                <span className="mono">{Number(own.points).toLocaleString("pt-BR")}</span>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="card" style={{ marginTop: 30 }}>
+            <Empty icon={<Trophy size={52} weight="bold" />}>{t("ranking.empty")}</Empty>
+          </div>
+        )}
+      </div>
       {category !== "student" && (
         <p className="help" style={{ marginTop: 24 }}>
           {t("ranking.explain")}
@@ -178,6 +201,34 @@ export function Ranking() {
   );
 }
 
+const CONFETTI = Array.from({ length: 22 }, (_, i) => ({
+  x: ((i * 29) % 90) - 45,
+  dx: (((i * 53) % 160) - 80) * 1.2,
+  rot: 300 + ((i * 97) % 500),
+  d: (i % 7) * 0.05,
+  c: ["var(--gold)", "var(--lime)", "var(--text)"][i % 3],
+  w: i % 4 === 0 ? 10 : 6,
+}));
+/** Confete que estoura em cima do 1º lugar quando o pódio sobe. */
+function PodiumConfetti() {
+  return (
+    <span className="pg-confetti" aria-hidden="true">
+      {CONFETTI.map((c, i) => (
+        <i
+          key={i}
+          style={{
+            ["--x" as string]: `${c.x}px`,
+            ["--dx" as string]: `${c.dx}px`,
+            ["--rot" as string]: c.rot,
+            ["--d" as string]: `${c.d}s`,
+            background: c.c,
+            width: c.w,
+          }}
+        />
+      ))}
+    </span>
+  );
+}
 /** Guarda a última posição vista no aparelho e compara: subiu, desceu ou igual. */
 function usePositionMoves(key: string, rows: { entity_id: string; position: unknown }[]) {
   const [moves, setMoves] = useState<Record<string, number>>({});

@@ -77,7 +77,7 @@ export function PixelConfetti({ run }: { run: boolean }) {
   return <canvas ref={ref} className="rs-confetti" aria-hidden="true" />;
 }
 
-function CountUp({ value }: { value: number }) {
+function CountUp({ value, signed = true }: { value: number; signed?: boolean }) {
   const reduced = useReducedMotion();
   const [n, setN] = useState(reduced ? value : 0);
   useEffect(() => {
@@ -97,7 +97,7 @@ function CountUp({ value }: { value: number }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [value, reduced]);
-  return <>{n > 0 ? `+${n}` : n}</>;
+  return <>{signed && n > 0 ? `+${n}` : n}</>;
 }
 
 export function ResultPanel({
@@ -174,7 +174,7 @@ export function ResultPanel({
             <div className="rs-row" style={{ ["--i" as string]: 0 }}>
               <span className="label">{t("match.result.score")}</span>
               <span className="mono">
-                {myScore} × {theirScore}
+                <CountUp value={myScore} signed={false} /> × <CountUp value={theirScore} signed={false} />
               </span>
             </div>
           )}

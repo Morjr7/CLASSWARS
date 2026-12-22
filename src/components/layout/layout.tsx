@@ -14,7 +14,7 @@ import {
 } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { schoolOptions } from "@/lib/classwars-data";
+import { notificationOptions, schoolOptions } from "@/lib/classwars-data";
 import { Logo, Avatar, StaffBadge } from "@/components/brand/brand";
 import { ThemeSwitch, useLocalTheme } from "@/components/layout/ThemeSwitch";
 import { PixelBurst } from "@/components/layout/motion";
@@ -150,6 +150,9 @@ export function AppHeader() {
   const mySchool = useQuery(schoolOptions(profile?.school_id ?? null)).data as
     { network?: string | null } | null | undefined;
   const [staff, setStaff] = useState<string | null>(null);
+  const unread = (
+    useQuery({ ...notificationOptions(user?.id ?? ""), enabled: Boolean(user?.id) }).data ?? []
+  ).filter((n) => !n.read_at).length;
   useEffect(() => {
     if (!user) return;
     let alive = true;
@@ -188,7 +191,7 @@ export function AppHeader() {
   return (
     <header className="app-header">
       <div className="wrap">
-        <Link to="/inicio">
+        <Link to="/inicio" className="cw-logo-link" key={location.pathname}>
           <Logo />
         </Link>
         <nav className="app-nav" aria-label={t("nav.label")}>
@@ -202,6 +205,7 @@ export function AppHeader() {
                 key={item.to}
                 to={item.to}
                 className="nav-item"
+                data-nav={item.to.slice(1)}
                 aria-current={active ? "page" : undefined}
               >
                 {active && (
@@ -248,8 +252,12 @@ export function AppHeader() {
             </Link>
           )}
           <SoundToggle className="icon-btn" />
-          <Link to="/notificacoes" className="icon-btn" aria-label={t("nav.notifications")}>
-            <Bell size={20} weight="bold" />
+          <Link to="/notificacoes" className="icon-btn cw-bell"
+            data-unread={unread > 0 ? "" : undefined}
+            aria-label={t("nav.notifications")}
+          >
+            <Bell size={20} weight={unread > 0 ? "fill" : "bold"} />
+            {unread > 0 && <span className="cw-bell-dot" aria-hidden="true" />}
           </Link>
           <button
             className="icon-btn"

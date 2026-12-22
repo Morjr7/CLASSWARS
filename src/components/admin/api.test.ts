@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { errorKey, filterInbox, groupByDay, inboxTab, normalizeUserCode, reportRisk, type InboxItem } from "./api";
+import { RpcError, dailySeries, errorKey, filterInbox, greetingKey, groupByDay, inboxTab, isMissingFunction, normalizeUserCode, reportRisk, type InboxItem } from "./api";
 import { highlightRanges, normalizeSearch } from "@/components/classwars/school-search";
 
 describe("normalizeUserCode", () => {
@@ -69,5 +69,21 @@ describe("caixa de entrada", () => {
   it("erros novos do banco têm tradução", () => {
     expect(errorKey("school_reserved")).toBe("school_reserved");
     expect(errorKey("cannot_remove_self")).toBe("cannot_remove_self");
+  });
+});
+
+describe("painel: banco faltando, gráficos e saudação", () => {
+  it("reconhece função que ainda não existe", () => {
+    expect(isMissingFunction(new RpcError("Could not find the function public.admin_inbox(_limit) in the schema cache", "PGRST202"))).toBe(true);
+    expect(isMissingFunction(new Error("permission denied"))).toBe(false);
+  });
+  it("conta chegadas por dia, hoje por último", () => {
+    const now = new Date(2026, 11, 22, 12);
+    const at = (d: number) => ({ created_at: new Date(2026, 11, d, 9).toISOString() });
+    expect(dailySeries([at(22), at(22), at(21), at(10)], 3, now)).toEqual([0, 1, 2]);
+  });
+  it("saudação pela hora", () => {
+    expect(greetingKey(new Date(2026, 0, 1, 8))).toBe("morning");
+    expect(greetingKey(new Date(2026, 0, 1, 3))).toBe("night");
   });
 });

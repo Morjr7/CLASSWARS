@@ -77,7 +77,7 @@ export function MatchScreen({
       setShowResult(false);
       return;
     }
-    const id = setTimeout(() => setShowResult(true), 650);
+    const id = setTimeout(() => setShowResult(true), 1800); // tempo para ver a animação de fim de cada jogo (tombo, chuva de pedras, cartas)
     return () => clearTimeout(id);
   }, [source.status, source.result]);
 

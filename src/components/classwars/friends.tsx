@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
-import { UsersThree, QrCode, Copy, Check, ArrowRight } from "@phosphor-icons/react";
+import { UsersThree, QrCode, Copy, ArrowRight, Sword } from "@phosphor-icons/react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR, enUS } from "date-fns/locale";
 import { toast } from "sonner";
@@ -144,20 +144,29 @@ export function Friends() {
       <div className="card" style={{ marginTop: 24 }}>
         {tab === "friends" &&
           (accepted.length ? (
-            accepted.map((f) => {
+            accepted.map((f, fi) => {
               const id = f.requester_id === p.id ? f.addressee_id : f.requester_id;
               const other = data.profiles.find((o) => o.id === id);
+              const online =
+                !!other?.last_seen_at &&
+                Date.now() - new Date(other.last_seen_at).getTime() < 300000;
               return other ? (
-                <div className="friend-row" key={f.id}>
-                  <div className="between">
-                    <div className="flex">
+                <div
+                  className="friend-row pg-friend"
+                  key={f.id}
+                  data-online={online ? "1" : undefined}
+                  style={{ ["--i" as string]: Math.min(fi, 8) }}
+                >
+                  <div className="pg-friend-top">
+                    <div className="flex" style={{ minWidth: 0 }}>
                       <Avatar id={other.avatar_id} name={other.public_name ?? ""} size={48} />
-                      <div>
+                      <div style={{ minWidth: 0 }}>
                         <strong>{other.public_name}</strong>
                         <p className="help">
+                          {online && <span className="pg-online" aria-hidden="true" />}
                           {classLabel(other.grade, other.class_letter)} ·{" "}
                           {other.last_seen_at
-                            ? Date.now() - new Date(other.last_seen_at).getTime() < 300000
+                            ? online
                               ? t("friends.online")
                               : t("friends.seen", {
                                   time: formatDistanceToNow(new Date(other.last_seen_at), {
@@ -169,14 +178,25 @@ export function Friends() {
                         </p>
                       </div>
                     </div>
-                    <Link
-                      to="/u/$codigo"
-                      params={{ codigo: other.user_code_slug ?? "" }}
-                      className="icon-btn"
-                      aria-label={t("friends.view")}
-                    >
-                      <ArrowRight size={18} />
-                    </Link>
+                    <div className="pg-friend-actions">
+                      <Link
+                        to="/jogar"
+                        className="pg-challenge"
+                        style={{ ["--i" as string]: Math.min(fi, 8) }}
+                        aria-label={t("pages.challengeAria", { name: other.public_name ?? "" })}
+                      >
+                        <Sword size={18} weight="bold" aria-hidden="true" />
+                        <span>{t("pages.challenge")}</span>
+                      </Link>
+                      <Link
+                        to="/u/$codigo"
+                        params={{ codigo: other.user_code_slug ?? "" }}
+                        className="icon-btn"
+                        aria-label={t("friends.view")}
+                      >
+                        <ArrowRight size={18} />
+                      </Link>
+                    </div>
                   </div>
                   <div className="friend-menu">
                     <Button onClick={() => void action(f.id, "cancel")}>
@@ -209,12 +229,16 @@ export function Friends() {
                     .filter((f) =>
                       kind === "received" ? f.addressee_id === p.id : f.requester_id === p.id,
                     )
-                    .map((f) => {
+                    .map((f, ri) => {
                       const other = data.profiles.find(
                         (o) => o.id === (kind === "received" ? f.requester_id : f.addressee_id),
                       );
                       return (
-                        <div className="friend-row between" key={f.id}>
+                        <div
+                          className="friend-row between pg-friend"
+                          key={f.id}
+                          style={{ ["--i" as string]: Math.min(ri, 8) }}
+                        >
                           <div className="flex">
                             <Avatar
                               id={other?.avatar_id ?? "avatar-01"}
@@ -226,7 +250,10 @@ export function Friends() {
                           <div className="flex">
                             {kind === "received" ? (
                               <>
-                                <Button onClick={() => void action(f.id, "accept")}>
+                                <Button
+                                  variant="primary"
+                                  onClick={() => void action(f.id, "accept")}
+                                >
                                   {t("friends.accept")}
                                 </Button>
                                 <Button onClick={() => void action(f.id, "decline")}>
@@ -249,7 +276,7 @@ export function Friends() {
             <Empty icon={<UsersThree size={44} />}>{t("friends.requestsEmpty")}</Empty>
           ))}
         {tab === "add" && (
-          <div className="stack" style={{ maxWidth: 550, margin: "auto" }}>
+          <div className="stack pg-add-code" style={{ maxWidth: 550, margin: "auto" }}>
             <Field label={t("friends.code")}>
               <input
                 value={code}
@@ -273,7 +300,7 @@ export function Friends() {
             <div
               style={{ borderTop: "1px solid var(--border)", paddingTop: 20, textAlign: "center" }}
             >
-              <p className="mono" style={{ fontSize: 22 }}>
+              <p className="mono pg-my-code" style={{ fontSize: 22 }}>
                 {p.user_code}
               </p>
               <button className="ghost" onClick={() => void copyCode(p.user_code ?? "", t)}>

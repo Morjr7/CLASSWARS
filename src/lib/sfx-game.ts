@@ -27,9 +27,9 @@ function damas(prev: Any, next: Any): SoundCue[] {
   const last = nh[nh.length - 1] as { captures?: unknown[]; promoted?: boolean };
   const caps = arr(last.captures).length;
   const out: SoundCue[] = [];
-  if (caps > 0) for (let i = 0; i < Math.min(caps, 4); i++) out.push({ name: "capture", delay: i * 140 });
+  if (caps > 0) for (let i = 0; i < Math.min(caps, 4); i++) out.push({ name: "capture", delay: 140 + i * 285 });
   else out.push({ name: "move" });
-  if (last.promoted) out.push({ name: "promote", delay: 150 + caps * 140 });
+  if (last.promoted) out.push({ name: "promote", delay: caps > 0 ? 140 + caps * 285 + 150 : 690 });
   return out;
 }
 
@@ -72,7 +72,7 @@ function naval(prev: Any, next: Any, seat: number): SoundCue[] {
   }
   const res: SfxName = ls.result === "sunk" ? "sink" : ls.result === "hit" ? "hit" : "miss";
   void seat;
-  return [{ name: "shot" }, { name: res, delay: 260 }];
+  return [{ name: "shot" }, { name: res, delay: 340 }];
 }
 
 export function decideSounds(gameId: string, prev: unknown, next: unknown, seat = 0): SoundCue[] {

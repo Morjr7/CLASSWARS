@@ -1,5 +1,5 @@
 import { classLabel, levelProgress } from "@/lib/classwars-rules";
-import { useState } from "react";
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -44,11 +44,39 @@ export function PlayerCard({
   const admin = useQuery({ ...adminOptions(player.id ?? ""), enabled: own }).data;
   const staff =
     (school as { network?: string | null } | null)?.network === "equipe" || (own && admin === true);
+  const ref = useRef<HTMLDivElement>(null);
+  const [tilting, setTilting] = useState(false);
+  // Inclina a figurinha seguindo o dedo/mouse; as faixas do brilho correm junto.
+  function tilt(e: ReactPointerEvent<HTMLDivElement>) {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = el.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width));
+    const y = Math.min(1, Math.max(0, (e.clientY - box.top) / box.height));
+    el.style.setProperty("--ry", `${(x - 0.5) * 16}deg`);
+    el.style.setProperty("--rx", `${(0.5 - y) * 12}deg`);
+    el.style.setProperty("--hx", String(Math.round(-120 + x * 160)));
+    if (!tilting) setTilting(true);
+  }
+  function reset() {
+    const el = ref.current;
+    if (!el) return;
+    el.style.setProperty("--ry", "0deg");
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--hx", "-60");
+    setTilting(false);
+  }
   return (
     <div
+      ref={ref}
       className="sticker"
       data-flipped={flipped ? "1" : undefined}
       data-staff={staff ? "1" : undefined}
+      data-tilting={tilting ? "1" : undefined}
+      onPointerMove={tilt}
+      onPointerLeave={reset}
+      onPointerUp={reset}
+      onPointerCancel={reset}
     >
       <button
         type="button"
@@ -59,80 +87,120 @@ export function PlayerCard({
         <ArrowsClockwise size={16} weight="bold" />
         {t(flipped ? "design.front" : "design.back")}
       </button>
-      <div className="sticker-inner">
-        <section className="card player-card sticker-front" aria-hidden={flipped} inert={flipped}>
-          <p className="label" style={{ marginBottom: 20 }}>
-            {t("profile.codeTitle")}
-          </p>
-          <Avatar
-            id={player.avatar_id}
-            name={player.public_name ?? ""}
-            size={96}
-            schoolId={player.school_id}
-            schoolName={school?.name ?? null}
-          />
-          <h2>{player.public_name}</h2>
-          <div className="player-code">
-            {player.user_code}
-            <button
-              className="ghost"
-              aria-label={t("common.copy")}
-              onClick={() => void copyCode(player.user_code ?? "", t)}
-            >
-              <Copy size={18} />
-            </button>
-          </div>
-          {staff && (
-            <div className="player-team">
-              <StaffBadge size={30} />
+      <div className="pg-tilt">
+        <div className="sticker-inner">
+          <section className="card player-card sticker-front" aria-hidden={flipped} inert={flipped}>
+            <span className="pg-holo" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            <p className="label" style={{ marginBottom: 20 }}>
+              {t("profile.codeTitle")}
+            </p>
+            <Avatar
+              id={player.avatar_id}
+              name={player.public_name ?? ""}
+              size={96}
+              schoolId={player.school_id}
+              schoolName={school?.name ?? null}
+            />
+            <h2>{player.public_name}</h2>
+            <div className="player-code">
+              {player.user_code}
+              <button
+                className="ghost"
+                aria-label={t("common.copy")}
+                onClick={() => void copyCode(player.user_code ?? "", t)}
+              >
+                <Copy size={18} />
+              </button>
             </div>
-          )}
-          <div className="flex" style={{ justifyContent: "center", margin: "20px 0" }}>
-            <SchoolCrest id={player.school_id ?? ""} name={school?.name ?? ""} size={38} />
-            <div style={{ textAlign: "left" }}>
-              <strong>{school?.short_name ?? school?.name}</strong>
-              <p className="help">
-                {classLabel(player.grade, player.class_letter)} ·{" "}
-                {t(`onboarding.shifts.${player.shift}`)}
-              </p>
-              {school && !school.approved && <span className="badge">{t("common.pending")}</span>}
+            {staff && (
+              <div className="player-team">
+                <StaffBadge size={30} />
+              </div>
+            )}
+            <div className="flex" style={{ justifyContent: "center", margin: "20px 0" }}>
+              <SchoolCrest id={player.school_id ?? ""} name={school?.name ?? ""} size={38} />
+              <div style={{ textAlign: "left" }}>
+                <strong>{school?.short_name ?? school?.name}</strong>
+                <p className="help">
+                  {classLabel(player.grade, player.class_letter)} ·{" "}
+                  {t(`onboarding.shifts.${player.shift}`)}
+                </p>
+                {school && !school.approved && <span className="badge">{t("common.pending")}</span>}
+              </div>
             </div>
-          </div>
-          <div className="progress-labels">
-            <span>{t("common.level", { level: own ? progress.level : player.level })}</span>
-            {own && <span>{t("common.xp", { xp: progress.current, max: progress.needed })}</span>}
-          </div>
-          {own && <ProgressBar value={progress.current} max={progress.needed} />}
-        </section>
-        <section className="card player-card sticker-back" aria-hidden={!flipped} inert={!flipped}>
-          <p className="label">{t("design.playerSheet")}</p>
-          <h2>{player.public_name}</h2>
-          <dl className="sticker-stats">
-            <div>
-              <dt>{t("design.level")}</dt>
-              <dd>
-                <ScoreNumber value={own ? progress.level : (player.level ?? 1)} />
-              </dd>
+            <div className="progress-labels">
+              <span>{t("common.level", { level: own ? progress.level : player.level })}</span>
+              {own && <span>{t("common.xp", { xp: progress.current, max: progress.needed })}</span>}
             </div>
-            <div>
-              <dt>{t("design.totalXp")}</dt>
-              <dd>
-                <ScoreNumber value={xp ?? 0} />
-              </dd>
-            </div>
-            <div>
-              <dt>{t("design.school")}</dt>
-              <dd>{school?.short_name ?? school?.name ?? "—"}</dd>
-            </div>
-            <div>
-              <dt>{t("design.class")}</dt>
-              <dd>{classLabel(player.grade, player.class_letter)}</dd>
-            </div>
-          </dl>
-          <p className="mono help">{player.user_code}</p>
-        </section>
+            {own && <ProgressBar value={progress.current} max={progress.needed} />}
+          </section>
+          <section
+            className="card player-card sticker-back"
+            aria-hidden={!flipped}
+            inert={!flipped}
+          >
+            <p className="label">{t("design.playerSheet")}</p>
+            <h2>{player.public_name}</h2>
+            <dl className="sticker-stats">
+              <div>
+                <dt>{t("design.level")}</dt>
+                <dd>
+                  <ScoreNumber value={own ? progress.level : (player.level ?? 1)} />
+                </dd>
+              </div>
+              <div>
+                <dt>{t("design.totalXp")}</dt>
+                <dd>
+                  <ScoreNumber value={xp ?? 0} />
+                </dd>
+              </div>
+              <div>
+                <dt>{t("design.school")}</dt>
+                <dd>{school?.short_name ?? school?.name ?? "—"}</dd>
+              </div>
+              <div>
+                <dt>{t("design.class")}</dt>
+                <dd>{classLabel(player.grade, player.class_letter)}</dd>
+              </div>
+            </dl>
+            <p className="mono help">{player.user_code}</p>
+          </section>
+        </div>
       </div>
     </div>
+  );
+}
+/** Medalha que gira ao tocar (as bloqueadas só tremem). */
+function SpinMedal({ rarity, locked }: { rarity: string; locked: boolean }) {
+  const { t } = useTranslation();
+  const [spin, setSpin] = useState(false);
+  const state = spin ? (locked ? "locked" : "ok") : undefined;
+  return (
+    <span className="pg-medal-wrap" data-spin={state}>
+      <button
+        type="button"
+        className="pg-medal"
+        data-spin={state}
+        aria-label={t("pages.tapMedal")}
+        onClick={() => setSpin(true)}
+        onAnimationEnd={() => setSpin(false)}
+      >
+        <Medal rarity={rarity} locked={locked} />
+      </button>
+      {!locked && (
+        <>
+          <b />
+          <b />
+          <b />
+        </>
+      )}
+    </span>
   );
 }
 function ProfileBody({ player, own = false }: { player: Profile | PublicProfile; own?: boolean }) {
@@ -187,10 +255,14 @@ function ProfileBody({ player, own = false }: { player: Profile | PublicProfile;
       <div style={{ marginTop: 24 }}>
         {tab === "stats" && (
           <div className="statistics">
-            {gameIds.map((game) => {
+            {gameIds.map((game, gi) => {
               const r = ratings.find((r) => r.game_id === game);
+              const played = r?.games_played ?? 0;
+              const wins = r?.wins ?? 0;
+              const losses = r?.losses ?? 0;
+              const winRate = played ? Math.round((wins / played) * 100) : 0;
               return (
-                <div className="card" key={game}>
+                <div className="card pg-in" key={game} style={{ ["--i" as string]: gi }}>
                   <div className="between">
                     <div className="flex">
                       <GameIcon game={game} size={28} />
@@ -200,22 +272,40 @@ function ProfileBody({ player, own = false }: { player: Profile | PublicProfile;
                   </div>
                   <div className="stat-grid">
                     {[
-                      { key: "games", value: r?.games_played ?? 0 },
-                      { key: "wins", value: r?.wins ?? 0 },
-                      { key: "losses", value: r?.losses ?? 0 },
-                      {
-                        key: "winRate",
-                        value: r?.games_played
-                          ? Math.round(((r.wins ?? 0) / r.games_played) * 100)
-                          : 0,
-                      },
+                      { key: "games", value: played },
+                      { key: "wins", value: wins },
+                      { key: "losses", value: losses },
+                      { key: "winRate", value: winRate },
                       { key: "best", value: r?.peak_rating ?? 1000 },
                     ].map((s) => (
                       <div key={s.key}>
                         <span className="label">{t(`profile.${s.key}`)}</span>
-                        <p>{s.value}</p>
+                        <p>{s.key === "best" ? s.value : <ScoreNumber value={s.value} />}</p>
                       </div>
                     ))}
+                  </div>
+                  <div className="pg-bars" aria-hidden="true">
+                    <div className="pg-bar-row">
+                      <span>{t("pages.winRate")}</span>
+                      <span className="pg-bar">
+                        <i style={{ ["--v" as string]: winRate / 100, ["--i" as string]: gi }} />
+                      </span>
+                      <b>{winRate}%</b>
+                    </div>
+                    <div className="pg-bar-row">
+                      <span>{t("pages.record")}</span>
+                      <span className="pg-bar split">
+                        {wins + losses > 0 && (
+                          <>
+                            <i style={{ ["--w" as string]: wins, ["--i" as string]: gi }} />
+                            <i style={{ ["--w" as string]: losses, ["--i" as string]: gi + 1 }} />
+                          </>
+                        )}
+                      </span>
+                      <b>
+                        {wins}×{losses}
+                      </b>
+                    </div>
                   </div>
                 </div>
               );
@@ -224,11 +314,11 @@ function ProfileBody({ player, own = false }: { player: Profile | PublicProfile;
         )}
         {tab === "medals" && (
           <div className="medal-grid">
-            {medals.all.map((m) => {
+            {medals.all.map((m, mi) => {
               const locked = !medals.own.some((o) => o.medal_id === m.id);
               return (
-                <div className="card medal-card" key={m.id}>
-                  <Medal rarity={m.rarity ?? "bronze"} locked={locked} />
+                <div className="card medal-card pg-in" key={m.id} style={{ ["--i" as string]: mi }}>
+                  <SpinMedal rarity={m.rarity ?? "bronze"} locked={locked} />
                   <strong>{t(m.name_key ?? "")}</strong>
                   <p>{t(m.description_key ?? "")}</p>
                   {locked && <span className="badge">{t("profile.locked")}</span>}
