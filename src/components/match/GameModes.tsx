@@ -207,8 +207,7 @@ function RankedQueue({
   const { join, leave, status, matchId } = mm;
   useEffect(() => {
     if (open && status === "idle") void join();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, status, join]);
   useEffect(() => {
     if (status !== "matched" || !matchId) return;
     const id = setTimeout(
@@ -242,6 +241,9 @@ function RankedQueue({
             <div className="ch-actions">
               <button type="button" className="btn cw-press" onClick={close}>
                 {t("common.close")}
+              </button>
+              <button type="button" className="btn cw-press" onClick={() => void mm.join()}>
+                {t("match.queue.retry")}
               </button>
               <button type="button" className="btn primary cw-press" onClick={onPlayBot}>
                 <Robot size={16} weight="bold" />
@@ -302,10 +304,24 @@ function ChallengeSheet({
   const navigate = useNavigate();
   const [code, setCode] = useState<string | null>(null);
   useEffect(() => {
+    if (!open) {
+      setCode(null);
+      setState({ s: "idle" });
+      return;
+    }
+    setCode(null);
+    setState({ s: "idle" });
+  }, [open]);
+  useEffect(() => {
     if (!code || !open) return;
-    return watchChallenge(code, (matchId) => {
-      void navigate({ to: "/partida/$id", params: { id: matchId } });
-    });
+    return watchChallenge(
+      code,
+      (matchId) => void navigate({ to: "/partida/$id", params: { id: matchId } }),
+      () => {
+        setCode(null);
+        setState({ s: "error", msg: "expired" });
+      },
+    );
   }, [code, open, navigate]);
   const create = async () => {
     setState({ s: "busy" });
@@ -318,20 +334,42 @@ function ChallengeSheet({
     }
   };
   const gameName = t(`games.${gameId}`);
+  const copyLink = async (url: string) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const field = document.createElement("textarea");
+        field.value = url;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (!copied) throw new Error("clipboard_unavailable");
+      }
+      toast.success(t("match.challenge.copied"));
+    } catch {
+      toast.error(t("common.error"));
+    }
+  };
   const share = async (url: string) => {
-    const text = t("match.challenge.shareText", { game: gameName });
+    const shareText = t("match.challenge.shareText", { game: gameName });
     if (navigator.share) {
       try {
-        await navigator.share({ title: "ClassWars", text, url });
+        await navigator.share({ title: "ClassWars", text: shareText, url });
         return;
-      } catch {
-        // cancelado: cai para copiar
+      } catch (error) {
+        // Fechar o seletor nativo é uma escolha do usuário, não uma falha de compartilhamento.
+        if (error instanceof DOMException && error.name === "AbortError") return;
       }
     }
     window.open(
-      `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
+      `https://wa.me/?text=${encodeURIComponent(`${shareText} ${url}`)}`,
       "_blank",
-      "noopener",
+      "noopener,noreferrer",
     );
   };
   return (
@@ -355,12 +393,7 @@ function ChallengeSheet({
               <button
                 type="button"
                 className="btn cw-press"
-                onClick={() => {
-                  navigator.clipboard
-                    ?.writeText(state.url)
-                    .then(() => toast.success(t("match.challenge.copied")))
-                    .catch(() => toast.error(t("common.error")));
-                }}
+                onClick={() => void copyLink(state.url)}
               >
                 <Copy size={16} weight="bold" />
                 {t("match.challenge.copyLink")}
@@ -374,7 +407,7 @@ function ChallengeSheet({
                 {t("match.challenge.share")}
               </button>
             </div>
-            <p className="help">{t("match.challenge.waiting")}</p>
+            <p className="help" role="status" aria-live="polite">{t("match.challenge.waiting")}</p>
           </>
         ) : (
           <>
@@ -382,7 +415,9 @@ function ChallengeSheet({
               <p className="muted" role="alert">
                 {state.msg === "unavailable"
                   ? t("match.challenge.unavailable")
-                  : t(`online.errors.${state.msg}`, { defaultValue: t("match.challenge.error") })}
+                  : state.msg === "expired"
+                    ? t("match.challenge.expired")
+                    : t(`online.errors.${state.msg}`, { defaultValue: t("match.challenge.error") })}
               </p>
             )}
             <button
