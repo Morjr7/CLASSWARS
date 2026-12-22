@@ -1893,3 +1893,101 @@ html[data-in-match="1"] main.ms-root {
     box-shadow: none;
   }
 }
+
+
+/* =====================================================================
+   CLASSWARS · game lobby polish
+   ===================================================================== */
+.lb-head {
+  align-items: flex-end;
+  margin-bottom: 34px;
+}
+.lb-head .muted { max-width: 54ch; line-height: 1.65; }
+.lb-title {
+  font-size: clamp(52px, 9vw, 104px);
+  letter-spacing: -.055em;
+}
+.lb-title::after { height: 5px; bottom: -11px; }
+.lb-grid { gap: 16px; }
+.lb-card {
+  min-height: 270px;
+  padding: 17px;
+  border-width: 1px;
+  border-radius: 15px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .1);
+  background:
+    radial-gradient(circle at 92% 12%, color-mix(in srgb, var(--lime) 8%, transparent), transparent 38%),
+    var(--surface-1);
+}
+.lb-card:hover, .lb-card:focus-visible {
+  border-color: var(--lime);
+  background:
+    radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--lime) 15%, transparent), transparent 42%),
+    var(--surface-1);
+  box-shadow: 0 12px 28px rgb(0 0 0 / .2), 0 0 0 1px var(--lime);
+}
+.lb-card::before {
+  width: 112px;
+  height: 112px;
+  border-radius: 18px;
+  opacity: .45;
+}
+.lb-num { font-size: 10px; letter-spacing: .16em; }
+.lb-art {
+  width: 76px;
+  height: 76px;
+  margin: 16px 0 13px;
+  filter: drop-shadow(0 7px 8px rgb(0 0 0 / .14));
+}
+.lb-card h3 {
+  font-size: clamp(22px, 2.4vw, 29px);
+  letter-spacing: -.035em;
+}
+.lb-stats {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top-style: solid;
+  gap: 5px 12px;
+}
+.lb-stats dt { letter-spacing: .12em; }
+.lb-stats dd { font-size: 13px; }
+.lb-rating strong { font-size: 20px; }
+.lb-go {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface-2);
+  transition: transform .2s ease, background .2s ease, color .2s ease;
+}
+.lb-card:hover .lb-go {
+  transform: translateX(3px);
+  background: var(--lime);
+  color: var(--on-lime);
+  border-color: var(--lime);
+}
+.lb-soon {
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: var(--surface-2);
+}
+@media (max-width: 767px) {
+  .lb-head { margin-bottom: 24px; }
+  .lb-title { font-size: clamp(48px, 14vw, 72px); }
+  .lb-grid { gap: 10px; }
+  .lb-card { min-height: 244px; padding: 13px; border-radius: 13px; }
+  .lb-art { width: 62px; height: 62px; margin: 13px 0 10px; }
+  .lb-card h3 { font-size: clamp(19px, 6vw, 24px); }
+  .lb-stats { padding-top: 9px; }
+}
+@media (max-width: 360px) {
+  .lb-grid { grid-template-columns: 1fr; }
+  .lb-card { min-height: 220px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-card, .lb-go { transition: none !important; }
+}
+
