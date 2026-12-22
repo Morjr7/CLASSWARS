@@ -176,3 +176,31 @@ export const BOARD_CSS = `
 .cwx-logo b{color:rgb(198 244 50 / .6);font-weight:900}
 .cwx-board{container-type:inline-size}
 `;
+
+/* Acessibilidade: mantém foco, seleção e xeque distinguíveis em temas de alto contraste do sistema. */
+@media (forced-colors: active) {
+  .cwx-sq:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  .cwx-sel {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  .cwx-last {
+    outline: 2px dashed CanvasText;
+    outline-offset: -2px;
+  }
+  .cwx-check,
+  .cwx-check-ring {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  .cwx-tool:focus-visible,
+  .cwx-nav:focus-visible,
+  .cwx-mv:focus-visible,
+  .cwx-promo-btn:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}
