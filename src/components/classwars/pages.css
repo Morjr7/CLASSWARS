@@ -2056,3 +2056,47 @@
   .friends-content { padding: 13px; }
   .friends-content .pg-friend-top { padding: 10px; gap: 9px; }
 }
+
+
+/* PERFIL — ficha de jogador e estatísticas por modalidade */
+.profile-page { max-width: 1160px; }
+.profile-page > .sticker { width: min(100%, 390px); margin: 0 auto 24px; }
+.profile-page .sticker-flip {
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto 12px;
+  min-height: 40px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+}
+.profile-page .player-card {
+  border: 1px solid var(--border-strong); border-radius: 20px;
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--lime) 13%, transparent), transparent 48%), linear-gradient(145deg, var(--surface-2), var(--surface-1) 60%);
+  box-shadow: 0 20px 48px rgb(0 0 0 / .2);
+}
+.profile-page .sticker-front { padding: 28px 22px; }
+.profile-page .sticker-front > .avatar { outline: 4px solid color-mix(in srgb, var(--lime) 70%, transparent); outline-offset: 5px; }
+.profile-page .sticker-front h2 { margin-top: 18px; font-size: clamp(25px, 4vw, 34px); letter-spacing: -.04em; }
+.profile-page .player-code { margin-top: 9px; padding: 9px 12px; border: 1px dashed var(--border-strong); border-radius: 10px; background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.profile-page .profile-actions { display: flex; justify-content: center; gap: 10px; margin: 0 auto 18px; }
+.profile-page > .tabs { width: fit-content; max-width: 100%; margin: 0 auto 22px; }
+.profile-page .statistics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.profile-page .statistics > .card {
+  min-width: 0; border-radius: 16px; border: 1px solid var(--border);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--text) 3%, transparent), transparent 60%), var(--surface-1);
+}
+.profile-page .statistics > .card h3 { font-size: clamp(15px, 2vw, 19px); }
+.profile-page .stat-grid { gap: 12px 8px; margin-top: 20px; padding-block: 14px; border-block: 1px solid var(--border); }
+.profile-page .stat-grid > div p { margin-top: 5px; font: 800 19px "JetBrains Mono", monospace; color: var(--lime-text); }
+.profile-page .pg-bar-row { gap: 9px; }
+.profile-page .medal-grid { gap: 13px; }
+.profile-page .medal-card { border-radius: 15px; border: 1px solid var(--border); background: var(--surface-1); }
+@media (min-width: 900px) {
+  .profile-page > .sticker { margin-bottom: 30px; }
+  .profile-page .statistics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .profile-page > .sticker { max-width: 340px; }
+  .profile-page .sticker-front { padding: 23px 17px; }
+  .profile-page .profile-actions { flex-wrap: wrap; }
+  .profile-page .profile-actions > * { flex: 1 1 130px; justify-content: center; }
+  .profile-page > .tabs { width: 100%; }
+  .profile-page .statistics { grid-template-columns: 1fr; gap: 10px; }
+  .profile-page .statistics > .card { padding: 16px; }
+}
