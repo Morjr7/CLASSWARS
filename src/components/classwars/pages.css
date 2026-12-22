@@ -1590,3 +1590,100 @@
     justify-content: center;
   }
 }
+
+
+/* =====================================================================
+   CLASSWARS · dashboard and social pages visual refinement
+   ===================================================================== */
+.pg-hero {
+  min-height: 126px;
+  padding: clamp(18px, 2.5vw, 26px);
+  border-width: 2px;
+  border-radius: 16px;
+  box-shadow: 5px 5px 0 var(--lime);
+  background:
+    linear-gradient(115deg, color-mix(in srgb, var(--lime) 7%, var(--surface-1)), var(--surface-1) 58%);
+}
+.pg-hero h1 { letter-spacing: -.04em; }
+.pg-xp {
+  max-width: none;
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / .1);
+}
+.pg-xp-top { gap: 14px; }
+.pg-level { border-radius: 11px; box-shadow: 0 3px 0 var(--lime-depth); }
+.pg-moves { gap: 14px; }
+.pg-move {
+  min-height: 166px;
+  padding: 18px;
+  border-width: 1px;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgb(0 0 0 / .09);
+}
+.pg-move[data-hot] {
+  border-width: 2px;
+  background: linear-gradient(145deg, var(--cw-soft-lime), var(--surface-1) 72%);
+  box-shadow: 4px 4px 0 var(--lime);
+}
+.pg-move-icon { width: 48px; height: 48px; border-radius: 13px; }
+.pg-move strong { font-size: 17px; }
+.pg-move p { max-width: 28em; font-size: 12px; line-height: 1.5; }
+.podium.pg-podium { gap: 14px; align-items: end; }
+.podium-col {
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .1);
+  padding: 18px 12px;
+}
+.podium-col.first {
+  border-color: color-mix(in srgb, var(--gold) 65%, var(--border));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 10%, var(--surface-1)), var(--surface-1));
+}
+.rank-table { overflow: hidden; border: 1px solid var(--border); }
+.rank-row { border-bottom: 1px solid var(--border); }
+.rank-row:last-child { border-bottom: 0; }
+.rank-row.pg-row[data-own] { border-radius: 0; }
+.own-rank.pg-own-bar { border: 1px solid var(--lime); border-radius: 12px; }
+.sticker .player-card {
+  border-radius: 18px;
+  box-shadow: 0 14px 36px rgb(0 0 0 / .18);
+}
+.sticker-flip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-1);
+  padding: 8px 13px;
+}
+.pg-friend-top {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface-1);
+}
+.pg-friend-actions { gap: 8px; }
+.pg-challenge { border-radius: 11px; box-shadow: 0 3px 0 var(--lime-depth); }
+.statistics .card.pg-in {
+  border-radius: 14px;
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .pg-hero { align-items: flex-start; gap: 13px; padding: 17px 14px; }
+  .pg-hero-avatar .avatar { width: 52px !important; height: 52px !important; }
+  .pg-hero h1 { font-size: clamp(25px, 7vw, 34px); }
+  .pg-xp { padding: 14px; margin-bottom: 20px; }
+  .pg-moves { gap: 9px; }
+  .pg-move { min-height: 148px; padding: 14px 12px; }
+  .pg-move-icon { width: 42px; height: 42px; }
+  .pg-move strong { font-size: 14px; }
+  .pg-move p { font-size: 11px; }
+  .podium.pg-podium { gap: 7px; }
+  .podium-col { padding: 14px 7px; min-width: 0; }
+  .pg-friend-top { align-items: flex-start; flex-wrap: wrap; }
+  .pg-friend-actions { flex-wrap: wrap; }
+}
+@media (max-width: 380px) {
+  .pg-moves { grid-template-columns: 1fr; }
+  .pg-move { min-height: 126px; }
+}
+
