@@ -7,13 +7,6 @@ import {
   ArrowRight,
   Trophy,
   UsersThree,
-  Robot,
-  Sword,
-  ChartLineUp,
-  Medal as MedalIcon,
-  Sun,
-  SunHorizon,
-  MoonStars,
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { usePlayer } from "@/hooks/use-player";
@@ -85,7 +78,6 @@ export function Home() {
       />
       <XpCard level={progress.level} current={progress.current} needed={progress.needed} />
       </div>
-      <NextMoves />
       <div className="home-dashboard-grid app-grid">
         <div className="stack home-main-column">
           <section className="card home-school-card">
@@ -121,16 +113,6 @@ export function Home() {
               <Link to="/jogar" className="ghost" aria-label={t("nav.play")}><ArrowUpRight size={16} /></Link>
             </div>
             <GameGrid />
-          </section>
-          <section className="card">
-            <div className="between">
-              <p className="label">{t("home.tournament")}</p>
-              <span className="badge">{t("common.example")}</span>
-            </div>
-            <h2 style={{ marginTop: 22, fontSize: 27 }}>{t("home.tournamentName")}</h2>
-            <p className="mono muted" style={{ marginTop: 12 }}>
-              {t("home.tournamentDate")}
-            </p>
           </section>
         </div>
         <aside className="stack home-side-column">
@@ -198,7 +180,7 @@ export function Home() {
     </main>
   );
 }
-/** Cartão de saudação: muda com a hora do dia, palavras sobem uma a uma, avatar quica. */
+/** Cabeçalho simples: boas-vindas e contexto do jogador. */
 function GreetingHero({
   name,
   avatar,
@@ -211,55 +193,28 @@ function GreetingHero({
   const { t } = useTranslation();
   const hour = new Date().getHours();
   const period = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
-  const Icon = period === "morning" ? Sun : period === "afternoon" ? SunHorizon : MoonStars;
-  const words = t("pages.heroLine", { name: "__N__" }).split(" ");
   return (
     <section className="pg-hero" aria-label={t("home.welcome")}>
-      <span className="pg-hero-chevrons" aria-hidden="true">
-        {[0, 1].map((i) => (
-          <svg key={i} viewBox="0 0 70 120" fill="currentColor">
-            <path d="M0 0h30l40 60-40 60H0l40-60Z" />
-          </svg>
-        ))}
-      </span>
       <span className="pg-hero-avatar">{avatar}</span>
       <div className="pg-hero-text">
-        <p className="label">
-          <span className="pg-sun" aria-hidden="true">
-            <Icon size={14} weight="fill" />
-          </span>
-          {t(`pages.${period}`)}
-        </p>
-        <h1>
-          {words.map((w, i) => (
-            <span
-              key={i}
-              className={`pg-word ${w.includes("__N__") ? "pg-name" : ""}`}
-              style={{ ["--i" as string]: i }}
-            >
-              {w.replace("__N__", name)}
-              {i < words.length - 1 ? "\u00a0" : ""}
-            </span>
-          ))}
-        </h1>
+        <p className="label">{t(`pages.${period}`)}</p>
+        <h1>{t("pages.heroLine", { name })}</h1>
         <p className="muted">{detail}</p>
       </div>
     </section>
   );
 }
-/** XP: barra enche e solta faíscas na ponta. */
+
+/** Progresso de nível sem efeitos decorativos. */
 function XpCard({ level, current, needed }: { level: number; current: number; needed: number }) {
   const { t } = useTranslation();
-  const pct = Math.min(100, Math.max(0, (current / Math.max(1, needed)) * 100));
   return (
     <section className="pg-xp">
       <div className="pg-xp-top">
         <span className="pg-level">{level}</span>
         <div className="pg-xp-label">
           <strong>{t("pages.xpTitle", { level })}</strong>
-          <span>
-            {t("pages.xpLeft", { count: Math.max(0, needed - current), next: level + 1 })}
-          </span>
+          <span>{t("pages.xpLeft", { count: Math.max(0, needed - current), next: level + 1 })}</span>
         </div>
         <span className="pg-xp-num">
           <ScoreNumber value={current} />/{needed}
@@ -267,73 +222,11 @@ function XpCard({ level, current, needed }: { level: number; current: number; ne
       </div>
       <div className="pg-xp-track">
         <ProgressBar value={current} max={needed} />
-        <span className="pg-sparks" style={{ left: `${pct}%` }} aria-hidden="true">
-          {SPARKS.map(([dx, dy], i) => (
-            <i
-              key={i}
-              style={{
-                ["--i" as string]: i,
-                ["--dx" as string]: `${dx}px`,
-                ["--dy" as string]: `${dy}px`,
-              }}
-            />
-          ))}
-        </span>
       </div>
     </section>
   );
 }
-const SPARKS: [number, number][] = [
-  [14, -18],
-  [22, -6],
-  [10, 14],
-  [-6, -20],
-  [26, 10],
-  [4, -26],
-  [18, 20],
-  [-10, 16],
-];
-const MOVES = [
-  { kind: "bot", to: "/jogar", icon: Robot },
-  { kind: "friend", to: "/amigos", icon: Sword },
-  { kind: "rank", to: "/ranking", icon: ChartLineUp },
-  { kind: "medal", to: "/perfil", icon: MedalIcon },
-] as const;
-/** "Próximo movimento": quatro atalhos que entram em cascata, cada ícone com seu jeito. */
-function NextMoves() {
-  const { t } = useTranslation();
-  return (
-    <section aria-label={t("pages.movesTitle")}>
-      <p className="label pg-moves-title">
-        <i aria-hidden="true" />
-        {t("pages.movesTitle")}
-      </p>
-      <div className="pg-moves">
-        {MOVES.map((m, i) => {
-          const Icon = m.icon;
-          return (
-            <Link
-              key={m.kind}
-              to={m.to}
-              className="pg-move"
-              data-kind={m.kind}
-              data-hot={i === 0 ? "1" : undefined}
-              style={{ ["--i" as string]: i }}
-            >
-              <span className="pg-move-icon" aria-hidden="true">
-                <Icon size={26} weight="bold" />
-              </span>
-              <ArrowUpRight className="pg-move-go" size={16} aria-hidden="true" />
-              <strong>{t(`pages.moves.${m.kind}.title`)}</strong>
-              <p>{t(`pages.moves.${m.kind}.copy`)}</p>
-              <span className="pg-move-tag">{t(`pages.moves.${m.kind}.tag`)}</span>
-            </Link>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
+
 export function Play() {
   const { t } = useTranslation();
   return (
