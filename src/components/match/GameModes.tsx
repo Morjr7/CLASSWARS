@@ -141,10 +141,31 @@ export function GameModes({
                   <button
                     key={l}
                     type="button"
+                    id={`gm-level-${l}`}
                     role="radio"
                     aria-checked={level === l}
+                    tabIndex={level === l ? 0 : -1}
                     className="gm-level cw-press"
                     onClick={() => setLevel(l)}
+                    onKeyDown={(event) => {
+                      const current = LEVELS.indexOf(level);
+                      let next = current;
+                      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                        next = (current + 1) % LEVELS.length;
+                      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                        next = (current - 1 + LEVELS.length) % LEVELS.length;
+                      } else if (event.key === "Home") {
+                        next = 0;
+                      } else if (event.key === "End") {
+                        next = LEVELS.length - 1;
+                      } else {
+                        return;
+                      }
+                      event.preventDefault();
+                      const nextLevel = LEVELS[next];
+                      setLevel(nextLevel);
+                      document.getElementById(`gm-level-${nextLevel}`)?.focus();
+                    }}
                   >
                     <span className="gm-bars" aria-hidden="true">
                       {[0, 1, 2].map((b) => (
@@ -254,7 +275,7 @@ function RankedQueue({
             </div>
           </>
         ) : mm.status === "matched" ? (
-          <p className="qu-found display">{t("match.queue.found")}</p>
+          <p className="qu-found display" role="status" aria-live="assertive">{t("match.queue.found")}</p>
         ) : (
           <>
             <div className="qu-radar" aria-hidden="true">
@@ -369,7 +390,7 @@ function ChallengeSheet({
         return;
       } catch (error) {
         // Fechar o seletor nativo é uma escolha do usuário, não uma falha de compartilhamento.
-        if (error instanceof DOMException && error.name === "AbortError") return;
+        if (error instanceof Error && error.name === "AbortError") return;
       }
     }
     window.open(
