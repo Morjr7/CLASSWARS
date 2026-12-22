@@ -36,6 +36,13 @@
       "when": 1797859688219,
       "tag": "0004_painel_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797901049467,
+      "tag": "0005_apply_pending_github_migrations",
+      "breakpoints": true
     }
   ]
 }

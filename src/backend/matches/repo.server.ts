@@ -14,6 +14,8 @@ const seats = (v: number[] | null | undefined): Seat[] => (v ?? []).filter((x): 
 const pair = (v: number[] | null | undefined): [number, number] | null =>
   v && v.length === 2 ? [Number(v[0]), Number(v[1])] : null;
 const json = (v: unknown): Json => (v === undefined ? null : (v as Json));
+// O gerador marca parâmetros de funções SQL como obrigatórios mesmo quando a função aceita NULL.
+const nullableRpcArg = <T>(value: T | null): T => value as T;
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
   if (res.error) {
@@ -74,10 +76,10 @@ export function createSupabaseRepo(db: Admin): MatchRepo {
     async createMatch(a) {
       check(
         await db.rpc("match_create", {
-          p_match_id: a.matchId, p_game_id: a.gameId, p_mode: a.mode, p_player1: a.player1, p_player2: a.player2,
-          p_bot_level: a.botLevel, p_rated: a.rated, p_seed: a.seed, p_seed_hash: a.seedHash, p_state: json(a.state),
-          p_turn_seat: a.turnSeat, p_pending: a.pendingSeats, p_deadline: isoOrNull(a.deadline), p_clock_kind: a.clockKind,
-          p_clocks: a.clocksMs, p_view0: json(a.views[0]), p_view1: json(a.views[1]), p_rematch_of: a.rematchOf,
+          p_match_id: a.matchId, p_game_id: a.gameId, p_mode: a.mode, p_player1: a.player1, p_player2: nullableRpcArg(a.player2),
+          p_bot_level: nullableRpcArg(a.botLevel), p_rated: a.rated, p_seed: a.seed, p_seed_hash: a.seedHash, p_state: json(a.state),
+          p_turn_seat: nullableRpcArg(a.turnSeat), p_pending: a.pendingSeats, p_deadline: nullableRpcArg(isoOrNull(a.deadline)), p_clock_kind: a.clockKind,
+          p_clocks: a.clocksMs, p_view0: json(a.views[0]), p_view1: json(a.views[1]), p_rematch_of: nullableRpcArg(a.rematchOf),
         }),
       );
     },
@@ -118,10 +120,10 @@ export function createSupabaseRepo(db: Admin): MatchRepo {
     async commit(a) {
       const v = check(
         await db.rpc("match_commit", {
-          p_match_id: a.matchId, p_expected_version: a.expectedVersion, p_state: json(a.state), p_turn_seat: a.turnSeat,
+          p_match_id: a.matchId, p_expected_version: a.expectedVersion, p_state: json(a.state), p_turn_seat: nullableRpcArg(a.turnSeat),
           p_pending: a.pendingSeats, p_turn_started_at: new Date(a.turnStartedAt).toISOString(),
-          p_phase_started_at: new Date(a.phaseStartedAt).toISOString(), p_deadline: isoOrNull(a.deadline), p_clocks: a.clocksMs,
-          p_move_seat: a.moveSeat, p_move_kind: a.moveKind, p_move: json(a.move), p_view0: json(a.views[0]), p_view1: json(a.views[1]),
+          p_phase_started_at: new Date(a.phaseStartedAt).toISOString(), p_deadline: nullableRpcArg(isoOrNull(a.deadline)), p_clocks: a.clocksMs,
+          p_move_seat: nullableRpcArg(a.moveSeat), p_move_kind: a.moveKind, p_move: json(a.move), p_view0: json(a.views[0]), p_view1: json(a.views[1]),
           p_status: a.status, p_result: json(a.result),
         }),
       );
@@ -131,9 +133,9 @@ export function createSupabaseRepo(db: Admin): MatchRepo {
     async finalize(a) {
       const ok = check(
         await db.rpc("match_finalize", {
-          p_match_id: a.matchId, p_status: a.status, p_result: a.result, p_reason: a.reason, p_winner_seat: a.winnerSeat, p_rated: a.rated,
-          p_r0_before: a.ratingsBefore[0], p_r0_after: a.ratingsAfter[0], p_r1_before: a.ratingsBefore[1], p_r1_after: a.ratingsAfter[1],
-          p_points0: a.points[0], p_points1: a.points[1], p_xp0: a.xp[0], p_xp1: a.xp[1], p_count_stats: a.countStats,
+          p_match_id: a.matchId, p_status: a.status, p_result: nullableRpcArg(a.result), p_reason: a.reason, p_winner_seat: nullableRpcArg(a.winnerSeat), p_rated: a.rated,
+          p_r0_before: nullableRpcArg(a.ratingsBefore[0]), p_r0_after: nullableRpcArg(a.ratingsAfter[0]), p_r1_before: nullableRpcArg(a.ratingsBefore[1]), p_r1_after: nullableRpcArg(a.ratingsAfter[1]),
+          p_points0: nullableRpcArg(a.points[0]), p_points1: nullableRpcArg(a.points[1]), p_xp0: a.xp[0], p_xp1: a.xp[1], p_count_stats: a.countStats,
         }),
       );
       return !!ok;
