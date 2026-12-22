@@ -1969,23 +1969,6 @@ export type Database = {
         Returns: Json
       }
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
-      admin_inbox: {
-        Args: { _before?: string; _limit?: number }
-        Returns: Json
-      }
-      admin_mark_read: { Args: { _id?: string; _kind: string }; Returns: Json }
-      admin_set_role: {
-        Args: { _on: boolean; _role: string; _target: string }
-        Returns: Json
-      }
-      admin_set_staff_school: {
-        Args: { _on: boolean; _target: string }
-        Returns: Json
-      }
-      admin_unread_count: { Args: Record<PropertyKey, never>; Returns: number }
-      admin_user_flags: { Args: { _user: string }; Returns: Json }
-      is_staff_school: { Args: { _school: string }; Returns: boolean }
-      staff_school_id: { Args: Record<PropertyKey, never>; Returns: string }
       admin_reply_ticket: {
         Args: { _body: string; _status?: string; _ticket: string }
         Returns: Json
