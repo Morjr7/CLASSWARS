@@ -4,7 +4,7 @@
  * (também em public/robots.txt e public/sitemap.xml).
  */
 export const SITE_URL: string =
-  (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") || "https://classwars.lovable.app";
+  (import.meta.env["VITE_SITE_URL"] as string | undefined)?.replace(/\/$/, "") || "https://classwars.lovable.app";
 export const OG_IMAGE = `${SITE_URL}/og.png`;
 
 export function pageHead({
