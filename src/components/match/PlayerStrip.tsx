@@ -98,7 +98,9 @@ export function PlayerStrip({
   thinking,
   readClock,
   config,
+  hideLevel = false,
 }: {
+  hideLevel?: boolean | undefined;
   player: PlayerInfo | null;
   seat: Seat;
   me: boolean;
@@ -110,7 +112,9 @@ export function PlayerStrip({
   const { t } = useTranslation();
   const name = player
     ? player.bot
-      ? `${t("match.screen.computer")} · ${t(`match.levels.${player.botLevel ?? "medio"}`)}`
+      ? hideLevel
+        ? t("match.screen.computer")
+        : `${t("match.screen.computer")} · ${t(`match.levels.${player.botLevel ?? "medio"}`)}`
       : shortName(player.publicName)
     : t("match.screen.loading");
   return (

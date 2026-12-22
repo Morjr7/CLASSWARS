@@ -2981,10 +2981,12 @@ html[data-in-match="1"] main {
 @keyframes fx-ring-static { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 .cw-burst-layer { display: none; }
 .fx-nope { animation: fx-nope 420ms both; outline: 2px solid var(--danger); }
-.app-main { animation: fx-rise var(--t-base) var(--ease-out) both; }
+/* Entrada da página curta: a troca de aba tem que parecer instantânea (< 300 ms visível). */
+@keyframes fx-page-in { from { opacity: 0.4; transform: translateY(6px); } }
+.app-main { animation: fx-page-in 160ms var(--ease-out) both; }
 .cw-reveal[data-reveal="wait"] { opacity: 0; }
 .cw-reveal[data-reveal="in"] { animation: fx-rise var(--t-slow) var(--ease-out) var(--reveal-delay, 0ms) both; }
-:is(.setting-row, .friend-row, .notification-row, .rank-row, .lb-card, .rs-row, .fx-stagger > *) { animation: fx-rise 360ms var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 8) * 40ms); }
+:is(.setting-row, .friend-row, .notification-row, .rank-row, .lb-card, .rs-row, .fx-stagger > *) { animation: fx-rise 220ms var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 6) * 25ms); }
 .nav-icon { display: inline-flex; position: relative; z-index: 1; }
 .nav-label { position: relative; z-index: 1; }
 @media (min-width: 768px) { .nav-item[aria-current="page"] > .nav-icon { animation: fx-hop-squash 520ms var(--ease-out) both; } }

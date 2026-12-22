@@ -390,33 +390,31 @@ export function CardBack({
         strokeOpacity="0.35"
         strokeWidth="1"
       />
-      {/* ESPAÇO DA MARCA: substituir este grupo pelo logo oficial ClassWars */}
-      <g data-brand-slot="classwars">
+      {/* marca ClassWars: CLASS + W (lime) + ARS, girada no centro */}
+      <g data-brand-slot="classwars" transform="rotate(-58 50 70)">
         <rect
-          x="24"
-          y="46"
-          width="52"
-          height="48"
-          rx="3"
+          x="-4"
+          y="60"
+          width="108"
+          height="20"
+          rx="2"
           fill="#0d0d0d"
           stroke="#ffffff"
           strokeOpacity="0.8"
-          strokeWidth="1.4"
+          strokeWidth="1.2"
         />
-        <path
-          d="M45 58 A13 13 0 1 0 45 82"
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth="5"
-          strokeLinecap="square"
-        />
-        <path
-          d="M47 60 L53 80 L58 68 L63 80 L69 60"
-          fill="none"
-          stroke="#c8f135"
-          strokeWidth="4.2"
-          strokeLinejoin="miter"
-        />
+        <text
+          x="50"
+          y="75.2"
+          textAnchor="middle"
+          fontFamily="'Arial Black', 'Helvetica Neue', Arial, sans-serif"
+          fontWeight="900"
+          fontSize="13"
+          letterSpacing="0.4"
+          fill="#ffffff"
+        >
+          CLASS<tspan fill="#c6f432">W</tspan>ARS
+        </text>
       </g>
     </svg>
   );

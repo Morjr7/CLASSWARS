@@ -17,6 +17,8 @@ import { SoundToggle } from "@/components/classwars/sound-toggle";
 export const RECONNECT_MS = 60_000;
 /** Jogos com sorteio (cartas, peças, frota) que podem ser verificados no fim. */
 const LUCK_GAMES: string[] = ["domino", "batalha-naval", "truco-paulista", "truco-mineiro"];
+/** Jogos de sorte sem nível de robô (o dono pediu): só "Computador". */
+export const NO_LEVEL_GAMES: string[] = ["domino", "truco-paulista", "truco-mineiro"];
 
 export interface MatchScreenProps {
   definition: GameDefinition;
@@ -52,9 +54,10 @@ export function MatchScreen({
       ? t("match.screen.computer")
       : shortName(opp.publicName)
     : t("match.screen.computer");
+  const hideLevel = NO_LEVEL_GAMES.includes(definition.id);
   const modeLabel = t(`match.modeLabel.${mode}`, {
-    level: botLevel ? t(`match.levels.${botLevel}`) : "",
-  });
+    level: botLevel && !hideLevel ? t(`match.levels.${botLevel}`) : "",
+  }).replace(/\s*·\s*$/, "");
 
   // ----- Entrada VS (uma vez por partida; volta a aparecer na revanche) -----
   const [showIntro, setShowIntro] = useState(
@@ -231,6 +234,7 @@ export function MatchScreen({
             player={opp}
             seat={other}
             me={false}
+            hideLevel={hideLevel}
             active={theirTurn}
             thinking={source.thinking}
             readClock={source.readClock}
@@ -335,6 +339,7 @@ export function MatchScreen({
           opponent={opp}
           gameName={gameName}
           modeLabel={modeLabel}
+          hideLevel={hideLevel}
           onDone={() => {
             setShowIntro(false);
             source.begin?.();

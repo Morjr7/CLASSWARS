@@ -117,8 +117,9 @@
   border-radius: 10px;
   background: var(--surface-1);
   overflow: hidden;
-  animation: cw-rise 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
-  animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+  /* Entrada curta: o lobby tem que aparecer na hora (antes: 0,55 s + até 430 ms de atraso). */
+  animation: cw-rise 0.26s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  animation-delay: calc(min(var(--i, 0), 5) * 25ms);
   transition:
     border-color 0.2s,
     transform 0.22s cubic-bezier(0.3, 0.7, 0.4, 1.4),
@@ -442,8 +443,8 @@
   background: var(--surface-1);
   color: var(--text);
   overflow: hidden;
-  animation: cw-rise 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
-  animation-delay: calc(var(--i, 0) * 80ms + 120ms);
+  animation: cw-rise 0.26s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
 }
 .gm-mode:hover {
   border-color: var(--text-3);

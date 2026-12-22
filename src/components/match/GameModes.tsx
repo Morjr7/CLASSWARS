@@ -39,6 +39,7 @@ export function GameModes({
   const [sheet, setSheet] = useState<"" | "ranked" | "friend">("");
   const [botOpen, setBotOpen] = useState(false);
   const [level, setLevel] = useState<BotLevel>("medio");
+  const noLevel = gameId === "domino" || gameId === "truco-paulista" || gameId === "truco-mineiro";
   const luckLevels = t("match.lobby.luckLevels", { returnObjects: true }) as string[];
   useEffect(() => preloadGame(gameId), [gameId]);
 
@@ -112,7 +113,15 @@ export function GameModes({
             disabled={!ready}
             aria-expanded={botOpen}
             aria-controls="gm-levels"
-            onClick={() => setBotOpen((o) => !o)}
+            onClick={() =>
+              noLevel
+                ? void navigate({
+                    to: "/jogar/$jogo/computador",
+                    params: { jogo: gameId },
+                    search: { nivel: "medio" },
+                  })
+                : setBotOpen((o) => !o)
+            }
           >
             <span className="gm-mode-icon">
               <Robot size={26} weight="bold" />
@@ -125,7 +134,8 @@ export function GameModes({
           </button>
           {ready && (
             <div className="gm-levels" id="gm-levels">
-              <p className="label">{t("match.levels.title")}</p>
+              {!noLevel && <p className="label">{t("match.levels.title")}</p>}
+              {!noLevel && (
               <div className="gm-level-grid" role="radiogroup" aria-label={t("match.levels.title")}>
                 {LEVELS.map((l, i) => (
                   <button
@@ -146,6 +156,7 @@ export function GameModes({
                   </button>
                 ))}
               </div>
+              )}
               <button
                 type="button"
                 className="btn primary gm-start cw-press cw-cta"
@@ -153,7 +164,7 @@ export function GameModes({
                   void navigate({
                     to: "/jogar/$jogo/computador",
                     params: { jogo: gameId },
-                    search: { nivel: level },
+                    search: { nivel: noLevel ? "medio" : level },
                   })
                 }
               >

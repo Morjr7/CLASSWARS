@@ -20,7 +20,9 @@ export function VersusIntro({
   modeLabel,
   countdown = true,
   onDone,
+  hideLevel = false,
 }: {
+  hideLevel?: boolean | undefined;
   me: PlayerInfo | null;
   opponent: PlayerInfo | null;
   gameName: string;
@@ -83,7 +85,9 @@ export function VersusIntro({
   const plate = (p: PlayerInfo | null) => {
     const name = p
       ? p.bot
-        ? `${t("match.screen.computer")} · ${t(`match.levels.${p.botLevel ?? "medio"}`)}`
+        ? hideLevel
+          ? t("match.screen.computer")
+          : `${t("match.screen.computer")} · ${t(`match.levels.${p.botLevel ?? "medio"}`)}`
         : shortName(p.publicName)
       : "—";
     return (

@@ -10,6 +10,11 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Pré-carrega rota (código + loaders) ao passar o mouse/tocar no link: o clique já encontra tudo pronto.
+    defaultPreload: "intent",
+    // Se algo ainda demorar, mostra o carregamento logo em vez de congelar a página antiga.
+    defaultPendingMs: 150,
+    defaultPendingMinMs: 0,
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
   });

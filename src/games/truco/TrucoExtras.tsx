@@ -24,7 +24,9 @@ export function useTableContext(): { bot: boolean; level: BotLevel | null; scene
         : path.includes("/computador")
           ? "medio"
           : null;
-    return { bot: !path.includes("/online"), level, scene: level ? SCENE[level] : "quadra" };
+    // Truco é jogo de sorte: sem nível visível; a mesa fica sempre no boteco.
+    void SCENE;
+    return { bot: !path.includes("/online"), level, scene: "boteco" };
   }, []);
 }
 
@@ -98,7 +100,7 @@ export function SceneArt({ scene }: { scene: TrucoScene }) {
 const chip =
   "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/25 bg-black/75 px-1.5 py-px text-[9px] font-extrabold uppercase tracking-[0.06em] text-[#f2f2ee]";
 
-export function TableBadges({ bot, level, scene }: { bot: boolean; level: BotLevel | null; scene: TrucoScene }) {
+export function TableBadges({ bot, scene }: { bot: boolean; level: BotLevel | null; scene: TrucoScene }) {
   const { t } = useTranslation();
   return (
     <div className="pointer-events-none absolute bottom-1 left-1 right-1 z-[5] flex flex-wrap justify-between gap-1">
@@ -108,7 +110,6 @@ export function TableBadges({ bot, level, scene }: { bot: boolean; level: BotLev
       </span>
       <span className={chip}>
         {t(`truco.scene.${scene}`)}
-        {level ? <b className="text-[color:var(--lime)]">· {t(`truco.level.${level}`)}</b> : null}
       </span>
     </div>
   );
