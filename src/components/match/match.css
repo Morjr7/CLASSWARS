@@ -1783,3 +1783,8 @@ html[data-in-match="1"] main.ms-root {
     justify-content: center;
   }
 }
+
+/* Coluna lateral: o nome do adversário ("Computador · Médio") não pode ser cortado. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .ms-side .ms-name { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; }
+}

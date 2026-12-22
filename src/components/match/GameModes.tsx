@@ -123,7 +123,7 @@ export function GameModes({
             </span>
             <CaretRight className="gm-arrow" size={22} />
           </button>
-          {botOpen && ready && (
+          {ready && (
             <div className="gm-levels" id="gm-levels">
               <p className="label">{t("match.levels.title")}</p>
               <div className="gm-level-grid" role="radiogroup" aria-label={t("match.levels.title")}>

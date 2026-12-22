@@ -1,0 +1,11 @@
+[
+  {
+    "width": 390,
+    "route": "/jogar/domino",
+    "finalUrl": "/jogar/domino",
+    "status": "ok",
+    "horizontalOverflow": false,
+    "errors": [],
+    "clicked": 5
+  }
+]

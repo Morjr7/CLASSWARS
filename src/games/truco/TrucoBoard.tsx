@@ -18,6 +18,16 @@ import { isRedSuit, manilhaName, rankOf, suitOf, type Card, type ManilhaRule } f
 import type { TrucoMove, TrucoView, ViewHandEnd, ViewPlay, ViewRound } from "./core";
 import { CardBack, PlayingCard, SuitShape } from "./CardArt";
 import { trucoPhraseKey, type TrucoPhrase } from "./phrases";
+import {
+  ChatButton,
+  LastHandScreen,
+  MyBubble,
+  SceneArt,
+  TableBadges,
+  ThinkingDots,
+  useTableContext,
+  type ChatPick,
+} from "./TrucoExtras";
 
 const other = (s: Seat): Seat => (s === 0 ? 1 : 0);
 
@@ -529,20 +539,8 @@ function BigButton({
         <motion.span
           key="pulse"
           className={`flex min-w-0 items-center ${compact ? "flex-col gap-0.5" : "gap-2"}`}
-          animate={
-            compact
-              ? { scale: [1, 1.08, 1], rotate: [0, -2, 2, 0] }
-              : {
-                  scale: [1, 1.14, 1.04, 1.12, 1],
-                  rotate: [0, -5, 5, -4, 4, -2, 0],
-                  x: [0, -3, 3, -2, 2, 0],
-                }
-          }
-          transition={{
-            duration: compact ? 0.9 : 1.1,
-            repeat: Infinity,
-            repeatDelay: compact ? 0.7 : 0.35,
-          }}
+          animate={{ scale: [1, 1.05, 1] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: [0.65, 0, 0.35, 1] }}
         >
           {icon}
           <span className="truncate leading-none">{children}</span>
@@ -560,8 +558,8 @@ function BigButton({
         <motion.span
           aria-hidden="true"
           className="pointer-events-none absolute -inset-[3px] rounded-[var(--r-md)] border-[3px] border-[var(--lime)]"
-          animate={{ opacity: [0.9, 0], scale: [1, 1.18] }}
-          transition={{ duration: 1.2, repeat: Infinity, ease: "easeOut" }}
+          animate={{ opacity: [0.8, 0], scale: [1, 1.12] }}
+          transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 1.1, ease: "easeOut" }}
         />
       )}
       <AnimatePresence>
@@ -710,6 +708,20 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
     [],
   );
 
+  const ctx = useTableContext();
+  const [myPick, setMyPick] = useState<{ k: number; p: ChatPick } | null>(null);
+  useEffect(() => {
+    if (!myPick) return;
+    const off = setTimeout(() => setMyPick(null), 1900);
+    const reply =
+      myPick.k % 2 === 0
+        ? setTimeout(() => say(`r${myPick.k}`, ["medo", "vem", "correNao", "boa"]), 1000)
+        : null;
+    return () => {
+      clearTimeout(off);
+      if (reply) clearTimeout(reply);
+    };
+  }, [myPick, say]);
   const showing = ended ?? null;
   const dealt =
     !!showing || (arrivals.hand === view.handNo && arrivals.slots.length === 3);
@@ -810,6 +822,9 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
           <span className="text-xs font-bold uppercase tracking-[0.14em]">
             {t("truco.opponent")}
           </span>
+          {view.turn === opp && !view.result && !showing && (
+            <ThinkingDots label={t("truco.thinking")} />
+          )}
           <span className="relative">
             <AnimatePresence>
               {bubble && (
@@ -878,7 +893,7 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
 
       {/* Mesa */}
       <motion.div
-        className="relative mx-3 my-2 overflow-hidden rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[#0c0c0c] p-2"
+        className="relative mx-3 my-2 overflow-hidden rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[#0c0c0c] p-2 pb-6"
         animate={
           shout && !reduce
             ? (() => {
@@ -889,9 +904,11 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
         }
         transition={{ duration: 0.18, delay: 0.3 }}
       >
+        <SceneArt scene={ctx.scene} />
+        <TableBadges bot={ctx.bot} level={ctx.level} scene={ctx.scene} />
         {/* linhas finas da mesa */}
         <div
-          className="pointer-events-none absolute inset-[6px] rounded-[6px] border border-white/10"
+          className="pointer-events-none absolute inset-[6px] rounded-[8px] border-2 border-white/20"
           aria-hidden="true"
         />
         <div
@@ -999,19 +1016,19 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
           </div>
         )}
 
-        {view.special &&
-          view.special !== "iron" &&
-          view.phase === "decide" &&
-          !showing &&
-          !reduce && (
-            <motion.div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-10 rounded-[var(--r-md)]"
-              style={{ boxShadow: "inset 0 0 60px 18px rgba(0,0,0,0.85)" }}
-              animate={{ opacity: [0.55, 1, 0.7, 1, 0.55], scale: [1, 1.012, 1, 1.008, 1] }}
-              transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
+        <AnimatePresence>
+          {view.special === "last" && view.phase === "decide" && !showing && !specialBanner && dealt && (
+            <LastHandScreen
+              key={`lh${view.handNo}`}
+              title={lastName}
+              hand={view.hand}
+              mine={view.decider === seat}
+              stake={view.lastHandStake}
+              base={view.ladder[0] ?? 1}
+              score={[view.score[seat], view.score[opp]]}
             />
           )}
+        </AnimatePresence>
         <AnimatePresence>
           {shout && (
             <Shout
@@ -1161,8 +1178,9 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
                 </div>
                 <motion.div
                   className="font-mono text-lg font-bold"
-                  animate={reduce ? {} : { scale: [1, 1.18, 1] }}
-                  transition={{ delay: 1.2, duration: 0.7, repeat: Infinity, repeatDelay: 0.5 }}
+                  initial={reduce ? false : { scale: 0.6 }}
+                  animate={{ scale: [0.6, 1.15, 1] }}
+                  transition={{ delay: 0.9, duration: 0.42 }}
                 >
                   {t("truco.result.score", { a: view.score[seat], b: view.score[opp] })}
                 </motion.div>
@@ -1203,6 +1221,11 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
         className="relative flex h-[136px] items-end justify-center gap-2 px-3 pb-1 pt-3 sm:h-[176px]"
         aria-label={t("truco.yourHand")}
       >
+        <span className="pointer-events-none absolute left-1/2 top-0 z-40 -translate-x-1/2 -translate-y-1/2">
+          <AnimatePresence>
+            {myPick && <MyBubble key={myPick.k} pick={myPick.p} />}
+          </AnimatePresence>
+        </span>
         {!showing &&
           view.hand.map((c, slot) => {
             if (
@@ -1392,6 +1415,7 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
                 {t("truco.action.cover")}
               </motion.button>
             )}
+            <ChatButton onPick={(p) => setMyPick((o) => ({ k: (o?.k ?? 0) + 1, p }))} />
           </>
         )}
       </div>
