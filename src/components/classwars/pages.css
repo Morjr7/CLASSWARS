@@ -2100,3 +2100,347 @@
   .profile-page .statistics { grid-template-columns: 1fr; gap: 10px; }
   .profile-page .statistics > .card { padding: 16px; }
 }
+
+
+/* =====================================================================
+   CLASSWARS · layout pass 03
+   Hierarquia, ritmo vertical, superfícies e estados responsivos.
+   ===================================================================== */
+.home-dashboard,
+.ranking-page,
+.friends-page,
+.profile-page {
+  --page-section-space: clamp(22px, 3vw, 34px);
+}
+.home-dashboard > .home-dashboard-grid,
+.home-dashboard > [aria-label],
+.home-dashboard .home-games-section,
+.ranking-page .ranking-results,
+.friends-page .friends-content,
+.profile-page .statistics {
+  scroll-margin-top: 96px;
+}
+.home-dashboard .home-section-heading,
+.home-dashboard .home-games-heading {
+  align-items: end;
+}
+.home-dashboard .home-section-heading .label,
+.home-dashboard .home-games-heading .label {
+  margin-bottom: 7px;
+  letter-spacing: .12em;
+}
+.home-dashboard .home-school-card,
+.home-dashboard .home-leaderboard-card,
+.home-dashboard .home-friends-card {
+  position: relative;
+  overflow: hidden;
+}
+.home-dashboard .home-school-card::before,
+.home-dashboard .home-leaderboard-card::before,
+.home-dashboard .home-friends-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: color-mix(in srgb, var(--lime) 72%, transparent);
+  opacity: .7;
+}
+.home-dashboard .home-school-card > .home-section-heading,
+.home-dashboard .home-leaderboard-card > .between:first-child,
+.home-dashboard .home-friends-card > .home-section-heading {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.home-dashboard .home-school-card > .between {
+  align-items: center;
+  min-height: 54px;
+}
+.home-dashboard .home-school-card .score-number {
+  font-size: clamp(28px, 3vw, 38px);
+}
+.home-dashboard .home-games-section {
+  padding-top: 5px;
+}
+.home-dashboard .home-game-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-width: 1px;
+  box-shadow: 0 7px 20px rgb(0 0 0 / .1);
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.home-dashboard .home-game-card:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-dashboard .home-game-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--lime);
+    box-shadow: 0 15px 30px rgb(0 0 0 / .18);
+  }
+}
+.home-dashboard .home-game-card .game-arrow {
+  transition: transform .2s ease, color .2s ease;
+}
+.home-dashboard .home-game-card:hover .game-arrow {
+  color: var(--lime-text);
+  transform: translate(3px, -3px);
+}
+.home-dashboard .home-side-column {
+  gap: 16px;
+}
+.home-dashboard .home-leaderboard-card .friend-row {
+  padding-inline: 3px;
+}
+.home-dashboard .home-friends-card .flex:has(> a) {
+  gap: 12px;
+}
+.home-dashboard .home-friends-card a:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+/* Cabeçalhos e filtros: mesma grelha e mesma escala nas páginas internas. */
+.ranking-page .ranking-intro,
+.friends-page .friends-intro {
+  box-shadow: 0 12px 30px rgb(0 0 0 / .1);
+}
+.ranking-page .ranking-intro h1,
+.friends-page .friends-intro h1 {
+  line-height: .96;
+  letter-spacing: -.055em;
+}
+.ranking-page .ranking-filter-panel {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px;
+  padding: 18px;
+}
+.ranking-page .ranking-filter-panel label {
+  min-width: 0;
+}
+.ranking-page .ranking-results {
+  display: grid;
+  gap: 22px;
+}
+.ranking-results .pg-podium {
+  width: min(100%, 900px);
+}
+.ranking-results .rank-table {
+  box-shadow: 0 12px 32px rgb(0 0 0 / .1);
+}
+.ranking-results .rank-row {
+  transition: background .16s ease;
+}
+.ranking-results .rank-row:focus-within,
+.ranking-results .rank-row:hover {
+  background: color-mix(in srgb, var(--lime) 5%, var(--surface-1));
+}
+.ranking-results .rank-row[data-own] {
+  position: relative;
+}
+.ranking-results .rank-row[data-own]::after {
+  content: "VOCÊ";
+  justify-self: end;
+  grid-column: 2;
+  grid-row: 1;
+  margin-right: 4px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--lime);
+  color: var(--on-lime);
+  font: 800 8px "JetBrains Mono", monospace;
+  letter-spacing: .08em;
+}
+.ranking-results .rank-row[data-own] > .points {
+  grid-column: 3;
+}
+.ranking-page .own-rank {
+  border: 1px solid color-mix(in srgb, var(--lime) 55%, var(--border));
+  box-shadow: 0 8px 20px rgb(0 0 0 / .08);
+}
+
+/* Social: cabeçalho, navegação e lista com leitura mais clara. */
+.friends-page .friends-intro {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+.friends-page .friends-intro::after {
+  content: "SOCIAL";
+  position: absolute;
+  right: 18px;
+  bottom: -23px;
+  color: color-mix(in srgb, var(--text) 5%, transparent);
+  font: 900 clamp(54px, 10vw, 112px)/1 "Archivo", sans-serif;
+  letter-spacing: -.08em;
+  pointer-events: none;
+}
+.friends-page .friends-intro > * {
+  position: relative;
+  z-index: 1;
+}
+.friends-page > .tabs {
+  margin-bottom: 18px;
+}
+.friends-page .friends-content {
+  min-height: 260px;
+}
+.friends-content .pg-friend {
+  padding-block: 9px;
+}
+.friends-content .pg-friend-top {
+  box-shadow: 0 3px 12px rgb(0 0 0 / .04);
+}
+.friends-content .pg-friend-top .avatar {
+  flex: 0 0 auto;
+}
+.friends-content .pg-friend-top strong {
+  line-height: 1.25;
+}
+.friends-content .pg-friend-actions {
+  align-items: center;
+}
+.friends-content .pg-friend-actions > * {
+  min-height: 40px;
+}
+.friends-page .pg-add-code {
+  width: min(100%, 560px);
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface-2);
+}
+
+/* Perfil: ficha e indicadores alinhados numa composição única. */
+.profile-page > .sticker {
+  perspective: 1200px;
+}
+.profile-page .sticker-front,
+.profile-page .sticker-back {
+  min-height: 430px;
+}
+.profile-page .sticker-front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.profile-page .sticker-front .player-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.profile-page .profile-actions .btn,
+.profile-page .profile-actions button {
+  min-width: 140px;
+}
+.profile-page > .tabs {
+  justify-content: center;
+}
+.profile-page .statistics > .card {
+  display: flex;
+  flex-direction: column;
+  min-height: 260px;
+  box-shadow: 0 8px 22px rgb(0 0 0 / .08);
+}
+.profile-page .statistics > .card > .between {
+  align-items: center;
+  min-height: 42px;
+}
+.profile-page .statistics .stat-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.profile-page .statistics .stat-grid > div {
+  min-width: 0;
+}
+.profile-page .statistics .stat-grid .label {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 9px;
+}
+.profile-page .pg-bars {
+  margin-top: auto;
+  padding-top: 14px;
+}
+.profile-page .medal-card {
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.profile-page .medal-card > strong {
+  margin-top: 10px;
+}
+.profile-page .medal-card > p {
+  max-width: 30ch;
+  line-height: 1.5;
+}
+.profile-page .medal-card .badge {
+  margin-top: auto;
+}
+
+/* Ajustes finos para tablets e celulares. */
+@media (max-width: 1023px) {
+  .ranking-page .ranking-filter-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-dashboard .home-dashboard-grid {
+    gap: 18px;
+  }
+}
+@media (max-width: 767px) {
+  .home-dashboard .home-section-heading {
+    margin-bottom: 15px;
+  }
+  .home-dashboard .home-game-card {
+    min-height: 190px;
+  }
+  .home-dashboard .home-side-column {
+    gap: 12px;
+  }
+  .ranking-page .ranking-filter-panel {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px;
+  }
+  .ranking-results .rank-row[data-own]::after {
+    display: none;
+  }
+  .friends-page .friends-intro {
+    min-height: 126px;
+  }
+  .friends-page .friends-intro::after {
+    right: 8px;
+    bottom: -12px;
+  }
+  .friends-content .pg-friend-top {
+    align-items: center;
+  }
+  .profile-page .sticker-front,
+  .profile-page .sticker-back {
+    min-height: 390px;
+  }
+  .profile-page .statistics > .card {
+    min-height: 0;
+  }
+}
+@media (max-width: 420px) {
+  .ranking-page .ranking-filter-panel {
+    grid-template-columns: 1fr;
+  }
+  .profile-page .statistics .stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-dashboard .home-game-card,
+  .home-dashboard .home-game-card .game-arrow,
+  .ranking-results .rank-row,
+  .friends-content .pg-friend-top {
+    transition: none !important;
+  }
+}
