@@ -341,6 +341,7 @@ export function useMatchmaking(gameId: GameId): {
   const statusRef = useRef(status);
   const requestRef = useRef(0);
   const joinPending = useRef(false);
+  const leavePromiseRef = useRef<Promise<void> | null>(null);
   statusRef.current = status;
 
   const handle = useCallback((r: { status: "idle" | "searching" | "matched"; matchId: string | null }) => {
@@ -366,6 +367,11 @@ export function useMatchmaking(gameId: GameId): {
     setElapsed(0);
     setStatus("searching");
     try {
+      // Se a pessoa reabrir a busca imediatamente, espera o cancelamento anterior
+      // terminar antes de criar uma nova entrada para o mesmo usuário.
+      const pendingLeave = leavePromiseRef.current;
+      if (pendingLeave) await pendingLeave;
+      if (request !== requestRef.current) return;
       const result = await joinMatchQueue({ data: { gameId } });
       if (request !== requestRef.current) return; // uma saída/cancelamento venceu a corrida
       if (result.status === "idle") {
@@ -399,14 +405,22 @@ export function useMatchmaking(gameId: GameId): {
     setStartedAt(null);
     setElapsed(0);
     setError(null);
+    const operation = (async () => {
+      try {
+        const result = await leaveMatchQueue();
+        if (request === requestRef.current) handle(result);
+      } catch (e) {
+        if (request !== requestRef.current) return;
+        statusRef.current = "idle";
+        setError(errCode(e));
+        setStatus("idle");
+      }
+    })();
+    leavePromiseRef.current = operation;
     try {
-      const result = await leaveMatchQueue();
-      if (request === requestRef.current) handle(result);
-    } catch (e) {
-      if (request !== requestRef.current) return;
-      statusRef.current = "idle";
-      setError(errCode(e));
-      setStatus("idle");
+      await operation;
+    } finally {
+      if (leavePromiseRef.current === operation) leavePromiseRef.current = null;
     }
   }, [handle]);
 
