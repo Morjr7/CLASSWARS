@@ -502,26 +502,49 @@ export async function getChallenge(code: string) {
 }
 
 /** Avisa quando o desafio for aceito (consulta a cada 3 s). Devolve a função para parar. */
-export function watchChallenge(code: string, onMatched: (matchId: string) => void): () => void {
-  let stop = false;
+export function watchChallenge(
+  code: string,
+  onMatched: (matchId: string) => void,
+  onExpired?: () => void,
+): () => void {
+  let stopped = false;
+  let inFlight = false;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const stop = () => {
+    stopped = true;
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+
   const tick = async () => {
-    if (stop) return;
+    if (stopped || inFlight) return;
+    inFlight = true;
     try {
-      const c = await getMatchChallenge({ data: { code } });
-      if (c.matchId) {
-        onMatched(c.matchId);
+      const challenge = await getMatchChallenge({ data: { code: code.trim().toUpperCase() } });
+      if (stopped) return;
+      if (challenge.matchId) {
+        stop();
+        onMatched(challenge.matchId);
         return;
       }
-      if (c.status === "expired" || c.status === "cancelled") return;
+      if (challenge.status === "expired" || challenge.status === "cancelled") {
+        stop();
+        onExpired?.();
+        return;
+      }
     } catch {
-      /* tenta de novo */
+      // Falhas transitórias de rede não encerram o convite; a próxima consulta tenta novamente.
+    } finally {
+      inFlight = false;
     }
-    if (!stop) setTimeout(tick, 3_000);
+    if (!stopped) timer = setTimeout(() => void tick(), 3_000);
   };
+
   void tick();
-  return () => {
-    stop = true;
-  };
+  return stop;
 }
 
 /** Partida registrada contra o computador (não vale rating). O bot roda no navegador e envia os lances do assento 1 com submitBotMove. */
