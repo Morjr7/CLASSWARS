@@ -127,8 +127,8 @@ export function Friends() {
     } else toast.error(t("friends.failed"));
   }
   return (
-    <main className="app-main">
-      <div className="page-title">
+    <main className="app-main friends-page">
+      <div className="page-title friends-intro">
         <h1>{t("friends.title")}</h1>
       </div>
       <Tabs
@@ -141,7 +141,7 @@ export function Friends() {
           { value: "add", label: t("friends.add") },
         ]}
       />
-      <div className="card" style={{ marginTop: 24 }}>
+      <div className="card friends-content" style={{ marginTop: 24 }}>
         {tab === "friends" &&
           (accepted.length ? (
             accepted.map((f, fi) => {
