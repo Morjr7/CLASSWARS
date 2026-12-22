@@ -5,6 +5,11 @@ export const BOARD_CSS = `
 .cwx-sq{position:absolute;width:12.5%;height:12.5%;border:0;padding:0;margin:0;outline:none;transition:background-color .15s}
 .cwx-light{background-color:#ebe9df}
 .cwx-dark{background-color:#7d7d76}
+.cwx-wood .cwx-light{background:#f3e6cc url(/boards/wood-light.webp) center/cover}
+.cwx-wood .cwx-dark{background:#8a3c1c url(/boards/wood-dark.webp) center/cover}
+.cwx-wood .cwx-light .cwx-rank,.cwx-wood .cwx-light .cwx-file{color:#8a3c1c}
+.cwx-wood .cwx-dark .cwx-rank,.cwx-wood .cwx-dark .cwx-file{color:#f3e6cc}
+.cwx-wood-ico{display:block;width:18px;height:18px;border:2px solid currentColor;border-radius:3px;background:conic-gradient(#8a3c1c 0 25%,#f3e6cc 0 50%,#8a3c1c 0 75%,#f3e6cc 0)}
 .cwx-board:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E\");background-size:120px;opacity:.16;mix-blend-mode:multiply}
 .cwx-sq:focus-visible{box-shadow:inset 0 0 0 3px var(--lime);z-index:3}
 .cwx-last.cwx-light{background-color:#dcef9c}
@@ -163,4 +168,9 @@ export const BOARD_CSS = `
   .cwx-root *,.cwx-root *:before,.cwx-root *:after{animation-duration:1ms!important;animation-iteration-count:1!important;transition:none!important}
   .cwx-confetti,.cwx-burst,.cwx-trail,.cwx-flyout,.cwx-promo-burst{display:none}
 }
+
+.cwx-wood .cwx-last.cwx-light{background-image:linear-gradient(rgb(198 244 50 / .42),rgb(198 244 50 / .42)),url(/boards/wood-light.webp)}
+.cwx-wood .cwx-last.cwx-dark{background-image:linear-gradient(rgb(198 244 50 / .42),rgb(198 244 50 / .42)),url(/boards/wood-dark.webp)}
+.cwx-wood .cwx-sel.cwx-light{background-image:linear-gradient(rgb(198 244 50 / .6),rgb(198 244 50 / .6)),url(/boards/wood-light.webp)}
+.cwx-wood .cwx-sel.cwx-dark{background-image:linear-gradient(rgb(198 244 50 / .6),rgb(198 244 50 / .6)),url(/boards/wood-dark.webp)}
 `;

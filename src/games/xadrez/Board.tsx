@@ -46,6 +46,14 @@ type Mark = { sq: string; brush: Brush };
 const MOVE_MS = 200;
 const MOVE_EASE = "cubic-bezier(.65,0,.35,1)";
 const SET_KEY = "cw.xadrez.pieces";
+const WOOD_KEY = "cw.xadrez.wood";
+function readWood(): boolean {
+  try {
+    return typeof window === "undefined" || window.localStorage.getItem(WOOD_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
 
 function readPieceSet(): PieceSet {
   try {
@@ -93,6 +101,17 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
     touch: boolean;
   } | null>(null);
   const [pieceSet, setPieceSet] = useState<PieceSet>(readPieceSet);
+  const [wood, setWood] = useState<boolean>(readWood);
+  const toggleWood = () => {
+    setWood((w) => {
+      try {
+        window.localStorage.setItem(WOOD_KEY, w ? "0" : "1");
+      } catch {
+        /* sem armazenamento */
+      }
+      return !w;
+    });
+  };
   const [setSwap, setSetSwap] = useState(0);
   /** lance em revisão (null = ao vivo); 0 = posição inicial */
   const [reviewPly, setReviewPly] = useState<number | null>(null);
@@ -513,6 +532,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
       className={[
         "cwx-root",
         `cwx-set-${pieceSet}`,
+        wood ? "cwx-wood" : "",
         reviewing ? "cwx-reviewing" : "",
         canAct && !over ? "cwx-myturn" : "",
       ].join(" ")}
@@ -857,6 +877,16 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<ChessView, Ches
             <span key={setSwap} className={setSwap ? "cwx-tool-ico cwx-hop" : "cwx-tool-ico"}>
               <PieceSvg type="n" color="w" set={pieceSet} className="cwx-tool-piece" />
             </span>
+          </button>
+          <button
+            type="button"
+            className="cwx-tool"
+            aria-label={t("xadrez.boardTheme")}
+            title={t("xadrez.boardTheme")}
+            aria-pressed={wood}
+            onClick={toggleWood}
+          >
+            <span className="cwx-tool-ico cwx-wood-ico" aria-hidden="true" />
           </button>
           <button
             type="button"
