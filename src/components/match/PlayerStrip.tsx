@@ -129,9 +129,6 @@ export function PlayerStrip({
       <div className="ms-who">
         <span className="ms-name">
           {name}
-
-            </span>
-          )}
         </span>
         <span className="ms-sub">
           {thinking ? (

@@ -78,6 +78,10 @@ for (const w of widths) {
       if (resp && resp.status() >= 500) status = `http ${resp.status()}`;
     } catch (e) { status = `goto: ${e.message.split("\n")[0]}`; }
     await page.waitForTimeout(Number(process.env.WAIT ?? 2500));
+    if (process.env.SKIP_INTRO) {
+      await page.getByRole("button", { name: /pular|skip/i }).first().click({ timeout: 3000 }).catch(() => {});
+      await page.waitForTimeout(Number(process.env.SKIP_INTRO));
+    }
     const finalUrl = page.url().replace(BASE, "");
     const name = `${w}${r.replace(/[^a-z0-9]+/gi, "_") || "_home"}`;
     await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true }).catch(() => {});

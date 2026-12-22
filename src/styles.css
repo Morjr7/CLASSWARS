@@ -3039,3 +3039,12 @@ a[href*="utm_source=lovable-badge"] {
     font-size: 11px;
   }
 }
+
+/* Modo partida: sem a barra de navegação de baixo (sair da partida é pelo botão "Desistir" ou "Voltar") */
+html[data-in-match="1"] .app-nav {
+  display: none;
+}
+html[data-in-match="1"] .app-main,
+html[data-in-match="1"] main {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}

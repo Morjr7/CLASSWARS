@@ -290,6 +290,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const { profile } = useAuth();
   const app = profile?.onboarding_completed && !isPublicPath(pathname);
+  // Modo partida: some a barra de baixo para o tabuleiro/mesa usar a tela toda.
+  const inMatch = /^\/jogar\/[^/]+\/computador/.test(pathname) || pathname.startsWith("/partida/");
+  useEffect(() => {
+    document.documentElement.dataset["inMatch"] = inMatch ? "1" : "0";
+  }, [inMatch]);
   return (
     <>
       <a href="#conteudo" className="cw-skip-link">
