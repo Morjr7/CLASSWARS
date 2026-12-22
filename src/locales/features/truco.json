@@ -190,6 +190,13 @@
         "score": "Placar {{a}} × {{b}}",
         "oppDeciding": "O robô está olhando as cartas…",
         "noTruco": "Nesta mão ninguém pede truco."
+      },
+      "fx": {
+        "zap": "ZAP!",
+        "zapAlert": "{{who}} jogou o zap!",
+        "you": "Você",
+        "opp": "Adversário",
+        "ran": "CORREU!"
       }
     }
   },
@@ -384,6 +391,13 @@
         "score": "Score {{a}} × {{b}}",
         "oppDeciding": "The bot is looking at its cards…",
         "noTruco": "Nobody can call truco this hand."
+      },
+      "fx": {
+        "zap": "ZAP!",
+        "zapAlert": "{{who}} played the zap!",
+        "you": "You",
+        "opp": "Opponent",
+        "ran": "FOLDED!"
       }
     }
   }

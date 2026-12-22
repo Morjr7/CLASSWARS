@@ -1,5 +1,6 @@
 // Mesa do truco 1×1 (serve para paulista e mineiro). Mesa preta fosca com linhas finas, mobile-first.
 import { TrucoShuffle } from "./Shuffle";
+import { HandSlam, RanStamp, WinSparks, ZapCrack } from "./Effects";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -254,7 +255,7 @@ function TableCard({
         className="relative"
       >
         <div
-          className={`rounded-[7px] transition-shadow ${
+          className={`relative rounded-[7px] transition-shadow ${
             state === "won"
               ? "shadow-[0_0_0_2px_var(--lime)]"
               : state === "tie"
@@ -285,6 +286,7 @@ function TableCard({
               <CardBack className="block h-auto w-full" />
             </div>
           )}
+          {state === "won" && <WinSparks seed={h} />}
         </div>
       </motion.div>
     </motion.div>
@@ -414,7 +416,7 @@ function ViraColumn({
 }
 
 /** "TRUCO!": balão de quadrinho preto, letras brancas gigantes, saindo de quem pediu. */
-function Shout({ text, fromOpp }: { text: string; fromOpp: boolean }) {
+function Shout({ text, fromOpp, level }: { text: string; fromOpp: boolean; level: number }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
@@ -425,11 +427,23 @@ function Shout({ text, fromOpp }: { text: string; fromOpp: boolean }) {
       role="alert"
     >
       <div className="absolute inset-0 bg-black/45" />
+      <HandSlam level={level} flip={fromOpp} />
       <motion.div
         style={{ transformOrigin: fromOpp ? "30% 0%" : "70% 100%" }}
         initial={reduce ? { opacity: 0 } : { scale: 0.2, rotate: 0, opacity: 0 }}
-        animate={reduce ? { opacity: 1 } : { scale: [0.2, 1.15, 1], rotate: -6, opacity: 1 }}
-        transition={{ duration: 0.42, ease: [0.3, 1.5, 0.5, 1] }}
+        animate={
+          reduce
+            ? { opacity: 1 }
+            : (() => {
+                const a = level * 1.5;
+                return {
+                  scale: [0.2, 1.15 + level * 0.04, 1, 1, 1],
+                  rotate: [0, -6, -6 - a, -6 + a, -6],
+                  opacity: 1,
+                };
+              })()
+        }
+        transition={{ duration: 0.42 + 0.06 * level, delay: reduce ? 0 : 0.18, ease: "easeOut" }}
         className="relative rounded-[18px] border-[3px] border-white bg-black px-5 py-1.5 shadow-[6px_6px_0_var(--lime)]"
       >
         <span
@@ -709,6 +723,39 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
   );
 
   const ctx = useTableContext();
+
+  // ZAP: quem joga o zap trinca a tela do oponente.
+  const [zap, setZap] = useState<{ by: Seat; col: number; k: string } | null>(null);
+  const zapSeen = useRef<string | null>(null);
+  const zapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => {
+    const rs = ended ? ended.rounds : view.rounds;
+    const vr = ended ? ended.vira : view.vira;
+    rs.forEach((r, i) => {
+      for (const who of [seat, other(seat)] as Seat[]) {
+        const p = r.plays[who];
+        if (!p?.card || p.covered) continue;
+        if (manilhaName(p.card, rule, vr) !== "zap") continue;
+        const k = `${ended ? ended.handNo : view.handNo}-${i}-${who}`;
+        if (zapSeen.current === k) continue;
+        zapSeen.current = k;
+        setZap({ by: who, col: i, k });
+        clearTimeout(zapTimer.current);
+        zapTimer.current = setTimeout(() => setZap(null), 1600);
+        if (who !== seat) vibrate([60, 40, 90]);
+      }
+    });
+  }, [view.rounds, view.handNo, view.vira, rule, seat, ended]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => clearTimeout(zapTimer.current), []);
+
+  // CORREU!: selo antes do placar da mão.
+  const [ranShow, setRanShow] = useState<number | null>(null);
+  useEffect(() => {
+    if (!ended || ended.ranBy === null) return;
+    setRanShow(ended.handNo);
+    const id = setTimeout(() => setRanShow(null), 1200);
+    return () => clearTimeout(id);
+  }, [ended]);
   const [myPick, setMyPick] = useState<{ k: number; p: ChatPick } | null>(null);
   useEffect(() => {
     if (!myPick) return;
@@ -895,14 +942,16 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
       <motion.div
         className="relative mx-3 my-2 overflow-hidden rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[#0c0c0c] p-2 pb-6"
         animate={
-          shout && !reduce
+          zap && !reduce
+            ? { x: [0, -10, 10, -8, 8, -4, 0], y: [0, 4, -4, 3, -2, 0] }
+            : shout && !reduce
             ? (() => {
                 const a = [4, 6, 8, 10][Math.min(3, Math.max(0, shout.level - 1))]!;
                 return { x: [0, -a, a, -a * 0.6, a * 0.6, 0] };
               })()
             : { x: 0 }
         }
-        transition={{ duration: 0.18, delay: 0.3 }}
+        transition={zap ? { duration: 0.3 } : { duration: 0.18, delay: 0.3 }}
       >
         <SceneArt scene={ctx.scene} />
         <TableBadges bot={ctx.bot} level={ctx.level} scene={ctx.scene} />
@@ -1035,6 +1084,7 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
               key={shout.k}
               text={t(`truco.call.${shout.level}`)}
               fromOpp={shout.by !== seat}
+              level={shout.level}
             />
           )}
         </AnimatePresence>
@@ -1094,7 +1144,24 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
           )}
         </AnimatePresence>
         <AnimatePresence>
-          {showing && !view.result && (
+          {zap && (
+            <ZapCrack
+              key={zap.k}
+              half={zap.by === seat ? "top" : "bottom"}
+              impactX={20 + zap.col * 30}
+              seed={zap.k.length * 7919 + zap.col * 131 + view.handNo}
+              label={t("truco.fx.zap")}
+              alert={t("truco.fx.zapAlert", { who: t(zap.by === seat ? "truco.fx.you" : "truco.fx.opp") })}
+            />
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {showing && ranShow === showing.handNo && (
+            <RanStamp key={`ran${showing.handNo}`} text={t("truco.fx.ran")} />
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {showing && !view.result && ranShow !== showing.handNo && (
             <motion.div
               key={`end${showing.handNo}`}
               className="absolute inset-0 z-20 flex items-center justify-center bg-black/55"
