@@ -5,6 +5,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X, ArrowRight, Moon, Sun, WarningCircle } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { EmptyMascot } from "@/components/brand/empty-mascot";
 export function Button({
   children,
   variant = "",
@@ -103,7 +104,7 @@ export function ProgressBar({
   );
 }
 function GrowFill({ pct, indeterminate }: { pct: number; indeterminate: boolean }) {
-  // Começa em 0 e enche até o valor: a transição de largura do CSS faz a animação.
+  const reduced = useReducedMotion();
   const [w, setW] = useState(0);
   const [glow, setGlow] = useState(false);
   useEffect(() => {
@@ -119,7 +120,15 @@ function GrowFill({ pct, indeterminate }: { pct: number; indeterminate: boolean 
     <div
       className="progress-fill"
       data-glow={glow ? "1" : undefined}
-      style={indeterminate ? {} : { width: `${w}%` }}
+      style={
+        indeterminate
+          ? {}
+          : {
+              width: "100%",
+              transform: `scaleX(${(reduced ? pct : w) / 100})`,
+              transformOrigin: "left",
+            }
+      }
     />
   );
 }
@@ -163,23 +172,18 @@ export function Empty({
   icon,
   children,
   action,
+  pose = "search",
 }: {
   icon?: ReactNode;
   children: ReactNode;
   action?: ReactNode;
+  pose?: "search" | "sleep" | "wave";
 }) {
   return (
     <div className="empty">
       <span className="empty-art" aria-hidden="true">
-        <svg viewBox="0 0 160 90" width="160" height="90">
-          <rect x="4" y="8" width="152" height="78" rx="6" fill="none" stroke="currentColor" strokeWidth="2.5" />
-          <line x1="80" y1="8" x2="80" y2="86" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5" />
-          <circle cx="80" cy="47" r="14" fill="none" stroke="currentColor" strokeWidth="2" />
-          <rect x="4" y="32" width="16" height="30" fill="none" stroke="currentColor" strokeWidth="2" />
-          <rect x="140" y="32" width="16" height="30" fill="none" stroke="currentColor" strokeWidth="2" />
-          <circle className="empty-ball" cx="80" cy="47" r="5" fill="var(--lime, #c6ff3d)" />
-        </svg>
-        <span className="empty-icon">{icon}</span>
+        <EmptyMascot pose={pose} />
+        {icon && <span className="empty-kind">{icon}</span>}
       </span>
       <p>{children}</p>
       {action}
@@ -358,8 +362,23 @@ export function Celebration({ title, subtitle }: { title: string; subtitle?: str
         transition={{ type: "spring", stiffness: 260, damping: 14 }}
         aria-hidden="true"
       >
-        <path d="M38 6 20 12 4 34l16 12 8-8v66h64V38l8 8 16-12-16-22-18-6c-2 8-10 14-22 14S40 14 38 6z" fill="#111" stroke="var(--lime, #c6ff3d)" strokeWidth="4" strokeLinejoin="round" />
-        <text x="60" y="76" textAnchor="middle" fontSize="30" fontWeight="900" fill="var(--lime, #c6ff3d)">CW</text>
+        <path
+          d="M38 6 20 12 4 34l16 12 8-8v66h64V38l8 8 16-12-16-22-18-6c-2 8-10 14-22 14S40 14 38 6z"
+          fill="#111"
+          stroke="var(--lime, #c6ff3d)"
+          strokeWidth="4"
+          strokeLinejoin="round"
+        />
+        <text
+          x="60"
+          y="76"
+          textAnchor="middle"
+          fontSize="30"
+          fontWeight="900"
+          fill="var(--lime, #c6ff3d)"
+        >
+          CW
+        </text>
       </motion.svg>
       <strong>{title}</strong>
       {subtitle && <p className="help">{subtitle}</p>}

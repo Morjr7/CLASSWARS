@@ -4,9 +4,29 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, animate, motion, useReducedMotion } from "framer-motion";
-import { ArrowSquareOut, ArrowsLeftRight, Buildings, ChatCircleText, Check, Checks, Flag, Lifebuoy, Tray } from "@phosphor-icons/react";
+import {
+  ArrowSquareOut,
+  ArrowsLeftRight,
+  Buildings,
+  ChatCircleText,
+  Check,
+  Checks,
+  Flag,
+  Lifebuoy,
+  Tray,
+} from "@phosphor-icons/react";
 import { Empty } from "@/components/classwars/ui";
-import { adminApi, filterInbox, groupByDay, inboxOptions, inboxTab, unreadCountOptions, type InboxFilter, type InboxItem, type InboxKind } from "./api";
+import {
+  adminApi,
+  filterInbox,
+  groupByDay,
+  inboxOptions,
+  inboxTab,
+  unreadCountOptions,
+  type InboxFilter,
+  type InboxItem,
+  type InboxKind,
+} from "./api";
 import { ActionButton, Pill, StatusFilter, formatDate } from "./common";
 
 const ICON: Record<InboxKind, typeof Tray> = {
@@ -34,7 +54,11 @@ export function AnimatedCount({ value, className = "" }: { value: number; classN
       prev.current = value;
       return;
     }
-    const c = animate(prev.current, value, { duration: 0.6, ease: "easeOut", onUpdate: (v) => (el.textContent = String(Math.round(v))) });
+    const c = animate(prev.current, value, {
+      duration: 0.6,
+      ease: "easeOut",
+      onUpdate: (v) => (el.textContent = String(Math.round(v))),
+    });
     prev.current = value;
     return () => c.stop();
   }, [value, reduced]);
@@ -46,15 +70,16 @@ export function AnimatedCount({ value, className = "" }: { value: number; classN
 }
 
 export function InboxBadge() {
+  const reduced = useReducedMotion();
   const q = useQuery(unreadCountOptions());
   const n = q.data ?? 0;
   if (!n) return null;
   return (
     <motion.span
       key={n}
-      initial={{ scale: 0.4 }}
+      initial={reduced ? false : { scale: 0.4 }}
       animate={{ scale: 1 }}
-      transition={{ type: "spring", stiffness: 600, damping: 18 }}
+      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 600, damping: 18 }}
       className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-[11px] font-bold"
       style={{ color: "var(--on-lime)" }}
     >
@@ -109,15 +134,28 @@ export function Inbox({ onOpen }: { onOpen: (tab: string) => void }) {
   if (q.isLoading) return <div className="skeleton" />;
   if (q.error) return <p className="error-text">{t("common.error")}</p>;
 
-  const filters: InboxFilter[] = ["all", "unread", "pending", "ticket", "report", "suggestion", "school_change"];
+  const filters: InboxFilter[] = [
+    "all",
+    "unread",
+    "pending",
+    "ticket",
+    "report",
+    "suggestion",
+    "school_change",
+  ];
   const count = (f: InboxFilter) => filterInbox(all, f).length;
 
   return (
     <section className="flex w-full flex-col items-stretch gap-3 text-left">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-baseline gap-2">
-          <AnimatedCount value={unread.data ?? 0} className="font-mono text-4xl font-bold text-primary" />
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("admin.inbox.unread")}</span>
+          <AnimatedCount
+            value={unread.data ?? 0}
+            className="font-mono text-4xl font-bold text-primary"
+          />
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            {t("admin.inbox.unread")}
+          </span>
         </p>
         <ActionButton onClick={markAll} disabled={!unread.data}>
           <Checks size={16} /> {t("admin.inbox.markAll")}
@@ -126,9 +164,16 @@ export function Inbox({ onOpen }: { onOpen: (tab: string) => void }) {
       <StatusFilter
         value={filter}
         onChange={(v) => setFilter(v as InboxFilter)}
-        options={filters.map((f) => ({ value: f, label: `${t(`admin.inbox.filters.${f}`)} · ${count(f)}` }))}
+        options={filters.map((f) => ({
+          value: f,
+          label: `${t(`admin.inbox.filters.${f}`)} · ${count(f)}`,
+        }))}
       />
-      {list.length === 0 && <Empty icon={<Tray size={44} />}>{t(filter === "unread" ? "admin.inbox.allRead" : "admin.inbox.empty")}</Empty>}
+      {list.length === 0 && (
+        <Empty icon={<Tray size={44} />}>
+          {t(filter === "unread" ? "admin.inbox.allRead" : "admin.inbox.empty")}
+        </Empty>
+      )}
       {groups.map((g) => (
         <div key={g.day} className="flex w-full flex-col items-stretch gap-1.5">
           <p className="sticky top-0 z-[1] w-full bg-background py-1 text-left font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
@@ -143,32 +188,67 @@ export function Inbox({ onOpen }: { onOpen: (tab: string) => void }) {
                   layout
                   initial={reduced ? false : { opacity: 0, x: 16 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ type: "spring", stiffness: 420, damping: 34, delay: Math.min(n, 10) * 0.025 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 420,
+                    damping: 34,
+                    delay: Math.min(n, 10) * 0.025,
+                  }}
                   className={`group relative flex w-full gap-3 rounded-md text-left border bg-card p-3 ${
-                    i.grave ? "border-destructive" : i.read ? "border-border opacity-70" : "border-foreground/40"
+                    i.grave
+                      ? "border-destructive"
+                      : i.read
+                        ? "border-border opacity-70"
+                        : "border-foreground/40"
                   }`}
                 >
                   {!i.read && (
                     <motion.span
                       aria-hidden
                       className="absolute -left-1 top-4 h-2.5 w-2.5 rounded-full bg-primary"
-                      {...(reduced ? {} : { animate: { scale: [1, 1.35, 1] }, transition: { repeat: Infinity, duration: 1.8 } })}
+                      {...(reduced
+                        ? {}
+                        : {
+                            animate: { scale: [1, 1.35, 1] },
+                            transition: { repeat: Infinity, duration: 1.8 },
+                          })}
                     />
                   )}
-                  <span className={`mt-0.5 shrink-0 ${i.grave ? "text-destructive" : i.read ? "text-muted-foreground" : "text-primary"}`}>
+                  <span
+                    className={`mt-0.5 shrink-0 ${i.grave ? "text-destructive" : i.read ? "text-muted-foreground" : "text-primary"}`}
+                  >
                     <Icon size={22} weight={i.read ? "regular" : "fill"} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-bold uppercase tracking-wide">{t(`admin.inbox.kinds.${i.kind}`)}</span>
+                      <span className="text-xs font-bold uppercase tracking-wide">
+                        {t(`admin.inbox.kinds.${i.kind}`)}
+                      </span>
                       {i.grave && <Pill tone="danger">{t("admin.inbox.grave")}</Pill>}
-                      {i.pending ? <Pill tone="lime">{t("admin.inbox.pending")}</Pill> : <Pill>{t(`admin.status.${i.status ?? "all"}`, { defaultValue: i.status ?? "—" })}</Pill>}
-                      <span className="ml-auto font-mono text-[11px] text-muted-foreground">{formatDate(i.created_at)}</span>
+                      {i.pending ? (
+                        <Pill tone="lime">{t("admin.inbox.pending")}</Pill>
+                      ) : (
+                        <Pill>
+                          {t(`admin.status.${i.status ?? "all"}`, {
+                            defaultValue: i.status ?? "—",
+                          })}
+                        </Pill>
+                      )}
+                      <span className="ml-auto font-mono text-[11px] text-muted-foreground">
+                        {formatDate(i.created_at)}
+                      </span>
                     </div>
                     <p className={`mt-1 truncate ${i.read ? "" : "font-semibold"}`}>
-                      {i.kind === "report" ? t(`admin.inbox.reportTitle`, { reason: i.title ?? "", who: i.target_code ?? i.target_name ?? "?" }) : (i.title ?? "—")}
+                      {i.kind === "report"
+                        ? t(`admin.inbox.reportTitle`, {
+                            reason: i.title ?? "",
+                            who: i.target_code ?? i.target_name ?? "?",
+                          })
+                        : (i.title ?? "—")}
                     </p>
-                    {i.body && <p className="line-clamp-2 text-sm text-muted-foreground">{i.body}</p>}
+                    {i.body && (
+                      <p className="line-clamp-2 text-sm text-muted-foreground">{i.body}</p>
+                    )}
                     <p className="mt-1 font-mono text-[11px] text-muted-foreground">
                       {t("admin.inbox.from")} {i.user_code ?? i.user_name ?? "—"}
                     </p>

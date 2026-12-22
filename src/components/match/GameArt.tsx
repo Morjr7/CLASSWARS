@@ -15,136 +15,118 @@ export function GameArt({ game, className = "" }: { game: GameId | string; class
   return (
     <svg
       className={`art lb-art ${className}`}
-      viewBox="0 0 64 64"
+      viewBox="0 0 120 100"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.4"
+      strokeWidth="3"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
+      <path d="M14 89h92" stroke="var(--border-strong)" />
       {game === "xadrez" ? (
         <>
-          <path d="M10 58h44" strokeWidth="3" />
+          <path d="m12 70 42-22 54 24-41 22Z" fill="var(--surface-2)" />
+          <path
+            d="m24 64 54 24m-40-32 54 24m-65 2 42-23m-28 30 41-24"
+            stroke="var(--text-3)"
+            strokeWidth="2"
+          />
           <g className="art-hop">
             <path
-              d="M20 54h26l-3-8c4-6 5-14 1-21-3-6-9-10-16-11l-2 5-5 3-6 9 3 4 7-3 4-2c-1 6-5 9-7 14Z"
-              fill="currentColor"
-              fillOpacity=".08"
+              d="M44 71h35l-4-8H48Zm7-9 5-17-9-17 15 5 15-5-8 17 5 17Z"
+              fill="var(--surface-1)"
             />
-            <circle cx="27" cy="22" r="1.6" fill="currentColor" stroke="none" />
-            <path className="acc" d="M31 15c5 2 9 7 10 13" />
+            <path d="M61 13v17m-7-10h14" />
+            <path className="acc" d="M54 46h15M44 75h35" />
           </g>
         </>
       ) : game === "damas" ? (
         <>
-          <ellipse cx="32" cy="48" rx="20" ry="7" />
-          <path d="M12 48v-6c0-4 9-7 20-7s20 3 20 7v6" />
-          <g className="art-spin">
-            <ellipse cx="32" cy="27" rx="20" ry="7" fill="currentColor" fillOpacity=".08" />
-            <path d="M12 27v6c0 4 9 7 20 7s20-3 20-7v-6" />
-            <path
-              className="acc"
-              d="m22 22 4-9 6 6 6-6 4 9Z"
-              fill="currentColor"
-              fillOpacity=".15"
-            />
+          <path d="M24 70v8c0 8 17 13 36 13s36-5 36-13v-8" fill="var(--surface-2)" />
+          <ellipse cx="60" cy="70" rx="36" ry="13" />
+          <g className="art-hop">
+            <path d="M26 54v9c0 8 16 13 34 13s34-5 34-13v-9" fill="var(--surface-1)" />
+            <ellipse cx="60" cy="54" rx="34" ry="13" fill="var(--surface-1)" />
+            <path className="acc" d="m43 49-4-21 13 9 8-17 8 17 13-9-4 21Z" fill="var(--lime)" />
+            <path d="M45 57h30" />
           </g>
         </>
       ) : game === "domino" ? (
         <>
-          <rect x="6" y="16" width="18" height="36" rx="3" />
-          <path d="M6 34h18" />
-          <circle cx="15" cy="25" r="1.8" fill="currentColor" stroke="none" />
-          <circle cx="11" cy="41" r="1.8" fill="currentColor" stroke="none" />
-          <circle cx="19" cy="45" r="1.8" fill="currentColor" stroke="none" />
-          <g className="art-fall">
-            <rect
-              x="34"
-              y="8"
-              width="18"
-              height="36"
-              rx="3"
-              fill="currentColor"
-              fillOpacity=".08"
-            />
-            <path d="M34 26h18" />
-            <circle cx="39" cy="13" r="1.8" fill="currentColor" stroke="none" />
-            <circle cx="47" cy="21" r="1.8" fill="currentColor" stroke="none" />
-            <circle cx="43" cy="17" r="1.8" fill="currentColor" stroke="none" />
-            <circle className="acc" cx="43" cy="35" r="2.2" fill="currentColor" stroke="none" />
-          </g>
-          <path d="M28 58h30" strokeWidth="3" />
+          {[
+            { x: 12, y: 55, r: -12 },
+            { x: 41, y: 43, r: 12 },
+            { x: 69, y: 30, r: -12 },
+          ].map(({ x, y, r }, i) => (
+            <g key={i} transform={`rotate(${r} ${x + 16} ${y + 11})`}>
+              <path
+                d={`M${x + 3} ${y + 5}h32v23h-32Z`}
+                fill="var(--surface-3)"
+                stroke="var(--border-strong)"
+              />
+              <rect x={x} y={y} width="32" height="22" rx="3" fill="var(--surface-1)" />
+              <path d={`M${x + 16} ${y}v22`} />
+              <circle cx={x + 8} cy={y + 11} r="2" fill="currentColor" stroke="none" />
+              <circle cx={x + 24} cy={y + 6} r="2" fill="currentColor" stroke="none" />
+              <circle
+                className="acc"
+                cx={x + 24}
+                cy={y + 16}
+                r="2"
+                fill="currentColor"
+                stroke="none"
+              />
+            </g>
+          ))}
         </>
       ) : game === "batalha-naval" ? (
         <>
-          <path d="M6 8h52v52H6Z" strokeOpacity=".35" strokeWidth="1.6" />
+          <path d="m14 32 67-5 25 50-80 11Z" fill="var(--surface-2)" />
           <path
-            d="M6 21h52M6 34h52M6 47h52M19 8v52M32 8v52M45 8v52"
-            strokeOpacity=".2"
-            strokeWidth="1.2"
+            d="m18 45 70-5m-65 20 73-7m-69 21 74-8M34 31l10 55m11-57 12 54m6-55 17 51"
+            stroke="var(--text-3)"
+            strokeWidth="1.5"
           />
-          <path d="M10 50h24l-4 6H14Z" fill="currentColor" fillOpacity=".15" />
-          <path d="M16 50v-6h10v6M21 44v-5" />
-          <g className="acc">
-            <circle cx="40" cy="24" r="8" />
-            <path d="M40 12v6M40 30v6M28 24h6M46 24h6" />
-          </g>
-          <circle className="acc art-ping" cx="40" cy="24" r="4" />
+          <path d="m24 58 55-6-9 17-31 3Z" fill="var(--surface-1)" />
+          <path d="m41 56-2-15 22-2 3 15m-14-15-2-12" />
+          <path className="acc" d="m89 45 6-6m-6 0 6 6M82 68l6-6m-6 0 6 6" />
+          <path className="acc" d="m37 76 34-4" />
         </>
       ) : (
         <>
-          <g className="art-fan-l">
-            <rect
-              x="10"
-              y="14"
-              width="24"
-              height="36"
-              rx="3"
-              transform="rotate(-14 22 32)"
-              fill="currentColor"
-              fillOpacity=".06"
-            />
+          <g className="art-fan-l" transform="rotate(-18 40 54)">
+            <rect x="20" y="23" width="35" height="57" rx="4" fill="var(--surface-2)" />
+            <path d="m29 40 5-7 5 7-5 7Z" />
           </g>
-          <g className="art-fan-r">
-            <rect
-              x="30"
-              y="14"
-              width="24"
-              height="36"
-              rx="3"
-              transform="rotate(14 42 32)"
-              fill="currentColor"
-              fillOpacity=".06"
-            />
+          <g className="art-fan-r" transform="rotate(18 79 54)">
+            <rect x="65" y="23" width="35" height="57" rx="4" fill="var(--surface-2)" />
+            <path d="M77 37c-7-6-9 5 3 11 12-6 10-17 3-11" />
           </g>
-          <rect x="20" y="12" width="24" height="38" rx="3" fill="var(--surface-1)" />
+          <rect x="42" y="17" width="36" height="63" rx="4" fill="var(--surface-1)" />
           <text
-            x="32"
-            y="31"
+            x="60"
+            y="44"
             textAnchor="middle"
-            fontFamily="Archivo, sans-serif"
+            fontFamily="var(--font-sans)"
             fontWeight="900"
-            fontSize="12"
+            fontSize="21"
             stroke="none"
             fill="currentColor"
           >
             {game === "truco-mineiro" ? "4" : "3"}
           </text>
-          <path className="acc" d="m32 36 4 4-4 4-4-4Z" fill="currentColor" stroke="none" />
-          <text
-            x="32"
-            y="61"
-            textAnchor="middle"
-            fontFamily="JetBrains Mono, monospace"
-            fontWeight="700"
-            fontSize="8"
-            stroke="none"
-            fill="currentColor"
-            fillOpacity=".6"
-          >
-            {game === "truco-mineiro" ? "MG" : "SP"}
-          </text>
+          {game === "truco-mineiro" ? (
+            <path
+              className="acc"
+              d="M56 55c-5-6-12 5-3 7-6 7 7 10 7 2 0 8 13 5 7-2 9-2 2-13-3-7 4-10-12-10-8 0Zm4 9v7"
+              fill="var(--lime)"
+              strokeWidth="1.5"
+            />
+          ) : (
+            <path className="acc" d="m60 50 9 9-9 9-9-9Z" fill="var(--lime)" />
+          )}
+          <path className="acc" d="M46 85h30" />
         </>
       )}
     </svg>

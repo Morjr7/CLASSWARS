@@ -1082,7 +1082,7 @@ summary:focus-visible,
   height: 100%;
   background: var(--lime);
   border-radius: 999px;
-  transition: width 0.6s;
+  transition: transform 0.6s;
 }
 .progress.indeterminate .progress-fill {
   width: 30%;
@@ -2610,7 +2610,7 @@ a[href*="utm_source=lovable-badge"] {
 /* listras de corte seco (não é degradê) andando: "procurando adversário" */
 .cw-progress-search .cw-progress-fill {
   width: 200%;
-  background: repeating-linear-gradient(-45deg, var(--lime) 0 8px, var(--surface-3) 8px 16px);
+  background: var(--lime);
   animation: cw-search 0.8s linear infinite;
 }
 .cw-progress-countdown .cw-progress-fill {
@@ -3050,13 +3050,13 @@ html[data-in-match="1"] main {
 }
 
 /* ---- Sprint 2 · telas: detalhes vivos ---- */
-.cw-staff-badge { display:inline-flex; align-items:center; gap:6px; padding:3px 10px 3px 3px; border:2px solid var(--gold,#d4a017); background:#0b0b0b; color:var(--gold,#d4a017); border-radius:999px; font-size:.68rem; letter-spacing:.08em; white-space:nowrap; animation: cw-staff-shine 3.2s ease-in-out infinite; }
+.cw-staff-badge { display:inline-flex; align-items:center; gap:6px; padding:3px 10px 3px 3px; border:2px solid var(--gold,#d4a017); background:#0b0b0b; color:var(--gold,#d4a017); border-radius:999px; font-size:.68rem; letter-spacing:.08em; white-space:nowrap;  }
 @keyframes cw-staff-shine { 0%,100% { box-shadow:0 0 0 0 rgba(212,160,23,0); } 50% { box-shadow:0 0 14px 2px rgba(212,160,23,.45); } }
 .cw-staff-link { color: var(--gold,#d4a017); }
 @media (max-width: 640px) { .cw-staff-head .cw-staff-badge b { display:none; } .cw-staff-head .cw-staff-badge { padding:3px; } }
 
 /* microinterações só em botões e cartões do app (tabuleiros ficam de fora) */
-.btn, .icon-btn, .lb-card, .statistics .card, .rank-row { transition: transform .15s cubic-bezier(.2,.8,.2,1), box-shadow .15s ease, background-color .15s ease; }
+.btn, .icon-btn, .lb-card, .statistics .card, .rank-row { transition: transform .15s cubic-bezier(.2,.8,.2,1); }
 .btn:hover, .icon-btn:hover { transform: translateY(-2px); }
 .btn:active, .icon-btn:active { transform: translateY(1px) scale(.97); }
 .lb-card:hover, .statistics .card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 6px 6px 0 var(--lime,#c6ff3d); }
@@ -3068,22 +3068,22 @@ html[data-in-match="1"] main {
 .rs-row:nth-child(2){animation-delay:.1s}.rs-row:nth-child(3){animation-delay:.2s}.rs-row:nth-child(4){animation-delay:.3s}.rs-row:nth-child(5){animation-delay:.4s}
 
 /* barra de XP: enche e brilha */
-.progress.xp .progress-fill { position:relative; overflow:hidden; transition: width .9s cubic-bezier(.2,.8,.2,1); }
-.progress.xp .progress-fill::after { content:""; position:absolute; inset:0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.75) 50%, transparent 70%); transform: translateX(-110%); }
+.progress.xp .progress-fill { position:relative; overflow:hidden; transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+.progress.xp .progress-fill::after { content:""; position:absolute; inset:0; background: var(--text); opacity: .25; width: 12%; transform: translateX(-110%); }
 .progress.xp .progress-fill[data-glow]::after { animation: cw-glint 1.2s .5s ease-out; }
-.progress.xp .progress-fill[data-glow] { box-shadow: 0 0 12px var(--lime,#c6ff3d); }
+
 @keyframes cw-glint { to { transform: translateX(110%); } }
 
 /* ranking */
 .podium-anim .podium-col { animation: cw-podium .6s cubic-bezier(.2,1.4,.4,1) both; transform-origin: bottom; }
 .podium-anim .podium-col:nth-child(1) { animation-delay:.15s } .podium-anim .podium-col:nth-child(2) { animation-delay:.35s } .podium-anim .podium-col:nth-child(3) { animation-delay:0s }
-.podium-col.first .avatar, .podium-col.first svg:first-child { filter: drop-shadow(0 0 10px rgba(212,160,23,.6)); }
+
 @keyframes cw-podium { from { opacity:0; transform: translateY(40px) scaleY(.6); } to { opacity:1; transform:none; } }
 .rank-row { animation: cw-page-in .3s both; }
 .rank-row:hover { transform: translateX(4px); }
 .trend { display:inline-flex; align-items:center; font-size:.7rem; font-weight:800; min-width:22px; }
 .trend.up { color: var(--lime,#c6ff3d); animation: cw-bob 1.2s ease-in-out 2; }
-.trend.down { color: var(--red, #ff4d4d); }
+.trend.down { color: var(--text-2); }
 .trend.same { opacity:.35; }
 @keyframes cw-bob { 50% { transform: translateY(-3px); } }
 
@@ -3096,18 +3096,18 @@ html[data-in-match="1"] main {
 @keyframes cw-ball { 0%,100% { transform: translateX(-46px); } 50% { transform: translateX(46px); } }
 
 /* figurinha do jogador */
-.sticker { position:relative; perspective: 1200px; }
+.sticker { position:relative; perspective: 1200px; padding-top: 52px; }
 .sticker-inner { display:grid; transition: transform .7s cubic-bezier(.3,1.3,.4,1); transform-style: preserve-3d; }
 .sticker-front, .sticker-back { grid-area: 1/1; backface-visibility: hidden; -webkit-backface-visibility:hidden; }
 .sticker-front { border: 3px solid var(--text, #fff); box-shadow: 6px 6px 0 var(--lime,#c6ff3d); }
 .sticker[data-staff] .sticker-front, .sticker[data-staff] .sticker-back { border-color: var(--gold,#d4a017); box-shadow: 6px 6px 0 var(--gold,#d4a017); }
 .sticker-back { transform: rotateY(180deg); border: 3px solid var(--lime,#c6ff3d); display:flex; flex-direction:column; justify-content:center; gap:12px; }
 .sticker[data-flipped] .sticker-inner { transform: rotateY(180deg); }
-.sticker-flip { position:absolute; top:-14px; right:16px; z-index:2; display:inline-flex; gap:6px; align-items:center; font-size:.72rem; font-weight:800; text-transform:uppercase; padding:6px 10px; border:2px solid currentColor; border-radius:999px; background: var(--bg,#000); }
+.sticker-flip { position:absolute; top:0; right:0; min-height:44px; z-index:2; display:inline-flex; gap:6px; align-items:center; font-size:.72rem; font-weight:800; text-transform:uppercase; padding:6px 10px; border:2px solid currentColor; border-radius:999px; background: var(--bg,#000); }
 .sticker-stats { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin:0; }
 .sticker-stats div { border:2px solid var(--line, #333); padding:10px; border-radius:8px; }
 .sticker-stats dt { font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; opacity:.7; }
-.sticker-stats dd { margin:0; font-weight:900; font-size:1.3rem; }
+.sticker-stats dd { margin:0; font-weight:900; font-size:1.3rem; overflow-wrap:anywhere; }
 
 /* celebração do cadastro */
 .cw-celebrate { position:relative; display:flex; flex-direction:column; align-items:center; gap:12px; padding:48px 0; text-align:center; overflow:hidden; min-height:320px; }
@@ -3124,3 +3124,48 @@ html[data-in-match="1"] main {
   .btn:hover, .icon-btn:hover, .btn:active, .icon-btn:active, .lb-card:hover, .statistics .card:hover, .rank-row:hover { transform: none; }
   .sticker-inner, .progress.xp .progress-fill { transition: none; }
 }
+
+/* Design review: small screens retain room for the player and their controls. */
+.app-header-tools { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.app-header-tools .icon-btn { width:44px; height:44px; flex-shrink:0; }
+.app-header-tools .cw-staff-link { color:var(--text); position:relative; }
+.app-header-tools .cw-staff-link > span { position:absolute; top:-3px; right:-3px; }
+.app-header > .wrap > a { min-width:0; }
+.home-game-art { width:100px; height:84px; display:block; margin:8px 0; }
+.podium-col { min-width:0; overflow-wrap:anywhere; border-top-color:var(--border-strong); }
+.podium-col.first, .podium-col.third { border-top-color:var(--border-strong); }
+.podium-trophy { color:var(--silver); }
+.podium-col.first .podium-trophy { color:var(--gold); }
+.podium-col.third .podium-trophy { color:var(--bronze); }
+.podium[data-count="1"] .podium-col { min-height:230px; max-width:300px; }
+.podium[data-count="2"] .podium-col { max-width:260px; }
+.podium-col strong { font-size:14px; line-height:1.25; }
+.empty-art .cw-empty-mascot { opacity:1; }
+.empty-kind { position:absolute; left:0; bottom:2px; color:var(--text-3); }
+.empty-kind svg { width:22px; height:22px; }
+.sticker-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.sticker .player-card { min-width:0; }
+@media (max-width:767px) {
+ .app-header > .wrap { padding-inline:12px; gap:8px; }
+ .app-header .logo { font-size:22px; }
+ .app-header .logo svg { width:20px; }
+ .app-header-tools { gap:2px; }
+ .app-header-tools .cw-staff-head { display:none; }
+ .podium { gap:6px; }
+ .podium-col { padding:18px 6px; }
+ .podium-col .mono { font-size:16px; }
+ .sticker-front .flex > div { min-width:0; overflow-wrap:anywhere; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .cw-empty-mascot *, .sticker-inner { animation:none !important; transition:none !important; }
+}
+.player-team { margin-top:18px; display:flex; justify-content:center; }
+.cw-staff-head .cw-staff-badge b { display:none; }
+.cw-staff-head .cw-staff-badge { padding:3px; }
+@media (min-width:768px) and (max-width:1023px) {
+ .app-header { height:136px; }
+ .app-header > .wrap { flex-wrap:wrap; column-gap:12px; row-gap:0; padding-block:10px; }
+ .app-header .app-nav { order:3; margin:auto; }
+}
+.cw-admin, .cw-admin > section, .cw-admin > section > div { min-width:0; max-width:100%; }
+.cw-admin > section > div.overflow-x-auto { width:100%; }

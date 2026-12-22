@@ -103,7 +103,7 @@ export function Ranking() {
       )}
       {rows.length ? (
         <>
-          <div className="podium podium-anim">
+          <div className="podium podium-anim" data-count={Math.min(3, rows.length)}>
             {[1, 0, 2].map((i) => {
               const r = rows[i];
               return r ? (
@@ -117,6 +117,8 @@ export function Ranking() {
                     <SchoolCrest id={r.school_id ?? r.entity_id} name={r.name ?? ""} size={52} />
                   )}
                   <RankPosition value={i + 1} />
+                  <Trophy size={26} weight="fill" className="podium-trophy" aria-hidden="true" />
+                  <Trend move={moves[r.entity_id]} />
                   <span className="podium-base" aria-hidden="true" />
                   <strong>{r.name}</strong>
                   <span className="mono">
@@ -208,14 +210,20 @@ function usePositionMoves(key: string, rows: { entity_id: string; position: unkn
   return moves;
 }
 function Trend({ move }: { move?: number | undefined }) {
-  if (!move) return <span className="trend same" aria-label="manteve">–</span>;
+  const { t } = useTranslation();
+  if (!move)
+    return (
+      <span className="trend same" aria-label={t("design.same")}>
+        –
+      </span>
+    );
   return move > 0 ? (
-    <span className="trend up" aria-label={`subiu ${move}`}>
+    <span className="trend up" aria-label={t("design.up", { count: move })}>
       <CaretUp size={12} weight="fill" />
       {move}
     </span>
   ) : (
-    <span className="trend down" aria-label={`desceu ${-move}`}>
+    <span className="trend down" aria-label={t("design.down", { count: -move })}>
       <CaretDown size={12} weight="fill" />
       {-move}
     </span>

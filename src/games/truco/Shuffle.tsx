@@ -1,13 +1,27 @@
 // Embaralhar e distribuir no truco: corte (o maço se divide), riffle (as metades se
 // intercalam) e 3 cartas para cada um, voando em arco. Toque pula. Só transform/opacity.
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, type TargetAndTransition, type Transition } from "framer-motion";
+import { useCallback, useEffect, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  type TargetAndTransition,
+  type Transition,
+} from "framer-motion";
 import { CardBack } from "./CardArt";
 
 const DECK = 16;
 type Phase = "cut" | "riffle" | "deal";
 
-function Overlay({ onDone, label }: { onDone: () => void; label: string }) {
+function Overlay({
+  onDone,
+  label,
+  onArrive,
+}: {
+  onDone: () => void;
+  label: string;
+  onArrive: (slot: number) => void;
+}) {
   const [phase, setPhase] = useState<Phase>("cut");
   useEffect(() => {
     const a = setTimeout(() => setPhase("riffle"), 550);
@@ -22,7 +36,7 @@ function Overlay({ onDone, label }: { onDone: () => void; label: string }) {
       aria-label={label}
       onClick={onDone}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onDone()}
-      className="absolute inset-0 z-40 flex cursor-pointer items-center justify-center bg-black/55"
+      className="absolute inset-0 z-40 flex cursor-pointer items-center justify-center bg-background/55"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.2 } }}
@@ -67,6 +81,9 @@ function Overlay({ onDone, label }: { onDone: () => void; label: string }) {
               style={{ filter: "drop-shadow(0 2px 0 #000)", zIndex: i }}
               initial={{ x: 0, y: 0, opacity: 0, rotate: 0 }}
               animate={anim}
+              onAnimationComplete={() => {
+                if (phase === "deal" && dealt && mine) onArrive(Math.floor(di / 2));
+              }}
               transition={tr}
             >
               <CardBack className="block h-auto w-full" />
@@ -85,21 +102,31 @@ export function TrucoShuffle({
   handKey,
   enabled,
   label,
+  onArrive,
+  onDone,
 }: {
   handKey: string;
   enabled: boolean;
   label: string;
+  onArrive: (slot: number) => void;
+  onDone: () => void;
 }) {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState<string | null>(enabled ? handKey : null);
   const [last, setLast] = useState(handKey);
-  if (last !== handKey) {
+  if (last !== handKey && enabled) {
     setLast(handKey);
     if (enabled) setOpen(handKey);
   }
+  const finish = useCallback(() => {
+    setOpen(null);
+    onDone();
+  }, [onDone]);
   return (
     <AnimatePresence>
-      {open && !reduce && <Overlay key={open} label={label} onDone={() => setOpen(null)} />}
+      {open && enabled && !reduce && (
+        <Overlay key={open} label={label} onArrive={onArrive} onDone={finish} />
+      )}
     </AnimatePresence>
   );
 }

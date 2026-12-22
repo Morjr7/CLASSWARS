@@ -1,15 +1,22 @@
 import { classLabel, levelProgress } from "@/lib/classwars-rules";
 import { useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
-import { Copy, ClockCounterClockwise, UserCircle, ArrowRight, ArrowsClockwise } from "@phosphor-icons/react";
+import {
+  Copy,
+  ClockCounterClockwise,
+  UserCircle,
+  ArrowRight,
+  ArrowsClockwise,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { usePlayer } from "@/hooks/use-player";
 import { useAuth } from "@/hooks/use-auth";
 import {
   schoolOptions,
+  adminOptions,
   ratingsOptions,
   medalsOptions,
   historyOptions,
@@ -34,9 +41,15 @@ export function PlayerCard({
   const xp = "xp" in player ? player.xp : 0;
   const progress = levelProgress(xp ?? 0);
   const [flipped, setFlipped] = useState(false);
-  const staff = (school as { network?: string | null } | null)?.network === "equipe";
+  const admin = useQuery({ ...adminOptions(player.id ?? ""), enabled: own }).data;
+  const staff =
+    (school as { network?: string | null } | null)?.network === "equipe" || (own && admin === true);
   return (
-    <div className="sticker" data-flipped={flipped ? "1" : undefined} data-staff={staff ? "1" : undefined}>
+    <div
+      className="sticker"
+      data-flipped={flipped ? "1" : undefined}
+      data-staff={staff ? "1" : undefined}
+    >
       <button
         type="button"
         className="sticker-flip"
@@ -44,78 +57,80 @@ export function PlayerCard({
         onClick={() => setFlipped(!flipped)}
       >
         <ArrowsClockwise size={16} weight="bold" />
-        {flipped ? "Frente" : "Verso"}
+        {t(flipped ? "design.front" : "design.back")}
       </button>
       <div className="sticker-inner">
-    <section className="card player-card sticker-front">
-      <p className="label" style={{ marginBottom: 20 }}>
-        {t("profile.codeTitle")}
-      </p>
-      <Avatar
-        id={player.avatar_id}
-        name={player.public_name ?? ""}
-        size={96}
-        schoolId={player.school_id}
-        schoolName={school?.name ?? null}
-      />
-      <h2>{player.public_name}</h2>
-      <div className="player-code">
-        {player.user_code}
-        <button
-          className="ghost"
-          aria-label={t("common.copy")}
-          onClick={() => void copyCode(player.user_code ?? "", t)}
-        >
-          <Copy size={18} />
-        </button>
-      </div>
-      <div className="flex" style={{ justifyContent: "center", margin: "20px 0" }}>
-        {(school as { network?: string | null } | null)?.network === "equipe" ? (
-          <StaffBadge size={38} />
-        ) : (
-          <SchoolCrest id={player.school_id ?? ""} name={school?.name ?? ""} size={38} />
-        )}
-        <div style={{ textAlign: "left" }}>
-          <strong>{school?.short_name ?? school?.name}</strong>
-          <p className="help">
-            {classLabel(player.grade, player.class_letter)} · {t(`onboarding.shifts.${player.shift}`)}
+        <section className="card player-card sticker-front" aria-hidden={flipped} inert={flipped}>
+          <p className="label" style={{ marginBottom: 20 }}>
+            {t("profile.codeTitle")}
           </p>
-          {school && !school.approved && <span className="badge">{t("common.pending")}</span>}
-        </div>
-      </div>
-      <div className="progress-labels">
-        <span>{t("common.level", { level: own ? progress.level : player.level })}</span>
-        {own && <span>{t("common.xp", { xp: progress.current, max: progress.needed })}</span>}
-      </div>
-      {own && <ProgressBar value={progress.current} max={progress.needed} />}
-    </section>
-    <section className="card player-card sticker-back" aria-hidden={!flipped}>
-      <p className="label">Ficha do jogador</p>
-      <h2>{player.public_name}</h2>
-      <dl className="sticker-stats">
-        <div>
-          <dt>Nível</dt>
-          <dd>
-            <ScoreNumber value={own ? progress.level : (player.level ?? 1)} />
-          </dd>
-        </div>
-        <div>
-          <dt>XP total</dt>
-          <dd>
-            <ScoreNumber value={xp ?? 0} />
-          </dd>
-        </div>
-        <div>
-          <dt>Escola</dt>
-          <dd>{school?.short_name ?? school?.name ?? "—"}</dd>
-        </div>
-        <div>
-          <dt>Turma</dt>
-          <dd>{classLabel(player.grade, player.class_letter)}</dd>
-        </div>
-      </dl>
-      <p className="mono help">{player.user_code}</p>
-    </section>
+          <Avatar
+            id={player.avatar_id}
+            name={player.public_name ?? ""}
+            size={96}
+            schoolId={player.school_id}
+            schoolName={school?.name ?? null}
+          />
+          <h2>{player.public_name}</h2>
+          <div className="player-code">
+            {player.user_code}
+            <button
+              className="ghost"
+              aria-label={t("common.copy")}
+              onClick={() => void copyCode(player.user_code ?? "", t)}
+            >
+              <Copy size={18} />
+            </button>
+          </div>
+          {staff && (
+            <div className="player-team">
+              <StaffBadge size={30} />
+            </div>
+          )}
+          <div className="flex" style={{ justifyContent: "center", margin: "20px 0" }}>
+            <SchoolCrest id={player.school_id ?? ""} name={school?.name ?? ""} size={38} />
+            <div style={{ textAlign: "left" }}>
+              <strong>{school?.short_name ?? school?.name}</strong>
+              <p className="help">
+                {classLabel(player.grade, player.class_letter)} ·{" "}
+                {t(`onboarding.shifts.${player.shift}`)}
+              </p>
+              {school && !school.approved && <span className="badge">{t("common.pending")}</span>}
+            </div>
+          </div>
+          <div className="progress-labels">
+            <span>{t("common.level", { level: own ? progress.level : player.level })}</span>
+            {own && <span>{t("common.xp", { xp: progress.current, max: progress.needed })}</span>}
+          </div>
+          {own && <ProgressBar value={progress.current} max={progress.needed} />}
+        </section>
+        <section className="card player-card sticker-back" aria-hidden={!flipped} inert={!flipped}>
+          <p className="label">{t("design.playerSheet")}</p>
+          <h2>{player.public_name}</h2>
+          <dl className="sticker-stats">
+            <div>
+              <dt>{t("design.level")}</dt>
+              <dd>
+                <ScoreNumber value={own ? progress.level : (player.level ?? 1)} />
+              </dd>
+            </div>
+            <div>
+              <dt>{t("design.totalXp")}</dt>
+              <dd>
+                <ScoreNumber value={xp ?? 0} />
+              </dd>
+            </div>
+            <div>
+              <dt>{t("design.school")}</dt>
+              <dd>{school?.short_name ?? school?.name ?? "—"}</dd>
+            </div>
+            <div>
+              <dt>{t("design.class")}</dt>
+              <dd>{classLabel(player.grade, player.class_letter)}</dd>
+            </div>
+          </dl>
+          <p className="mono help">{player.user_code}</p>
+        </section>
       </div>
     </div>
   );
@@ -237,7 +252,9 @@ function ProfileBody({ player, own = false }: { player: Profile | PublicProfile;
             </div>
           ) : (
             <div className="card">
-              <Empty icon={<ClockCounterClockwise size={40} />}>{t("profile.historyEmpty")}</Empty>
+              <Empty pose="sleep" icon={<ClockCounterClockwise size={40} />}>
+                {t("profile.historyEmpty")}
+              </Empty>
             </div>
           ))}
       </div>

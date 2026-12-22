@@ -192,6 +192,7 @@ export function Friends() {
             })
           ) : (
             <Empty
+              pose="wave"
               icon={<UsersThree size={44} />}
               action={<Button onClick={() => setTab("add")}>{t("friends.add")}</Button>}
             >

@@ -18,6 +18,7 @@ import { AppShell, ConnectionNotice, PublicHeader, Footer } from "@/components/l
 import { SegmentDigit } from "@/components/landing/scoreboard";
 import { Loading, Button } from "@/components/classwars/ui";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
+import { EmptyMascot } from "@/components/brand/empty-mascot";
 function NotFound() {
   const { t } = useTranslation();
   return (
@@ -31,6 +32,7 @@ function NotFound() {
           <SegmentDigit char="4" />
         </div>
         <h1>{t("site.notFound.title")}</h1>
+        <EmptyMascot pose="search" />
         <p>{t("site.notFound.text")}</p>
         <div className="cw-lost-actions">
           <Link to="/" className="btn primary" data-burst>
@@ -101,8 +103,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "manifest", href: "/manifest.json" },
-      { rel: "apple-touch-icon", href: "/icon-192.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

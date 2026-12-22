@@ -1,6 +1,6 @@
 // Mesa do truco 1×1 (serve para paulista e mineiro). Mesa preta fosca com linhas finas, mobile-first.
 import { TrucoShuffle } from "./Shuffle";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import {
@@ -99,7 +99,7 @@ function RoundPips({ rounds, seat }: { rounds: ViewRound[]; seat: Seat }) {
           w === seat
             ? "bg-[var(--lime)] border-[var(--lime)]"
             : w === "tie"
-              ? "bg-[repeating-linear-gradient(45deg,var(--text-2)_0_2px,transparent_2px_4px)] border-[var(--text-2)]"
+              ? "bg-muted border-[var(--text-2)]"
               : w === null
                 ? "border-[var(--border-strong)]"
                 : "bg-[var(--text)] border-[var(--text)]";
@@ -538,6 +538,25 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
     : { kind: "vira" };
   const active = canAct && view.turn === seat && !view.result;
   const [cover, setCover] = useState(false);
+  // Presentation only: the engine's hand remains untouched until each flying back lands.
+  const [arrivals, setArrivals] = useState<{ hand: number; slots: number[] }>({
+    hand: view.handNo,
+    slots: [],
+  });
+  const arrive = useCallback(
+    (slot: number) => {
+      setArrivals((old) =>
+        old.hand === view.handNo && old.slots.includes(slot)
+          ? old
+          : { hand: view.handNo, slots: old.hand === view.handNo ? [...old.slots, slot] : [slot] },
+      );
+    },
+    [view.handNo],
+  );
+  const finishDeal = useCallback(
+    () => setArrivals({ hand: view.handNo, slots: [0, 1, 2] }),
+    [view.handNo],
+  );
 
   // Fim de mão: mostra a mão que acabou por um instante antes de dar as novas cartas.
   const [ended, setEnded] = useState<ViewHandEnd | null>(null);
@@ -652,6 +671,8 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
         handKey={`h${view.handNo}`}
         enabled={!view.result && !showing}
         label={t("truco.shuffling")}
+        onArrive={arrive}
+        onDone={finishDeal}
       />
       <ScoreBar view={view} seat={seat} rounds={rounds} />
 
@@ -927,7 +948,10 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
       >
         {!showing &&
           view.hand.map((c, slot) => {
-            if (c === null)
+            if (
+              c === null ||
+              (!reduce && (arrivals.hand !== view.handNo || !arrivals.slots.includes(slot)))
+            )
               return <div key={`${view.handNo}-${slot}`} className="w-[82px] sm:w-[104px]" />;
             const mv: TrucoMove = { t: "play", slot, covered: cover && coverAllowed };
             const enabled = can(mv);
@@ -949,11 +973,11 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
                 initial={
                   reduce
                     ? { opacity: 0 }
-                    : { y: -320, x: (1 - slot) * 60, rotate: 160, opacity: 0, scale: 0.6 }
+                    : { y: Math.abs(fan) / 2, x: 0, rotate: fan, opacity: 0, scale: 1 }
                 }
                 animate={{ y: Math.abs(fan) / 2, x: 0, rotate: fan, opacity: 1, scale: 1 }}
                 transition={{
-                  delay: reduce ? 0 : 0.1 + slot * 0.09,
+                  delay: 0,
                   type: "spring",
                   stiffness: 260,
                   damping: 20,
@@ -974,7 +998,7 @@ export function TrucoBoard({ view, seat, canAct, onMove }: BoardProps<TrucoView,
                   <div className="relative">
                     <PlayingCard card={c} className="block h-auto w-full" />
                     {cover && coverAllowed && enabled && (
-                      <div className="absolute inset-0 flex items-center justify-center rounded-[8px] bg-[repeating-linear-gradient(45deg,#0a0a0acc_0_6px,#0a0a0a88_6px_12px)]">
+                      <div className="absolute inset-0 flex items-center justify-center rounded-[8px] bg-background/80">
                         <EyeSlash size={28} weight="bold" color="var(--lime)" />
                       </div>
                     )}

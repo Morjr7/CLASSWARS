@@ -70,8 +70,14 @@ export function Onboarding() {
       return data;
     },
   });
-  const fold = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
-  const cityMatches = (citiesQuery.data ?? []).filter((c) => fold(c.name).includes(fold(cityQuery)));
+  const fold = (v: string) =>
+    v
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase("pt-BR");
+  const cityMatches = (citiesQuery.data ?? []).filter((c) =>
+    fold(c.name).includes(fold(cityQuery)),
+  );
   const currentSchool = useSuspenseQuery(schoolOptions(p.school_id)).data;
   const selectedSchool = school ?? currentSchool;
   async function save(fields: Json, next = true) {
@@ -179,7 +185,7 @@ export function Onboarding() {
             <Button onClick={() => void navigate({ to: "/" })}>{t("nav.home")}</Button>
           </div>
         ) : done ? (
-          <Celebration title="Vestiu a camisa!" subtitle="Bem-vindo ao time. Bora jogar pela sua escola." />
+          <Celebration title={t("design.enrolled")} subtitle={t("design.enrolledCopy")} />
         ) : (
           <>
             <div className="between">

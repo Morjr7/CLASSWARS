@@ -33,7 +33,7 @@ export function Support() {
             const { error } = await supabase.rpc("submit_support", {
               subject,
               message,
-              ...(school ? {new_school:school.id} : {}),
+              ...(school ? { new_school: school.id } : {}),
             });
             setBusy(false);
             if (error) toast.error(t("common.error"));
@@ -157,7 +157,9 @@ export function Notifications() {
             );
           })
         ) : (
-          <Empty icon={<Bell size={42} />}>{t("notifications.empty")}</Empty>
+          <Empty pose="sleep" icon={<Bell size={42} />}>
+            {t("notifications.empty")}
+          </Empty>
         )}
       </div>
     </main>

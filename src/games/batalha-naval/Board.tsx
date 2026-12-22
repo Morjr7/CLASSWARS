@@ -2,7 +2,7 @@
 // Fase 1: posicionar a frota (tocar para colocar, girar, aleatório). Fase 2: grade de tiros
 // grande + minha frota pequena. Tiro com estouro de pixels, tremida no acerto, navio afundando.
 import { ShipSvg } from "./ShipArt";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { createRng } from "../rng";
@@ -35,33 +35,33 @@ const CSS = `
 .bn-cols,.bn-rows{display:grid;font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--text-3);text-align:center}
 .bn-cols{grid-template-columns:repeat(10,1fr);grid-column:2}
 .bn-rows{grid-template-rows:repeat(10,1fr);align-items:center}
-.bn-grid{position:relative;aspect-ratio:1/1;border:1px solid var(--border-strong);background-color:#070707;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:10% 10%;border-radius:4px;overflow:hidden;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);touch-action:manipulation}
+.bn-grid{position:relative;aspect-ratio:1/1;border:1px solid var(--border-strong);background-color:var(--bg);border-radius:4px;overflow:hidden;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);touch-action:manipulation}
 :root[data-theme="light"] .bn-grid{background-color:#fbfbf8}
-.bn-cell{border:0;padding:0;background:transparent;position:relative;min-width:0;min-height:0}
+.bn-cell{border:0;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:0;background:transparent;position:relative;min-width:0;min-height:0}
 .bn-cell:not(:disabled):hover{background:color-mix(in srgb,var(--lime) 16%,transparent)}
 .bn-cell:disabled{cursor:default;opacity:1}
 .bn-cell:focus-visible{outline:2px solid var(--lime);outline-offset:-2px;z-index:3}
 .bn-ship{position:absolute;pointer-events:none;padding:2px;filter:drop-shadow(0 2px 0 #000)}
-.bn-ship.sel{filter:drop-shadow(0 0 4px rgba(200,241,53,.6))}
+.bn-ship.sel{filter:none}
 .bn-ship i{display:block;width:100%;height:100%;border-radius:999px;background:var(--surface-3);border:2px solid var(--text-2)}
 .bn-ship.mine i{background:#262626;border-color:var(--text)}
 .bn-ship.bad i{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 25%,transparent)}
 .bn-ship.preview i{border-style:dashed;border-color:var(--lime);background:color-mix(in srgb,var(--lime) 14%,transparent)}
-.bn-ship.sunk i{background:repeating-linear-gradient(45deg,#1a1a1a 0 4px,#2c2c2c 4px 8px);border-color:var(--danger)}
+.bn-ship.sunk i{background:var(--surface-3);border-color:var(--text-2)}
 .bn-ship.sel i{border-color:var(--lime);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--lime)}
 .bn-mark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}
 .bn-miss{width:22%;height:22%;border-radius:50%;background:var(--text-3)}
 .bn-hit{width:64%;height:64%}
 .bn-px{position:absolute;width:6px;height:6px;left:50%;top:50%;margin:-3px 0 0 -3px;pointer-events:none;z-index:4}
 .bn-ring{position:absolute;inset:10%;border:2px solid var(--text-2);border-radius:50%;pointer-events:none}
-.bn-sweep{position:absolute;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none;z-index:1;background:conic-gradient(from 0deg,transparent 0deg 300deg,color-mix(in srgb,var(--lime) 5%,transparent) 330deg,color-mix(in srgb,var(--lime) 22%,transparent) 359deg,transparent 360deg);animation:bn-spin 4s linear infinite;will-change:transform}
+.bn-sweep{position:absolute;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none;z-index:1;background:color-mix(in srgb,var(--lime) 12%,transparent);clip-path:polygon(50% 50%,50% 0,70% 0);animation:bn-spin 4s linear infinite;will-change:transform}
 .bn-sweep::after{content:"";position:absolute;left:50%;top:0;width:1px;height:50%;background:color-mix(in srgb,var(--lime) 60%,transparent)}
 @keyframes bn-spin{to{transform:rotate(360deg)}}
-.bn-grid::before{content:"";position:absolute;inset:-20% 0;pointer-events:none;background-image:repeating-linear-gradient(170deg,transparent 0 13px,color-mix(in srgb,var(--lime) 7%,transparent) 13px 14px,transparent 14px 31px);animation:bn-wave 9s ease-in-out infinite alternate;will-change:transform}
+.bn-grid::before{content:"";position:absolute;inset:-20% 0;pointer-events:none;border-top:1px solid var(--border);border-bottom:1px solid var(--border);animation:bn-wave 9s ease-in-out infinite alternate;will-change:transform}
 @keyframes bn-wave{from{transform:translate3d(-3%,-4%,0)}to{transform:translate3d(3%,4%,0)}}
 .bn-shot{position:absolute;width:10%;height:10%;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center}
 .bn-shot i{width:30%;height:30%;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--lime)}
-.bn-shot b{position:absolute;left:50%;top:50%;width:3px;height:260%;margin-left:-1.5px;background:linear-gradient(to bottom,transparent,var(--lime));transform-origin:top center}
+.bn-shot b{position:absolute;left:50%;top:50%;width:3px;height:260%;margin-left:-1.5px;background:var(--lime);opacity:.3;transform-origin:top center}
 .bn-toolbar{display:flex;flex-wrap:wrap;gap:8px}
 .bn-btn{min-height:44px;border-radius:var(--r-md);border:1px solid var(--border-strong);background:transparent;color:var(--text);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12px;padding:0 14px;display:inline-flex;align-items:center;gap:8px}
 .bn-btn.primary{background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
@@ -74,7 +74,7 @@ const CSS = `
 .bn-banner{position:absolute;left:50%;top:44%;z-index:8;pointer-events:none;font-family:"Archivo",sans-serif;font-stretch:75%;font-weight:900;text-transform:uppercase;font-size:clamp(22px,7vw,40px);white-space:nowrap;padding:4px 14px;border:3px solid currentColor;border-radius:6px;background:var(--bg)}
 .bn-status{display:flex;flex-wrap:wrap;gap:6px}
 .bn-st{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:6px;border:1px solid var(--border-strong);color:var(--text-2);display:inline-flex;gap:6px;align-items:center}
-.bn-st.down{color:var(--danger);border-color:var(--danger);text-decoration:line-through}
+.bn-st.down{color:var(--text-2);border-color:var(--border-strong);text-decoration:line-through}
 .bn-hint{font-size:12px;color:var(--text-3)}
 @keyframes bn-shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
 .bn-shake{animation:bn-shake .3s ease-out}
@@ -190,10 +190,8 @@ function Grid({
     for (const s of shots) m.set(cellIdx(s.x, s.y), s);
     return m;
   }, [shots]);
-  const [shakeKey, setShakeKey] = useState(0);
-  useEffect(() => {
-    if (fresh && fresh.result !== "miss" && !reduced) setShakeKey((k) => k + 1);
-  }, [freshKey, fresh, reduced]);
+  const [landedKey, setLandedKey] = useState<number | undefined>();
+  const landed = reduced || landedKey === freshKey;
   const gridRef = useRef<HTMLDivElement | null>(null);
   const onKey = (e: React.KeyboardEvent<HTMLButtonElement>, x: number, y: number) => {
     const d: Record<string, [number, number]> = {
@@ -224,7 +222,9 @@ function Grid({
           <span key={i}>{i + 1}</span>
         ))}
       </div>
-      <div key={shakeKey} className={shakeKey ? "bn-shake" : undefined}>
+      <div
+        className={fresh && landed && fresh.result !== "miss" && !reduced ? "bn-shake" : undefined}
+      >
         <div
           ref={gridRef}
           className="bn-grid"
@@ -232,9 +232,7 @@ function Grid({
           aria-label={label}
           onMouseLeave={() => onHover?.(null, null)}
         >
-          {sweep && !reduced && (
-            <div className="bn-sweep" aria-hidden="true" />
-          )}
+          {sweep && !reduced && <div className="bn-sweep" aria-hidden="true" />}
           {fresh && !reduced && (
             <motion.span
               key={`shot${freshKey}`}
@@ -243,7 +241,12 @@ function Grid({
               style={{ left: `${fresh.x * 10}%`, top: `${fresh.y * 10}%` }}
               initial={{ y: 260, scale: 1.6, opacity: 1 }}
               animate={{ y: 0, scale: 1, opacity: [1, 1, 0] }}
-              transition={{ duration: 0.32, ease: "easeIn", opacity: { times: [0, 0.85, 1], duration: 0.36 } }}
+              onAnimationComplete={() => setLandedKey(freshKey)}
+              transition={{
+                duration: 0.32,
+                ease: "easeIn",
+                opacity: { times: [0, 0.85, 1], duration: 0.36 },
+              }}
             >
               <b style={{ transform: "rotate(0deg)" }} />
               <i />
@@ -302,7 +305,7 @@ function Grid({
                 onFocus={() => onHover?.(x, y)}
                 onKeyDown={(e) => onKey(e, x, y)}
               >
-                {shot && (
+                {shot && (!isFresh || landed) && (
                   <span className="bn-mark" key={isFresh ? `f${freshKey}` : "s"}>
                     {shot.result === "miss" ? (
                       <motion.span
@@ -332,10 +335,7 @@ function Grid({
                       (shot.result === "miss" ? (
                         <Splash reduced={reduced} />
                       ) : (
-                        <PixelBurst
-                          color={shot.result === "sunk" ? "var(--danger)" : "var(--lime)"}
-                          reduced={reduced}
-                        />
+                        <PixelBurst color={"var(--lime)"} reduced={reduced} />
                       ))}
                   </span>
                 )}
@@ -427,7 +427,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<NavalView, Nava
   const [fx, setFx] = useState<{ key: number; by: Seat; shot: ShotView } | null>(null);
   const lastSeen = useRef(view.moveNo);
   const [sinking, setSinking] = useState<Set<ShipId>>(new Set());
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (view.moveNo === lastSeen.current) return;
     lastSeen.current = view.moveNo;
     const ls = view.lastShot;
@@ -644,11 +644,17 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<NavalView, Nava
             onClick={() => {
               if (complete) onMove({ type: "place", ships: draft });
             }}
-            animate={complete && !reduced ? { scale: [1, 1.06, 1] } : { scale: 1 }}
-            transition={complete && !reduced ? { duration: 1, repeat: Infinity } : {}}
+            animate={{ scale: 1 }}
             whileTap={reduced ? {} : { scale: 0.9 }}
           >
-            {t("batalhaNaval.board.confirm")}
+            <motion.span
+              animate={complete && !reduced ? { opacity: [1, 0.65, 1] } : { opacity: 1 }}
+              transition={
+                complete && !reduced ? { duration: 1, repeat: Infinity } : { duration: 0 }
+              }
+            >
+              {t("batalhaNaval.board.confirm")}
+            </motion.span>
           </motion.button>
         </div>
       </div>
@@ -689,7 +695,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<NavalView, Nava
           : mine
             ? t("batalhaNaval.board.sunk", { ship: shipName(f.shot.ship!) })
             : t("batalhaNaval.board.theySunk", { ship: shipName(f.shot.ship!) });
-    const color = r === "miss" ? "var(--text-2)" : mine ? "var(--lime-text)" : "var(--danger)";
+    const color = r === "miss" ? "var(--text-2)" : "var(--lime-text)";
     return (
       <motion.div
         key={f.key}
@@ -702,7 +708,7 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<NavalView, Nava
         animate={{ opacity: 1, scale: 1, rotate: -4 }}
         exit={{ opacity: 0, scale: 0.8 }}
         transition={
-          reduced ? { duration: 0 } : { type: "spring", stiffness: 650, damping: 16, delay: 0.12 }
+          reduced ? { duration: 0 } : { type: "spring", stiffness: 650, damping: 16, delay: 0.36 }
         }
       >
         {text}

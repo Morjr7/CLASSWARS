@@ -126,7 +126,7 @@ export function ResultPanel({
   const word = t(`match.result.${outcome}`);
   const line =
     outcome === "win"
-      ? schoolName
+      ? rated && schoolName
         ? t("match.result.winLine", { school: schoolName })
         : t("match.result.winLineNoSchool")
       : outcome === "loss"
@@ -169,6 +169,7 @@ export function ResultPanel({
         </h2>
         <p className="rs-line">{line}</p>
         <div className="rs-table">
+          <p className="rs-rewards help">{t(rated ? "design.earnedPending" : "design.trainingPoints")}</p>
           {myScore !== null && theirScore !== null && (
             <div className="rs-row" style={{ ["--i" as string]: 0 }}>
               <span className="label">{t("match.result.score")}</span>

@@ -22,6 +22,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { SoundToggle } from "@/components/classwars/sound-toggle";
+import { InboxBadge } from "@/components/admin/inbox";
 /** Páginas abertas a todos: sem cabeçalho do app e sem desvio obrigatório para o cadastro. */
 const PUBLIC_PATHS = ["/", "/entrar", "/termos", "/privacidade", "/sobre", "/faq", "/verificar"];
 const PUBLIC_PREFIXES = ["/u/", "/desafio/"];
@@ -147,9 +148,7 @@ export function AppHeader() {
   const query = useQueryClient();
   const navigate = useNavigate();
   const mySchool = useQuery(schoolOptions(profile?.school_id ?? null)).data as
-    | { network?: string | null }
-    | null
-    | undefined;
+    { network?: string | null } | null | undefined;
   const [staff, setStaff] = useState<string | null>(null);
   useEffect(() => {
     if (!user) return;
@@ -231,16 +230,22 @@ export function AppHeader() {
             );
           })}
         </nav>
-        <div className="flex">
-          {mySchool?.network === "equipe" && (
+        <div className="app-header-tools">
+          {(mySchool?.network === "equipe" || staff === "admin") && (
             <span className="cw-staff-head">
               <StaffBadge size={22} />
             </span>
           )}
           {staff && (
-            <a href="/admin" className="icon-btn cw-staff-link" aria-label="Admin" title="Admin">
+            <Link
+              to="/admin"
+              className="icon-btn cw-staff-link"
+              aria-label={t("design.admin")}
+              title={t("design.admin")}
+            >
               <ShieldStar size={20} weight="fill" />
-            </a>
+              <InboxBadge />
+            </Link>
           )}
           <SoundToggle className="icon-btn" />
           <Link to="/notificacoes" className="icon-btn" aria-label={t("nav.notifications")}>

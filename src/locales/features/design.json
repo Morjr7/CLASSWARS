@@ -1,0 +1,66 @@
+{
+  "pt-BR": {
+    "design": {
+      "front": "Frente",
+      "back": "Verso",
+      "playerSheet": "Ficha do jogador",
+      "level": "Nível",
+      "totalXp": "XP total",
+      "school": "Escola",
+      "class": "Turma",
+      "admin": "Admin",
+      "same": "Manteve a posição",
+      "up": "Subiu {{count}} posições",
+      "down": "Desceu {{count}} posições",
+      "trainingPoints": "Treino: não soma pontos para a escola nem XP.",
+      "earnedPending": "Pontos da escola e XP: confira no perfil após a confirmação da partida.",
+      "rewards": "Pontos da escola e XP",
+      "fight": "Duelo de escolas",
+      "staff": "EQUIPE CLASSWARS",
+      "enrolled": "Vestiu a camisa!",
+      "enrolledCopy": "Bem-vindo ao time. Bora jogar pela sua escola."
+    },
+    "match": {
+      "queue": {
+        "found": "Partida encontrada, entra em campo!"
+      },
+      "result": {
+        "winLineNoSchool": "Golaço!",
+        "lossLine": "Quase! Bora de novo?",
+        "drawLine": "Duelo parelho. Bora desempatar?"
+      }
+    }
+  },
+  "en": {
+    "design": {
+      "front": "Front",
+      "back": "Back",
+      "playerSheet": "Player sheet",
+      "level": "Level",
+      "totalXp": "Total XP",
+      "school": "School",
+      "class": "Class",
+      "admin": "Admin",
+      "same": "Position unchanged",
+      "up": "Up {{count}} positions",
+      "down": "Down {{count}} positions",
+      "trainingPoints": "Practice: no school points or XP.",
+      "earnedPending": "School points and XP: check your profile once the match is confirmed.",
+      "rewards": "School points and XP",
+      "fight": "School showdown",
+      "staff": "CLASSWARS TEAM",
+      "enrolled": "You’re on the team!",
+      "enrolledCopy": "Welcome to the team. Let’s play for your school."
+    },
+    "match": {
+      "queue": {
+        "found": "Match found. Get in the game!"
+      },
+      "result": {
+        "winLineNoSchool": "What a win!",
+        "lossLine": "So close! Ready for another?",
+        "drawLine": "Evenly matched. Let's break the tie?"
+      }
+    }
+  }
+}

@@ -8,3 +8,12 @@
 - [x] Testes das regras passaram; página pública, acesso sem sessão, termos e layout móvel conferidos.
 
 - [x] Compilação completa passou após declarar as cinco dependências ausentes; revisão de tipos também passou.
+
+## Revisão visual solicitada
+- [ ] Imagem de compartilhamento, ícones, seis miniaturas e mascote de estados vazios.
+- [ ] Conferir início, ranking, perfil, cabeçalho e oito abas administrativas com sessão real.
+- [ ] Conferir página pública, entrada e cadastro sem alterar dados reais do proprietário.
+- [ ] Revisar entrada/resultado e animações visuais dos seis jogos contra computador.
+- [ ] Tipos, testes e comparações de telas móveis antes/depois.
+- [x] Selo da equipe também para admins, conforme confirmação; sem trocar escola.
+- [ ] Caixa e contador de não lidos: chamadas reais retornam função não encontrada; pendente por decisão do proprietário de manter somente o visual.

@@ -13,6 +13,7 @@ import {
 } from "@/lib/classwars-data";
 import { Avatar, GameIcon, SchoolCrest } from "@/components/brand/brand";
 import { Empty, ProgressBar, ScoreNumber, RankPosition } from "./ui";
+import { GameArt } from "@/components/match/GameArt";
 export function GameGrid({ large = false }: { large?: boolean }) {
   const p = usePlayer();
   const { t } = useTranslation();
@@ -25,7 +26,7 @@ export function GameGrid({ large = false }: { large?: boolean }) {
           <Link key={id} to="/jogar/$jogo" params={{ jogo: id }} className="game-card">
             <span className="mono game-number">0{i + 1}</span>
             <ArrowUpRight className="game-arrow" size={17} />
-            <GameIcon game={id} size={40} />
+            <GameArt game={id} className="home-game-art" />
             <h3>{t(`games.${id}`)}</h3>
             <span className="mono">
               {rating?.rating ?? 1000}{" "}

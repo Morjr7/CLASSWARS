@@ -52,7 +52,7 @@ const CSS = `
 .dm-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border-strong);color:var(--text-2);white-space:nowrap}
 .dm-pill.on{background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
 .dm-pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
-.dm-table{position:relative;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface-1);background-image:radial-gradient(var(--border) 1px,transparent 1px);background-size:16px 16px;padding:14px 0;overflow:hidden;min-height:180px}
+.dm-table{position:relative;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface-1);padding:14px 0;overflow:hidden;min-height:180px}
 .dm-field{position:relative;margin:0 auto}
 .dm-tile{position:absolute;filter:drop-shadow(0 3px 0 #000)}
 .dm-ghost{position:absolute;border:2px dashed var(--lime);border-radius:6px;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--lime-text);font-weight:900;font-size:11px;padding:0}
@@ -421,9 +421,9 @@ export function Board({ view, seat, canAct, onMove }: BoardProps<DominoView, Dom
                       className="dm-ghost"
                       aria-label={view.line.center ? ghostLabel(g) : t("domino.board.playHere")}
                       onClick={() => play(activeTile, g.side)}
-                      initial={reduced ? false : { opacity: 0, scale: 0.6 }}
+                      initial={reduced ? false : { opacity: 0 }}
                       animate={
-                        reduced ? { opacity: 1 } : { opacity: [0.55, 1, 0.55], scale: [1, 1.08, 1] }
+                        reduced ? { opacity: 1, scale: 1 } : { opacity: [0.55, 1, 0.55], scale: 1 }
                       }
                       exit={{ opacity: 0 }}
                       transition={reduced ? { duration: 0 } : { duration: 0.9, repeat: Infinity }}
