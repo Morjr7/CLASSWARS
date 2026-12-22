@@ -1,5 +1,5 @@
 import "./match.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
@@ -236,7 +236,9 @@ function RankedQueue({
             <p className="muted">
               {mm.error === "unavailable"
                 ? t("match.queue.unavailable")
-                : t(`online.errors.${mm.error ?? ""}`, { defaultValue: t("match.queue.error") })}
+                : mm.error === "queue_lost"
+                  ? t("match.queue.queueLost")
+                  : t(`online.errors.${mm.error ?? ""}`, { defaultValue: t("match.queue.error") })}
             </p>
             <div className="ch-actions">
               <button type="button" className="btn cw-press" onClick={close}>
@@ -303,14 +305,15 @@ function ChallengeSheet({
   >({ s: "idle" });
   const navigate = useNavigate();
   const [code, setCode] = useState<string | null>(null);
+  const createAttempt = useRef(0);
   useEffect(() => {
-    if (!open) {
-      setCode(null);
-      setState({ s: "idle" });
-      return;
-    }
+    // Invalida qualquer criação que ainda esteja aguardando a rede ao fechar/reabrir.
+    createAttempt.current += 1;
     setCode(null);
     setState({ s: "idle" });
+    return () => {
+      createAttempt.current += 1;
+    };
   }, [open]);
   useEffect(() => {
     if (!code || !open) return;
@@ -324,12 +327,15 @@ function ChallengeSheet({
     );
   }, [code, open, navigate]);
   const create = async () => {
+    const attempt = ++createAttempt.current;
     setState({ s: "busy" });
     try {
-      const { url, code: c } = await createChallenge(gameId);
-      setCode(c);
+      const { url, code: challengeCode } = await createChallenge(gameId);
+      if (attempt !== createAttempt.current) return;
+      setCode(challengeCode);
       setState({ s: "ok", url });
     } catch (e) {
+      if (attempt !== createAttempt.current) return;
       setState({ s: "error", msg: e instanceof Error ? e.message : "error" });
     }
   };
