@@ -1991,3 +1991,95 @@ html[data-in-match="1"] main.ms-root {
   .lb-card, .lb-go { transition: none !important; }
 }
 
+
+
+/* ---------- Mesa de jogo: acabamento visual e hierarquia ---------- */
+.ms-root {
+  --ms-card-border: color-mix(in srgb, var(--border-strong) 82%, var(--text));
+  color: var(--text);
+}
+.ms-top {
+  gap: 12px;
+  padding-bottom: 8px;
+}
+.ms-title {
+  min-width: 0;
+  gap: 10px;
+}
+.ms-title strong {
+  font-size: clamp(13px, 1.4vw, 16px);
+  letter-spacing: .035em;
+}
+.ms-mode {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.ms-iconbtn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: var(--surface-1);
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.ms-iconbtn:hover {
+  border-color: var(--lime);
+  background: var(--surface-2);
+  transform: translateY(-2px);
+}
+.ms-stage { gap: 12px; }
+.ms-side .ms-strip {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface-1);
+  padding: 10px 12px;
+}
+.ms-side .ms-reconnect {
+  border: 1px solid color-mix(in srgb, var(--warning) 55%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--warning) 8%, var(--surface-1));
+}
+.ms-rail {
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-1);
+  padding: 3px;
+}
+.ms-rail-slider { border-radius: 999px; }
+.ms-fair {
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-1);
+}
+.ms-fair-copy {
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.ms-center {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--lime) 5%, transparent), transparent 52%),
+    var(--surface-1);
+}
+@media (max-width: 767px) {
+  .ms-top { gap: 7px; }
+  .ms-title { gap: 7px; }
+  .ms-title strong { font-size: 12px; }
+  .ms-mode { padding: 4px 7px; font-size: 9px; }
+  .ms-iconbtn { width: 36px; height: 36px; border-radius: 10px; }
+  .ms-side .ms-strip { border-radius: 11px; padding: 8px 10px; }
+  .ms-fair { padding: 7px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-iconbtn { transition: none !important; }
+}
