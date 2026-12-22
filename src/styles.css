@@ -3169,3 +3169,28 @@ html[data-in-match="1"] main {
 }
 .cw-admin, .cw-admin > section, .cw-admin > section > div { min-width:0; max-width:100%; }
 .cw-admin > section > div.overflow-x-auto { width:100%; }
+
+/* Pódio com degraus: o 1º fica mais alto, o 3º mais baixo. */
+.podium-col { justify-content: flex-start; padding-bottom: 0; overflow: hidden; }
+.podium-col .podium-base {
+  order: 99; display: block; align-self: stretch; margin: 6px -12px 0;
+  height: 28px; background: var(--surface-2, #1c1c1c); border-top: 2px solid var(--border-strong);
+}
+.podium-col.first .podium-base { height: 72px; background: var(--text); border-top-color: var(--gold); }
+.podium-col:not(.first):not(.third) .podium-base { height: 46px; }
+.podium-col.third .podium-base { height: 22px; }
+.podium-col.first strong { font-size: 16px; }
+.podium-col .trend.same { display: none; }
+@media (max-width: 480px) { .podium-col .podium-base { margin: 6px -6px 0; } }
+
+/* Celebração do cadastro: camisa cai com quique, confete cobre a tela toda. */
+.cw-celebrate { justify-content:center; min-height:min(70vh,560px); gap:16px; }
+.cw-celebrate strong { font-size: clamp(2.2rem, 9vw, 3.4rem); line-height:.95; animation: cw-cel-pop .5s .55s cubic-bezier(.2,1.6,.4,1) both; }
+.cw-celebrate > span, .cw-celebrate p { font-size:1rem; animation: cw-cel-fade .4s .8s both; }
+.cw-jersey-drop { animation: cw-jersey-drop .7s cubic-bezier(.25,1.5,.5,1) both; filter: drop-shadow(6px 6px 0 var(--lime, #c6ff3d)); }
+@keyframes cw-jersey-drop { from { transform: translateY(-220px) rotate(-14deg); opacity:0 } 60% { opacity:1 } to { transform:none } }
+@keyframes cw-cel-pop { from { transform: scale(.4); opacity:0 } to { transform:none; opacity:1 } }
+@keyframes cw-cel-fade { from { opacity:0; transform: translateY(8px) } to { opacity:1; transform:none } }
+.cw-confetti { animation-name: cw-confetti-full; }
+@keyframes cw-confetti-full { to { transform: translateY(min(80vh,620px)) rotate(720deg); opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .cw-jersey-drop, .cw-celebrate strong, .cw-celebrate > span, .cw-celebrate p { animation:none !important; } }

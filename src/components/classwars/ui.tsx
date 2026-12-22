@@ -342,24 +342,24 @@ export function Celebration({ title, subtitle }: { title: string; subtitle?: str
   return (
     <div className="cw-celebrate" role="status">
       {!reduced &&
-        Array.from({ length: 28 }, (_, i) => (
+        Array.from({ length: 44 }, (_, i) => (
           <i
             key={i}
             className="cw-confetti"
             style={{
               left: `${(i * 37) % 100}%`,
-              animationDelay: `${(i % 7) * 0.08}s`,
+              animationDelay: `${0.25 + (i % 11) * 0.06}s`,
+              animationDuration: `${1.6 + (i % 5) * 0.25}s`,
+              width: i % 4 === 0 ? 12 : 7,
               background: i % 3 === 0 ? "var(--lime, #c6ff3d)" : i % 3 === 1 ? "#fff" : "#111",
             }}
           />
         ))}
-      <motion.svg
+      <svg
         viewBox="0 0 120 110"
         width="150"
         height="138"
-        initial={reduced ? false : { y: -160, rotate: -12, opacity: 0 }}
-        animate={{ y: 0, rotate: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 260, damping: 14 }}
+        className="cw-jersey-drop"
         aria-hidden="true"
       >
         <path
@@ -379,7 +379,7 @@ export function Celebration({ title, subtitle }: { title: string; subtitle?: str
         >
           CW
         </text>
-      </motion.svg>
+      </svg>
       <strong>{title}</strong>
       {subtitle && <p className="help">{subtitle}</p>}
     </div>

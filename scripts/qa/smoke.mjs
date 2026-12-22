@@ -43,6 +43,14 @@ async function mock(page, loggedIn) {
       const fn = p.split("/").pop();
       if (fn === "has_role") return json(ROLE === "admin");
       if (fn === "search_schools") return json([school]);
+      // RANK_ROWS=n simula n linhas no ranking (para conferir o pódio).
+      if (fn === "get_ranking" && process.env.RANK_ROWS) {
+        const names = ["Ana Paula", "Bruno K.", "Carla M.", "Diego S.", "Eva R.", "Fábio T."];
+        return json(Array.from({ length: Number(process.env.RANK_ROWS) }, (_, i) => ({
+          entity_id: `e${i}`, name: names[i % 6], avatar_id: "avatar-0" + ((i % 9) + 1), school_id: school.id,
+          points: 1200 - i * 85, position: i + 1, wins: 10 - i, losses: i, draws: 1, matches: 11,
+        })));
+      }
       return json(single ? null : []);
     }
     if (p.startsWith("/rest/v1/")) {
